@@ -1,21 +1,41 @@
 """Redrafts plain language into formal contract language, in the voice of a senior Indian advocate, using Claude.
 
 Inkling's rules fix spelling, numbers, money and the like instantly. This goes further: each finished
-paragraph is rewritten as an experienced drafter would write it, through the Claude command-line tool
-that ships with the Claude desktop app (it needs a one-time sign-in; see `connect()`).
+paragraph is rewritten as an experienced drafter would write it.
+
+Every AI request goes through `ask()`. For customers it goes to the Inkling AI service (server/ in this repository,
+run by the seller) with the customer's licence key, so they never need a Claude account. On a developer machine
+with no service configured, it falls back to the Claude command-line tool (one-time sign-in; see `connect()`).
 """
 from __future__ import annotations
 
+import base64
 import glob
 import hashlib
+import json
 import logging
 import os
 import shutil
 import subprocess
 import tempfile
 import threading
+import urllib.error
+import urllib.request
 
 log = logging.getLogger("inkling")
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def service_url() -> str:
+    """The Inkling AI service: INKLING_SERVER, else service.json written when the installer is built."""
+    url = os.environ.get("INKLING_SERVER", "")
+    if not url:
+        try:
+            with open(os.path.join(HERE, "service.json"), encoding="utf-8") as f:
+                url = json.load(f).get("server", "")
+        except (OSError, ValueError):
+            pass
+    return url.rstrip("/")
 
 BRIEF = """You are a senior advocate with thirty years of transactional practice before the Supreme Court of India and the High Courts, and you draft for leading Indian law firms. You turn whatever a client types, however informal, into contract language that a High Court judge would find precise, enforceable and beyond argument.
 
@@ -55,9 +75,11 @@ def digest(text: str) -> str:
 class LegalVoice:
     """Runs redrafts one at a time on a worker thread; results come back through `on_result(job, text_or_None)`."""
 
-    def __init__(self, on_result, on_status=None, model="opus"):
+    def __init__(self, on_result, on_status=None, model="opus", licence=None):
         self.on_result, self.on_status, self.model = on_result, on_status, model
-        self.cli = find_cli()
+        self.licence = licence or (lambda: "")  # callable: the customer's licence key from settings
+        self.server = service_url()
+        self.cli = None if self.server else find_cli()
         self.signed_in = None  # unknown until the first call
         self.busy = False
         self._lock = threading.Lock()
@@ -65,10 +87,33 @@ class LegalVoice:
         self.workdir = tempfile.mkdtemp(prefix="inkling-")
 
     def available(self):
+        if self.server:
+            return bool(self.licence()) and self.signed_in is not False
         return bool(self.cli) and self.signed_in is not False
+
+    @property
+    def needs(self) -> str:
+        """What the user must do before AI features work: "licence", "signin" or ""."""
+        if self.available():
+            return ""
+        return "licence" if self.server else "signin"
+
+    def check(self) -> str:
+        """Ask the service whether the licence key works. Returns a short status line for Settings."""
+        if not self.server:
+            return "Using the Claude app on this computer (developer mode)." if self.cli else "No AI service configured."
+        try:
+            r = self._post("/v1/status", None)
+            self.signed_in = True
+            return f"Connected. {r['used_today']} of {r['daily_limit']} AI requests used today."
+        except RuntimeError as e:
+            return str(e)
 
     def connect(self):
         """Open a window where you sign in to Claude once; after that, redrafting works."""
+        if self.server:
+            self.signed_in = None  # a new licence key: try again
+            return True
         if not self.cli:
             return False
         subprocess.Popen(["cmd", "/k", "echo Sign in to Claude for Inkling: type /login and press Enter, follow the browser, then close this window. & \"" + self.cli + "\""],
@@ -103,8 +148,46 @@ class LegalVoice:
             except Exception:
                 log.exception("legal redraft callback failed")
 
-    def ask(self, prompt: str, timeout: int = 300, model: str | None = None, tools: str | None = None) -> str:
-        """Send a whole prompt to Claude and return the reply text (raises RuntimeError if it can't)."""
+    def _post(self, path, payload, timeout=60):
+        key = self.licence()
+        if not key:
+            self.signed_in = False
+            raise RuntimeError("Enter your Inkling licence key in Settings.")
+        req = urllib.request.Request(self.server + path, method="GET" if payload is None else "POST",
+                                     data=None if payload is None else json.dumps(payload).encode("utf-8"),
+                                     headers={"Authorization": "Bearer " + key, "Content-Type": "application/json",
+                                              "User-Agent": "Inkling"})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            try:
+                detail = json.loads(e.read().decode("utf-8")).get("detail", "")
+            except (ValueError, OSError):
+                detail = ""
+            if e.code == 401:
+                self.signed_in = False
+                raise RuntimeError(detail or "Your Inkling licence key isn't valid. Check it in Settings.")
+            raise RuntimeError(detail or f"The Inkling AI service returned an error ({e.code}).")
+        except (urllib.error.URLError, TimeoutError, OSError):
+            raise RuntimeError("Can't reach the Inkling AI service. Check your internet connection.")
+
+    def ask(self, prompt: str, timeout: int = 300, model: str | None = None, tools: str | None = None,
+            image: str | None = None) -> str:
+        """Send a whole prompt to Claude and return the reply text (raises RuntimeError if it can't).
+        model: "opus" (drafting), "sonnet" (chat) or "haiku" (quick looks). image: a photo file to include."""
+        if self.server:
+            payload = {"prompt": prompt, "model": model or self.model}
+            if image:
+                with open(image, "rb") as f:
+                    payload["image_b64"] = base64.b64encode(f.read()).decode("ascii")
+                payload["image_type"] = "image/png" if image.lower().endswith(".png") else "image/jpeg"
+            out = self._post("/v1/ask", payload, timeout=timeout)
+            self.signed_in = True
+            return out["text"]
+        if image:  # the command-line tool reads the photo from disk itself
+            prompt += f"\n\n(The photo is the file at {image}. Read it.)"
+            tools = tools or "Read"
         self.cli = find_cli() or self.cli  # the Claude app updates its tool in place; always use the current one
         if not self.cli:
             raise RuntimeError("The Claude command-line tool isn't installed.")
@@ -139,8 +222,8 @@ class LegalVoice:
             out = self.ask(prompt, timeout=timeout)
         except RuntimeError as e:
             log.info("legal redraft failed: %s", e)
-            if "signed in" in str(e) and self.on_status:
-                self.on_status("signin")
+            if self.on_status and (self.signed_in is False or "signed in" in str(e)):
+                self.on_status(self.needs or "signin")
             return None
         except (subprocess.TimeoutExpired, OSError) as e:
             log.info("legal redraft failed: %s", e.__class__.__name__)

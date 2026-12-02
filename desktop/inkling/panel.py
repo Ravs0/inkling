@@ -359,9 +359,28 @@ class Panel(QWidget):
         self.chk_legal.setChecked(getattr(self.cfg, "legal", False))
         self.chk_legal.toggled.connect(lambda b: (setattr(self.cfg, "legal", b), self.settings_changed.emit()))
         v.addWidget(self.chk_legal)
-        self.btn_connect = QPushButton("Connect Claude (one-time sign-in for legal redrafting)")
-        self.btn_connect.clicked.connect(self.connect_requested.emit)
-        v.addWidget(self.btn_connect)
+        from .legal_ai import service_url
+        if service_url():  # sold copies: AI features run through the Inkling AI service with a licence key
+            row = QHBoxLayout()
+            row.addWidget(QLabel("Licence key"))
+            self.licence = QLineEdit(getattr(self.cfg, "licence", ""))
+            self.licence.setPlaceholderText("INK-XXXXXX-XXXXXX-XXXXXX-XXXXXX")
+            self.licence.editingFinished.connect(lambda: setattr(self.cfg, "licence", self.licence.text().strip()))
+            row.addWidget(self.licence, 1)
+            self.btn_connect = QPushButton("Check")
+            self.btn_connect.clicked.connect(lambda: (setattr(self.cfg, "licence", self.licence.text().strip()),
+                                                      self.settings_changed.emit(), self.connect_requested.emit()))
+            row.addWidget(self.btn_connect)
+            v.addLayout(row)
+            self.licence_status = QLabel("Needed for legal redrafting, chat, contract drafting and PDF rewrites. "
+                                         "Spelling, grammar, formatting and PDF fixing work without it.")
+            self.licence_status.setWordWrap(True)
+            self.licence_status.setStyleSheet("color:#5A5850; margin-left:2px")
+            v.addWidget(self.licence_status)
+        else:  # developer machine: the Claude command-line tool
+            self.btn_connect = QPushButton("Connect Claude (one-time sign-in for legal redrafting)")
+            self.btn_connect.clicked.connect(self.connect_requested.emit)
+            v.addWidget(self.btn_connect)
         self.chk_listen = QCheckBox("Listen for deals through the microphone (red dot on the octopus; "
                                     "conversations that mention money are sent to Claude)")
         self.chk_listen.setChecked(getattr(self.cfg, "listen", False))
@@ -453,6 +472,10 @@ class Panel(QWidget):
         with self.lock:
             self.engine.on[g] = on
         self.settings_changed.emit()
+
+    def set_licence_status(self, text):
+        if hasattr(self, "licence_status"):
+            self.licence_status.setText(text)
 
     def _apps(self):
         self.cfg.apps = {x.strip().lower() for x in self.apps.text().split(",") if x.strip()}

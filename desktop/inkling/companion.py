@@ -69,7 +69,7 @@ Recent conversation (oldest first):
 Reply with ONLY JSON:
 {{"say": "what you say aloud", "mood": one of {moods}, "action": one of {action_names}, "args": {{}}, "remember": "a new durable fact about {name} worth keeping (birthday, exam date, preference), or empty"}}"""
 
-FACE = """Look at the webcam photo at this path: {path}
+FACE = """Look at the attached webcam photo.
 Describe the apparent mood of the person in it, as a supportive friend would, from their facial expression and posture only. Do not identify the person or comment on their looks.
 Reply with ONLY JSON: {{"mood": "one or two words, e.g. tired, focused, cheerful, stressed, neutral", "energy": "low|medium|high", "confidence": 0.0-1.0, "note": "one short, kind observation"}}
 If no face is visible, reply {{"mood": "unknown", "energy": "medium", "confidence": 0, "note": "I couldn't see you"}}."""
@@ -142,7 +142,7 @@ class Companion:
         os.close(fd)
         try:
             cv2.imwrite(path, frame, [cv2.IMWRITE_JPEG_QUALITY, 80])
-            out = self.ai.ask(FACE.format(path=path), timeout=120, model="haiku", tools="Read")
+            out = self.ai.ask(FACE, timeout=120, model="haiku", image=path)
             return parse_json(out)
         except Exception as e:
             log.info("face read failed: %s", e)

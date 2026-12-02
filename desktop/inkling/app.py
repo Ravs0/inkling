@@ -52,6 +52,7 @@ class Config:
         self.memory: list = []
         self.speak = True
         self.face = False  # opt-in: webcam
+        self.licence = ""  # licence key for the Inkling AI service
         self.last_checkin = ""
         self.ink = "iron"
         self.startup = True
@@ -67,7 +68,7 @@ class Config:
             c.ignore = d.get("ignore", [])
             c.excluded = set(d.get("excluded", sorted(DEFAULT_EXCLUDED)))
             c.apps = set(d.get("apps", sorted(DEFAULT_APPS)))
-            for k in ("paused", "roam", "notes", "ink", "startup", "pos", "legal", "me", "them", "listen", "name", "memory", "speak", "face", "last_checkin", "everywhere"):
+            for k in ("paused", "roam", "notes", "ink", "startup", "pos", "legal", "me", "them", "listen", "name", "memory", "speak", "face", "last_checkin", "everywhere", "licence"):
                 if k in d:
                     setattr(c, k, d[k])
             if not d.get("autostart_v2"):
@@ -84,7 +85,7 @@ class Config:
         if engine is not None:
             self.groups = dict(engine.on)
             self.ignore = sorted(engine.ignore)
-        d = {k: getattr(self, k) for k in ("groups", "ignore", "paused", "roam", "notes", "ink", "startup", "pos", "legal", "me", "them", "listen", "name", "memory", "speak", "face", "last_checkin", "everywhere")}
+        d = {k: getattr(self, k) for k in ("groups", "ignore", "paused", "roam", "notes", "ink", "startup", "pos", "legal", "me", "them", "listen", "name", "memory", "speak", "face", "last_checkin", "everywhere", "licence")}
         d["excluded"] = sorted(self.excluded)
         d["apps"] = sorted(self.apps)
         d["autostart_v2"] = True
@@ -175,7 +176,8 @@ class Inkling(QObject):
         self._save_timer = QTimer(self, singleShot=True, interval=800, timeout=self.save)
         from .legal_ai import LegalVoice
         self.legal = LegalVoice(on_result=lambda job, text: self.bridge.ev.emit("legal", {"job": job, "text": text}),
-                                on_status=lambda st: self.bridge.ev.emit("legal_status", st))
+                                on_status=lambda st: self.bridge.ev.emit("legal_status", st),
+                                licence=lambda: (self.cfg.licence or "").strip())
         self.redrafted: set = set()
         self.recorder = None
         self.listener = None
@@ -492,7 +494,7 @@ class Inkling(QObject):
         if not text:
             return
         if not self.legal.available():
-            self.on_legal_status("signin")
+            self.on_legal_status(self.legal.needs)
             return
         self.panel.chat_add("You" if not text.startswith("[") else "", text)
         self.octo.set_mood("thinking", 20)
@@ -648,7 +650,7 @@ class Inkling(QObject):
 
     def draft_from(self, source):
         if not self.legal.available():
-            self.on_legal_status("signin")
+            self.on_legal_status(self.legal.needs)
             return
         me = (self.cfg.me or "").strip() or "the first party"
         them = (self.cfg.them or "").strip() or "the other party"
@@ -691,20 +693,34 @@ class Inkling(QObject):
                       f"{n} legal note{'s' if n != 1 else ''} as comments. Blanks in [brackets] need filling in.", "info", 9)
 
     def connect_claude(self):
+        if self.legal.server:  # customers: check the licence key against the Inkling AI service
+            self.legal.connect()
+            self._told_signin = False
+            self.panel.set_licence_status("Checking…")
+            threading.Thread(target=lambda: self.bridge.ev.emit("licence_checked", self.legal.check()), daemon=True).start()
+            return
         if self.legal.connect():
             self._told_signin = False
             self.note.say([("Sign in once in the window that opened.", "")], "Type /login, finish in your browser, then close that window.", "info", 10)
         else:
             self.note.say([("Claude isn’t installed here.", "")], "Install the Claude desktop app, then try again.", "risk", 6)
 
+    def on_licence_checked(self, text):
+        self.panel.set_licence_status(text)
+        ok = text.startswith("Connected")
+        self.note.say([("Licence key accepted." if ok else "That licence key didn’t work.", "")], text, "info" if ok else "risk", 7)
+
     def on_legal_status(self, st):
+        if st == "licence" and not self._told_signin:
+            self._told_signin = True
+            self.note.say([("Enter your licence key", "")], "For legal redrafting, chat and PDF rewrites. Click me → Settings → Licence key.", "risk", 9)
         if st == "signin" and not self._told_signin:
             self._told_signin = True
             self.note.say([("Connect Claude once", "")], "So I can redraft in proper legal language. Click me → Settings → Connect Claude.", "risk", 9)
 
     def legal_selection(self):
         if not self.legal.available():
-            self.on_legal_status("signin")
+            self.on_legal_status(self.legal.needs)
             return
         hwnd = win.foreground()
         exe, _ = win.window_exe(hwnd)
@@ -911,7 +927,7 @@ class Inkling(QObject):
     def fix_pdf_file(self, path, legal=False):
         name = os.path.basename(path)
         if legal and not self.legal.available():
-            self.on_legal_status("signin")
+            self.on_legal_status(self.legal.needs)
             return
         c = QCursor.pos()
         self.octo.summon(c.x(), c.y())
