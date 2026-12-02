@@ -1,0 +1,59 @@
+# Inkling (desktop)
+
+A small pen-and-ink octopus that swims around your Windows screen and tidies contract text as you type, in any app: Word, Outlook, Gmail in a browser, Google Docs, Notepad, PDF form fields.
+
+## Start it
+
+Inkling starts by itself when you sign in to Windows (it keeps a shortcut in your Startup folder; untick *Start Inkling when I sign in to Windows* in its settings to stop that). To start it by hand, use the **Inkling** shortcut on the Desktop or in the Start menu. The octopus appears and an ink icon sits in the system tray.
+
+## Case studies
+
+`python tools/case_studies.py` types 12 realistic contract mistakes (fees, rent, loans, confidentiality, non-competes, penalties, arbitration, typos, notice periods, minors, licences, vague duties) the way a person types, once through the any-app engine and once into a private hidden Word document, and writes the before and after to `case-studies.md`.
+
+Needs Python 3.12 with `PySide6-Essentials` and `pywin32` (already installed on this PC).
+
+## What it does
+
+- **As you type, anywhere:** when you finish a word, Inkling checks the line you're typing and fixes it in place. For example, "will pay" becomes "shall pay", "Rs 50000" becomes "INR 50,000 (Indian Rupees Fifty Thousand only)" and "30 days" becomes "thirty (30) days". It also fixes misspellings, doublets ("null and void" → "void"), defined terms ("the client" → "the Client"), dates and quotes.
+- **In Word, it edits the document directly** instead of retyping, so nothing gets garbled. Each finished word is corrected in place, and every paragraph you finish is formatted automatically: Times New Roman 12, justified, a centred bold title, numbered bold headings, clauses numbered 1.1 and (a) with hanging indents, and defined terms in bold. Ctrl+Z in Word undoes any of it.
+- **Spelling in Word** uses Word's own dictionary, so ordinary typos are fixed too, not just legal words. Names (capitalised words) are left alone. Inkling edits only when you pause for a moment, so it never fights your typing.
+- **Legal redrafting (Claude):** every paragraph you finish in Word is redrafted in the voice of a senior Indian advocate: "shall" for duties, named obligors, defined terms, words and figures, enforceable under Indian law, no invented facts. Ctrl+Z in Word restores your wording. Anywhere else, select text and press **Ctrl+Alt+L**. This needs a one-time sign-in: double-click **Connect Claude** in this folder (or Settings → Connect Claude).
+- **Undo (other apps):** press Backspace right after a fix to get your original back. Inkling won't make that fix again.
+- **Legal warnings:** when you finish a sentence, it checks for problems such as a non-compete that runs after the contract ends (s.27), "penalty" wording (s.74) or a clause that bars going to court (s.28). The octopus swims over and leaves a red-ink note.
+- **Ctrl+Alt+I, review a selection:** select text anywhere, including in a PDF, and Inkling shows a corrected version plus a list of things to check. You can paste it back if the app is editable.
+- **Ctrl+Alt+F, format:** in Word, this tidies and formats the whole open document: numbered clauses (1., 1.1, (a)), bold all-caps headings, a centred title, Times New Roman and justified text. A single Ctrl+Z in Word undoes it. In other apps it formats the selected text.
+- **Ctrl+Alt+P** pauses or resumes fixing as you type. **Ctrl+Alt+O** calls the octopus to your mouse.
+- **PDFs, fixed for real:** with a PDF open (Acrobat, Edge, Chrome…), press **Ctrl+Alt+F**, or drop the PDF on the octopus, or use *Fix a PDF…* in the notebook. Inkling corrects the PDF itself in about a second a page: only the paragraphs that need a fix are re-set, in the same font, size, colour and alignment; clause numbers, tables, logos and signatures stay exactly as they were. If a paragraph gets longer, the rest of the page moves down and text flows on to the next page, like Word. Amounts in tables stay as figures. Legal risks are added as highlighted PDF comments. The fixed copy is saved next to the original as "name (Inkling).pdf" and opens by itself.
+- **PDF legal rewrite:** with a PDF open, press **Ctrl+Alt+L** (or *Legal rewrite of a PDF…*). Claude redrafts every clause in formal legal language and Inkling lays it out as a finished contract. About a minute. You get "name (Inkling rewrite).pdf" with the editable Word file attached inside it, plus the Word file. (No LaTeX: it needs a large TeX install, compiles slowly and loses the PDF's layout.) Tests: `tools/pdf_tests.py` (`--rewrite` for the Claude route).
+- **Library (a new contract type every day):** every morning at about 6:37 a scheduled task researches one contract type from `inkling/knowledge/curriculum.json` (50 types, NDA first): the law, the variables to check, what each side wants, red flags, required clauses, cases, the best books (summarised in its own words) and what practitioners are discussing online (read only). It saves a lesson file that must pass `tools/validate_knowledge.py`. Inkling then uses it everywhere: red flags and missing clauses are flagged in Word and PDFs, drafting and legal redrafting follow the notes, and you can ask it about the lesson or for a quiz. The list of lessons is in `inkling/knowledge/LOG.md`. The task runs while the Claude app is open (or at its next launch).
+- **Talk to it:** click the octopus → **Chat** and type, press **Ctrl+Alt+K** and speak, or (while it's listening) just say **"Inkling, …"**: "Inkling, start a 25-minute session on the Contract Act", "Inkling, format my document", "Inkling, stop correcting my typing". It answers aloud (Heera's voice; switch off in Settings), picks a face to match, and does what you asked. It remembers what you tell it (your name, birthday, exams). Tests: `tools/companion_tests.py` (15/15) and `tools/wake_tests.py` (7/7, including ordinary sentences that must not wake it).
+- **Study buddy:** timed focus sessions with a halfway cheer and a break reminder at the end; quizzes on Indian contract law one question at a time, with the answer explained.
+- **Support:** if you sound low or stressed it acknowledges it, suggests one small step and cheers you on. In a crisis it points you to Tele-MANAS, 14416 (free, 24x7). For fun, it reads your stars once it knows your birthday.
+- **Mood check-in (webcam):** the first time you start typing each day it says "Say cheese…", waits 3 seconds, takes one photo, asks Claude how you seem, deletes the photo and reacts. Also on request ("Inkling, look at me"). Turn it off in Settings.
+- **Expressions:** happy, excited, laughing, love, proud, thinking, focused, surprised, concerned, sad, sleepy, and a talking mouth while it speaks; it looks proud after a fix and excited when it hears a deal.
+- **The octopus:** drag it anywhere, double-click it to make it stay put or roam again, click it for the notebook (recent fixes, reviews, settings), right-click it for a menu.
+
+## Privacy
+
+Inkling only keeps the line you're currently typing, in memory, and drops it when you click, press an arrow key or switch windows. Nothing is sent anywhere and nothing you type is written to disk. The settings file (`%APPDATA%\Inkling\config.json`) stores only your settings and the list of fixes you turned down. The log (`%APPDATA%\Inkling\inkling.log`) records which apps it saw typing in and how many fixes it made, never the text.
+
+Terminals, code editors and password managers are excluded by default. You can add any program in Settings.
+
+Talking to Inkling, the daily mood check-in and the stars go to Claude through your own signed-in Claude Code. Webcam photos are deleted as soon as Claude has looked at them. Facts it remembers about you are kept in `config.json` (the `memory` list); delete them there.
+
+## Limits
+
+- It can only fix text you type while it's running. To fix existing text, use Ctrl+Alt+I or Ctrl+Alt+F.
+- PDFs are read-only in most viewers, so review works but pasting back doesn't.
+- Rich formatting (numbering, bold headings) is only applied in Word. Other apps get plain-text numbering.
+- The legal checks are prompts to look again, not legal advice.
+
+## Files
+
+- `inkling/engine.py`: correction rules, legal checks, clause structure (no Windows code; testable on its own)
+- `inkling/tracker.py`: watches typing and applies fixes
+- `inkling/winio.py`: Windows keyboard hook, typing, caret position, clipboard
+- `inkling/creature.py`: the octopus (drawing and swimming) and its handwritten notes
+- `inkling/panel.py`: the notebook window
+- `inkling/word_format.py`: Word formatting
+- `inkling/app.py`: ties it together (tray, hotkeys, settings)

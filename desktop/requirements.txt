@@ -1,0 +1,10 @@
+# Inkling desktop (Windows, Python 3.12). Install with:  py -3.12 -m pip install -r requirements.txt
+PySide6-Essentials==6.8.1      # the octopus, notes and notebook windows
+pywin32==311                   # Word automation, Windows voices
+PyMuPDF==1.25.3                # fixing PDFs
+numpy==2.5.0
+faster-whisper==1.1.1          # transcribing conversations (downloads the "small" speech model on first use)
+sounddevice==0.5.1             # microphone
+opencv-python-headless==4.10.0.84  # webcam mood check-in
+# Legal redrafting, chat, PDF rewrite and daily lessons use the Claude Code command-line tool that comes with the
+# Claude desktop app; sign in once with "Connect Claude.cmd".

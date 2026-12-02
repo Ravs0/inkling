@@ -1,0 +1,621 @@
+{
+  "slug": "lease-deed",
+  "name": "Lease Deed (commercial)",
+  "aliases": [
+    "commercial lease deed",
+    "commercial lease agreement",
+    "commercial lease",
+    "lease deed",
+    "deed of lease",
+    "indenture of lease",
+    "office lease deed",
+    "retail lease deed",
+    "shop lease deed",
+    "warehouse lease deed"
+  ],
+  "learned_on": "2026-11-30",
+  "what_it_is": "A lease is a transfer of a right to enjoy immovable property for a certain time, or in perpetuity, in return for rent, a premium or other consideration (s.105, Transfer of Property Act, 1882). Unlike a leave and licence, it passes an interest in the premises to the lessee, who gets possession, can sue third parties in trespass and binds a purchaser of the property. A commercial lease deed is the registered instrument by which an owner (Lessor) lets offices, shops, showrooms, warehouses, industrial sheds or land for business use, typically for a term of 3 to 9 years (often 9 years split into three 3-year blocks), with a lock-in, periodic rent escalation, a refundable security deposit and a rent-free fit-out period. Most of the Lessor's and Lessee's statutory duties in s.108 apply only 'in the absence of a contract to the contrary', so the deed itself does most of the work.",
+  "when_used": "Used whenever a business occupies premises for longer than a year or needs a real interest it can mortgage, protect against a purchaser, or rely on for heavy fit-out: corporate offices and IT parks, retail stores and mall units (often with revenue-share or minimum guaranteed rent), warehouses and logistics parks, factory land and sheds, bank branches, telecom sites and land leased from development authorities (MIDC, CIDCO, DDA, GIDC). Corporate tenants and institutional landlords prefer a registered lease because it is enforceable and admissible; smaller parties sometimes use 11-month licences to save stamp duty, which gives the occupier much weaker rights. Leases to companies and banks are usually outside State rent-control laws (e.g. Delhi above INR 3,500 monthly rent; Maharashtra for companies with paid-up capital of INR 1 crore or more), so the Transfer of Property Act and the deed govern and disputes can go to arbitration.",
+  "governing_law": [
+    {
+      "law": "Transfer of Property Act, 1882, s.105",
+      "point": "Defines a lease as a transfer of a right to enjoy immovable property for a time in consideration of rent or premium. It transfers an interest, which is what separates it from a licence; substance, not the label, decides (Associated Hotels v R.N. Kapoor, SC 1959)."
+    },
+    {
+      "law": "Transfer of Property Act, 1882, s.106",
+      "point": "Fills gaps where the deed is silent: a lease for agricultural or manufacturing purposes is year to year, ended by six months' notice; any other lease is month to month, ended by fifteen days' notice. Notice must be in writing, signed and served; since the 2002 amendment a defect in the period does not invalidate a notice if the suit is filed after the statutory period. State the term and notice periods expressly."
+    },
+    {
+      "law": "Transfer of Property Act, 1882, s.107 read with Registration Act, 1908, ss.17(1)(d) and 49",
+      "point": "A lease from year to year, for more than one year, or reserving a yearly rent can be made only by a registered instrument, and each counterpart must be executed by both lessor and lessee. An unregistered registrable lease cannot affect the property or prove the lease terms; it may be read only for a genuinely collateral purpose that is not the main dispute (Paul Rubber Industries, SC 2023)."
+    },
+    {
+      "law": "Transfer of Property Act, 1882, s.108",
+      "point": "Default rights and liabilities: the lessor must disclose material latent defects, deliver possession and give quiet enjoyment; the lessee must pay rent, keep the property in as good condition as received (fair wear and tear and irresistible force excepted), not use it for another purpose or build permanent structures without consent, and may remove its fixtures before handing back. Under s.108(B)(e) the lessee may treat the lease as void if a material part is wholly destroyed or made substantially and permanently unfit by fire, flood, war or other irresistible force. All of these yield to a contrary contract, so the deed must allocate repairs, alterations, assignment and casualty risk."
+    },
+    {
+      "law": "Transfer of Property Act, 1882, ss.111, 114, 114A and 116",
+      "point": "s.111 lists how a lease ends (efflux of time, express or implied surrender, forfeiture for breach of an express condition with a re-entry right, notice). s.114 lets the court relieve against forfeiture for non-payment if arrears, interest and costs are paid; s.114A requires a written notice to remedy before forfeiture for other breaches. s.116: if the lessee stays on after expiry and the lessor accepts rent or otherwise assents, the lease is renewed from year to year or month to month (by s.106), unless the deed provides otherwise."
+    },
+    {
+      "law": "Indian Contract Act, 1872, ss.73-74",
+      "point": "Lock-in exit payments, holding-over charges and interest are judged as damages. A sum named in the contract is a ceiling, and the court awards reasonable compensation (Kailash Nath Associates v DDA, SC 2015); the Delhi High Court has upheld balance lock-in rent as a genuine pre-estimate of the lessor's loss where the clause was clear (DAG Pvt Ltd, 2023), but other Delhi rulings have demanded pleading of loss, so draft the clause as a genuine pre-estimate and avoid stacking remedies."
+    },
+    {
+      "law": "State rent-control statutes (e.g. Delhi Rent Control Act, 1958, s.3(c); Maharashtra Rent Control Act, 1999, ss.3(1)(b) and 55)",
+      "point": "Rent laws freeze rent and restrict eviction but carve out high-rent premises (Delhi: monthly rent above INR 3,500) and large tenants (Maharashtra: banks, PSUs, MNCs and companies with paid-up capital of INR 1 crore or more). Maharashtra requires every lease to be in writing and registered. If a rent law applies, its special court has exclusive jurisdiction and the dispute is not arbitrable (Vidya Drolia, SC 2020)."
+    },
+    {
+      "law": "Model Tenancy Act, 2021 and State tenancy laws based on it",
+      "point": "A central model, not in force by itself: States that adopt it (e.g. Tamil Nadu 2017, Uttar Pradesh 2021, others aligning) require a written agreement intimated to a Rent Authority and cap deposits at six months' rent for non-residential premises, with special Rent Courts. Check the State law where the premises sit before fixing the deposit and dispute forum."
+    },
+    {
+      "law": "State Stamp Acts (Indian Stamp Act, 1899, Sch. I Art. 35; Maharashtra Stamp Act, 1958, Art. 36; Karnataka, Delhi and others)",
+      "point": "Duty is computed on the average annual rent and term, plus any premium, fine, non-refundable deposit and, in several States, notional interest on refundable deposits; rates rise with longer terms and differ widely by State. Unstamped leases are inadmissible until duty and penalty (which can be several times the deficit) are paid, but are not void (In re Interplay, SC 2023). An agreement to lease that creates no present demise is not dutiable as a lease (Deepak Fertilisers v CCRA, Bom HC 2025)."
+    },
+    {
+      "law": "Income-tax Act, 2025, s.393(1) (Table, Sl. 2) (formerly s.194-I of the 1961 Act)",
+      "point": "From 1 April 2026 a tenant (other than individuals/HUFs not under audit, who deduct 2%) must deduct tax at source on rent above INR 50,000 a month: 10% for land, buildings and furniture, 2% for plant and machinery. Rent includes lease rent and charges for fittings; a refundable deposit is not rent, but an adjusted or forfeited one may be. Require the Lessor's PAN and gross-up language only if intended."
+    },
+    {
+      "law": "Central GST Act, 2017 and rate notifications on renting of immovable property",
+      "point": "Renting commercial premises is a taxable supply at 18%. Since 10 October 2024, where an unregistered landlord lets commercial property to a GST-registered tenant, the tenant pays GST under reverse charge. Refundable deposits are not consideration unless adjusted against rent. Say rent is exclusive of GST and require a valid tax invoice so the tenant can claim input tax credit."
+    },
+    {
+      "law": "Arbitration and Conciliation Act, 1996",
+      "point": "Commercial lease disputes under the Transfer of Property Act are arbitrable (Vidya Drolia, SC 2020) unless a rent-control statute gives a special forum exclusive jurisdiction. A clause letting only one party appoint a sole arbitrator is invalid (CORE v ECI-SPIC-SMO-MCML, SC Constitution Bench 2024)."
+    }
+  ],
+  "essential_variables": [
+    {
+      "item": "Description of the premises and area",
+      "why": "Rent, CAM charges and stamp duty are usually priced per square foot; ambiguity about carpet versus chargeable/super built-up area is a leading source of overpayment.",
+      "look_for": "Unit number, floor, building, survey/CTS number, carpet area and chargeable area both stated, a floor plan annexed, and car parks, signage and common areas listed."
+    },
+    {
+      "item": "Title, approvals and occupancy certificate",
+      "why": "A lessor without clear title or an occupancy certificate cannot give a secure lease; the business may be unable to obtain trade licences or fire NOC.",
+      "look_for": "Lessor warranties of title and authority, OC and permitted commercial use, disclosure of mortgages with a lender non-disturbance letter, and society/developer consent where needed."
+    },
+    {
+      "item": "Term, commencement and renewal",
+      "why": "Term drives stamp duty and the tenant's security; renewal mechanics decide whether the tenant has a real right to stay.",
+      "look_for": "A fixed term (often 9 years as 3+3+3), separate handover, rent-commencement and expiry dates, and a renewal option exercisable by written notice within a stated window, with the renewal rent formula fixed now."
+    },
+    {
+      "item": "Rent, escalation and rent-free period",
+      "why": "The economic core; vague escalation or rent starting before fit-out is complete costs the tenant money.",
+      "look_for": "Monthly rent per square foot, due date, a fixed escalation (commonly 15% every three years or about 5% a year, one method only), and a rent-free fit-out period (typically 1-3 months) extended day for day for any lessor delay in handover."
+    },
+    {
+      "item": "Security deposit",
+      "why": "Indian commercial deposits are large (often 6-12 months' rent) and refund disputes are common.",
+      "look_for": "Interest-free refundable deposit, a clear list of permitted deductions, refund within a short fixed period on handover with interest on delay, and the tenant's right to stay without paying rent until refund."
+    },
+    {
+      "item": "Lock-in period",
+      "why": "Determines how long the tenant is committed and what exit costs; courts examine lock-in payments under s.74.",
+      "look_for": "A lock-in shorter than the term (commonly 3 years of 9), mutual where possible, with a stated, proportionate exit payment and no double recovery from the deposit."
+    },
+    {
+      "item": "Maintenance, CAM and repairs",
+      "why": "Cost leakage over a nine-year term is large if CAM is open-ended.",
+      "look_for": "Lessor responsible for structural and major repairs; tenant for internal day-to-day upkeep; CAM charges on an audited, cost-plus basis with a cap or agreed escalation and annual reconciliation."
+    },
+    {
+      "item": "Permitted use, fit-out and alterations",
+      "why": "Use clauses and alteration consents decide whether the business can operate and recover its investment.",
+      "look_for": "Permitted use tied to the tenant's business, lessor consent to fit-out drawings not unreasonably withheld, the tenant's right to remove movable fit-outs, and agreed reinstatement standards."
+    },
+    {
+      "item": "Assignment, sub-letting and change of control",
+      "why": "Corporate groups restructure; a flat ban traps the tenant, while an open right exposes the lessor.",
+      "look_for": "Prohibition on assignment and sub-letting without consent, but a carve-out for group companies and for sharing with affiliates, and clarity on whether a change of control counts as assignment."
+    },
+    {
+      "item": "Taxes and outgoings",
+      "why": "Who bears property tax, GST, TDS and utility deposits must be explicit or each becomes a dispute.",
+      "look_for": "Property tax on the lessor; rent stated exclusive of GST with a tax-invoice obligation; TDS deducted under the Income-tax Act 2025 with certificates issued; metered utilities paid by the tenant."
+    },
+    {
+      "item": "Termination and default",
+      "why": "Forfeiture needs an express re-entry right and fair process (ss.111(g), 114, 114A TPA).",
+      "look_for": "Termination for material breach only after a written cure notice (30 days typical, longer for rent default after reminder), tenant exit after lock-in on notice, and no self-help eviction or disconnection of utilities."
+    },
+    {
+      "item": "Casualty, force majeure and rent abatement",
+      "why": "Statute only frees the lessee on permanent destruction (s.108(B)(e)); temporary closure (lockdowns) does not suspend rent without a clause (Ramanand v Girish Soni, Del HC 2020).",
+      "look_for": "Rent abatement while the premises are unusable through no fault of the tenant, a reinstatement period, and a right for either party to terminate if not reinstated within a set time."
+    },
+    {
+      "item": "Handover, holding over and mesne profits",
+      "why": "Without a clause, accepted rent can create a s.116 tenancy, and courts may fix mesne profits at market rent (Atma Ram Properties, SC 2005).",
+      "look_for": "Vacant possession on expiry with a joint inspection, an agreed holding-over charge, and a statement that receipt of money after expiry is not renewal."
+    },
+    {
+      "item": "Stamp duty, registration and dispute resolution",
+      "why": "An unstamped or unregistered lease is inadmissible and cannot prove its terms.",
+      "look_for": "Who pays duty and registration (often the tenant, or shared), execution by both parties before the Sub-Registrar within four months, governing law of India, and a neutral arbitration clause with a seat."
+    }
+  ],
+  "sides": {
+    "parties": [
+      {
+        "name": "Lessor (landlord)",
+        "wants": [
+          "A long lock-in and a large security deposit",
+          "Fixed periodic escalation with no rent-free extension",
+          "Tenant to bear stamp duty, GST, CAM and interior repairs",
+          "Wide forfeiture and re-entry rights with short cure periods",
+          "No assignment or sub-letting and a change-of-control trigger",
+          "Reinstatement to bare shell at the tenant's cost",
+          "Freedom to sell or mortgage the building",
+          "Holding-over charges at a multiple of rent"
+        ]
+      },
+      {
+        "name": "Lessee (tenant)",
+        "wants": [
+          "A rent-free fit-out period extended for any handover delay",
+          "A short or mutual lock-in and the right to exit on notice after it",
+          "Escalation capped and predictable; renewal option at a fixed formula",
+          "Deposit refunded quickly with interest on delay and a right to stay until refund",
+          "Lessor responsible for structure, title, OC and approvals, with a lender non-disturbance letter",
+          "Freedom to assign or share with group companies",
+          "Rent abatement and a walk-away right after casualty or prolonged closure",
+          "Right to remove fit-outs and limited reinstatement obligations"
+        ]
+      }
+    ]
+  },
+  "pros_cons": {
+    "pros": [
+      "Gives the tenant an interest that binds purchasers and is enforceable against the world",
+      "A registered, stamped deed is admissible and its terms provable",
+      "Long terms and lock-ins give both sides certainty and justify fit-out investment",
+      "Disputes outside rent-control laws can go to confidential arbitration",
+      "Mortgageable leasehold interest can support financing (especially for authority land)"
+    ],
+    "cons": [
+      "Stamp duty and registration costs rise with term and rent",
+      "Harder to end: forfeiture needs an express clause, notice and is subject to relief",
+      "Holding over and tenancy protection can make eviction slow",
+      "Lock-in and reinstatement costs can trap a tenant whose business shrinks",
+      "Unregistered or under-stamped deeds leave both sides unable to rely on the written terms"
+    ]
+  },
+  "red_flags": [
+    {
+      "id": "no-registration",
+      "sev": "risk",
+      "title": "Agreement not to register a long lease",
+      "detail": "A lease over one year must be registered; an unregistered deed cannot prove its terms (lock-in, escalation, deposit) and can be read only for a collateral purpose. Register it and allocate the cost.",
+      "law": "TPA s.107; Registration Act ss.17(1)(d), 49; Paul Rubber Industries v Amit Chand Mitra (SC 2023)",
+      "pattern": "\\b(?:shall|need|will)\\s+not\\s+be\\s+registered\\b|\\bagree[sd]?\\s+not\\s+to\\s+register\\b|\\bwithout\\s+(?:being\\s+)?regist(?:ered|ration)\\s+(?:of\\s+)?(?:this|the)\\s+lease\\b",
+      "example": "The parties agree that this Lease shall not be registered."
+    },
+    {
+      "id": "eleven-month-rollover",
+      "sev": "check",
+      "title": "11-month term with automatic renewal",
+      "detail": "Back-to-back 11-month terms that renew automatically are used to dodge registration and duty; courts may treat the arrangement as a lease from year to year, leaving the deed inadmissible. Use a proper registered term.",
+      "law": "TPA s.107; Registration Act s.17(1)(d)",
+      "pattern": "(?:eleven|11)\\s*(?:\\(11\\)\\s*)?months?[^.]{0,100}(?:automatic(?:ally)?\\s+renew|renewed\\s+automatically|deemed\\s+(?:to\\s+(?:be|have\\s+been)\\s+)?renewed)",
+      "example": "The lease is for eleven (11) months and shall be renewed automatically for like periods."
+    },
+    {
+      "id": "one-sided-lock-in",
+      "sev": "check",
+      "title": "Lock-in binds only the tenant",
+      "detail": "A lock-in that binds only the Lessee lets the Lessor evict or re-price while the tenant is trapped; make it mutual or give the tenant a matching protection.",
+      "law": "Contract Act ss.73-74; market practice",
+      "pattern": "lock[-\\s]?in[^.]{0,80}(?:binding|applicable|appl(?:y|ies))\\s+(?:only\\s+)?(?:on|to|upon)\\s+the\\s+lessee\\s+(?:only|alone)|lock[-\\s]?in[^.]{0,80}\\bonly\\s+(?:on|to|upon)\\s+the\\s+lessee\\b",
+      "example": "The lock-in period shall be binding on the Lessee alone."
+    },
+    {
+      "id": "double-recovery-lock-in",
+      "sev": "risk",
+      "title": "Deposit forfeiture plus balance lock-in rent",
+      "detail": "Forfeiting the deposit and also charging rent for the rest of the lock-in recovers more than the loss and invites a s.74 challenge; provide one pre-estimated exit payment, set off against the deposit.",
+      "law": "Contract Act s.74; Kailash Nath Associates v DDA (SC 2015); DAG Pvt Ltd v Ravi Shankar Institute (Del HC 2023)",
+      "pattern": "forfeit\\w*[^.]{0,120}(?:\\band\\b|as\\s+well\\s+as|in\\s+addition)[^.]{0,80}(?:rent|lease\\s+rent)s?\\s+for\\s+the\\s+(?:entire\\s+)?(?:unexpired|remaining|balance)",
+      "example": "The Lessor shall forfeit the security deposit and the Lessee shall also pay rent for the unexpired lock-in period."
+    },
+    {
+      "id": "discretionary-escalation",
+      "sev": "risk",
+      "title": "Rent increase at the lessor's discretion",
+      "detail": "Rent that rises 'as decided by the Lessor' is uncertain and one-sided; fix the percentage and the interval.",
+      "law": "Contract Act s.29 (uncertainty); TPA s.105 (rent must be ascertainable)",
+      "pattern": "(?:rent|escalation|increase)[^.]{0,80}(?:at\\s+the\\s+(?:sole|absolute)\\s+discretion\\s+of\\s+the\\s+lessor|as\\s+(?:may\\s+be\\s+)?(?:decided|determined|fixed)\\s+by\\s+the\\s+lessor)",
+      "example": "The rent shall be increased every year as may be decided by the Lessor."
+    },
+    {
+      "id": "deposit-not-refundable",
+      "sev": "risk",
+      "title": "Deposit non-refundable or refund tied to re-letting",
+      "detail": "A deposit that is non-refundable (and dutiable as premium) or refunded only after the Lessor re-lets leaves the tenant unpaid indefinitely; fix a refund date on handover and interest on delay.",
+      "law": "TPA s.108; State Stamp Acts (non-refundable deposit taxed as premium)",
+      "pattern": "deposit[^.]{0,100}(?:\\bnon[-\\s]?refundable\\b|shall\\s+not\\s+be\\s+refunded|(?:after|upon|on)\\s+(?:the\\s+)?(?:premises\\s+(?:is|are|being)\\s+)?re-?let(?:ting)?\\b)",
+      "example": "The security deposit shall be refunded only upon re-letting of the Premises to a new tenant."
+    },
+    {
+      "id": "self-help-eviction",
+      "sev": "risk",
+      "title": "Re-entry without notice or cutting utilities",
+      "detail": "Re-entry without notice or disconnecting power and water is self-help; forfeiture needs an express clause, written notice (s.114A) and due process, and essential supplies cannot be used as leverage.",
+      "law": "TPA ss.111(g), 114, 114A; Specific Relief Act s.6",
+      "pattern": "(?:enter|re-?enter|take\\s+(?:over\\s+)?possession)[^.]{0,80}without\\s+(?:any\\s+)?(?:prior\\s+)?(?:notice|recourse\\s+to\\s+(?:any\\s+)?(?:court|law)|due\\s+process)|(?:disconnect|cut\\s+off|stop)[^.]{0,40}(?:electricity|water|power)\\s+suppl",
+      "example": "On default the Lessor may re-enter the Premises without notice."
+    },
+    {
+      "id": "rent-despite-destruction",
+      "sev": "check",
+      "title": "Rent payable even if premises destroyed",
+      "detail": "Excluding abatement even where the premises are destroyed or unusable through no fault of the tenant removes the s.108(B)(e) protection; give rent abatement and a walk-away right.",
+      "law": "TPA s.108(B)(e); Ramanand v Girish Soni (Del HC 2020)",
+      "pattern": "rent\\s+shall\\s+(?:continue\\s+to\\s+be\\s+payable|be\\s+payable|not\\s+abate)[^.]{0,40}(?:even|notwithstanding|irrespective)[^.]{0,80}(?:force\\s+majeure|destr\\w*|fire|unfit|unusable)",
+      "example": "Rent shall continue to be payable even if the Premises are destroyed by fire or any force majeure event."
+    },
+    {
+      "id": "penal-interest",
+      "sev": "check",
+      "title": "Penal interest of 24% or more",
+      "detail": "Very high default interest is likely to be cut down as a penalty; 12-18% a year is normal.",
+      "law": "Contract Act s.74",
+      "pattern": "interest\\s+(?:at\\s+)?(?:the\\s+rate\\s+of\\s+)?(?:2[4-9]|[3-9]\\d)\\s*(?:%|per\\s*cent)",
+      "example": "Arrears shall carry interest at the rate of 36% per annum."
+    },
+    {
+      "id": "rent-acceptance-renewal",
+      "sev": "check",
+      "title": "Acceptance of rent renews the lease",
+      "detail": "A clause deeming acceptance of rent after expiry to be renewal hands the tenant a s.116 tenancy; state instead that receipt after expiry is mesne profits and not assent.",
+      "law": "TPA s.116; Shanti Prasad Devi v Shankar Mahto (SC 2005)",
+      "pattern": "accept\\w*\\s+of\\s+(?:any\\s+)?rent[^.]{0,80}(?:amount\\s+to|constitute|be\\s+deemed\\s+(?:to\\s+be\\s+)?(?:a\\s+)?)\\s*(?:a\\s+)?(?:renewal|extension|holding\\s+over)",
+      "example": "Acceptance of rent after expiry shall be deemed a renewal of this Lease."
+    },
+    {
+      "id": "unilateral-arbitrator",
+      "sev": "risk",
+      "title": "Lessor alone appoints the arbitrator",
+      "detail": "Unilateral appointment of a sole arbitrator breaches equal treatment and is invalid; provide joint appointment or a neutral institution.",
+      "law": "CORE v ECI-SPIC-SMO-MCML (SC Constitution Bench 2024); Perkins Eastman v HSCC (SC 2019)",
+      "pattern": "arbitrator\\s+(?:shall\\s+be\\s+|to\\s+be\\s+)?(?:appointed|nominated)\\s+(?:solely\\s+|unilaterally\\s+|only\\s+)?by\\s+the\\s+lessor|lessor\\s+(?:shall|may|will)\\s+(?:alone\\s+)?appoint\\s+(?:a|the)\\s+sole\\s+arbitrator",
+      "example": "Disputes shall be referred to a sole arbitrator appointed by the Lessor."
+    },
+    {
+      "id": "fit-out-vests-free",
+      "sev": "check",
+      "title": "Tenant's fit-out vests in lessor without compensation",
+      "detail": "Making all fit-outs the Lessor's property free of cost removes the tenant's s.108(h) right to remove fixtures; keep movable fit-outs with the tenant or price them.",
+      "law": "TPA s.108(h)",
+      "pattern": "(?:fit[-\\s]?outs?|improvements|additions|interiors)[^.]{0,80}(?:vest\\s+in|become\\s+the\\s+(?:absolute\\s+)?property\\s+of)\\s+the\\s+lessor[^.]{0,40}without\\s+(?:any\\s+)?(?:compensation|payment|cost)",
+      "example": "All fit-outs shall become the absolute property of the Lessor without any compensation."
+    }
+  ],
+  "required_clauses": [
+    {
+      "id": "demise",
+      "title": "Words of demise",
+      "detail": "Operative words transferring the right to enjoy the premises as a lease (s.105).",
+      "pattern": "\\bhereby\\s+(?:demises?|leases?|lets?)\\b|\\bby\\s+way\\s+of\\s+lease\\b",
+      "example": "The Lessor hereby demises the Premises to the Lessee by way of lease."
+    },
+    {
+      "id": "area",
+      "title": "Premises and area",
+      "detail": "Identifies the premises and the carpet/chargeable area on which rent is priced.",
+      "pattern": "(?:carpet|chargeable|super\\s*built[-\\s]?up|built[-\\s]?up)\\s+area",
+      "example": "Unit 801 admeasuring 5,000 sq ft carpet area."
+    },
+    {
+      "id": "term",
+      "title": "Term and commencement",
+      "detail": "A definite term with a commencement date; otherwise s.106 defaults apply.",
+      "pattern": "(?:term|period)\\s+of\\s+[^.]{0,40}(?:years?|months?)[^.]{0,100}commenc",
+      "example": "for a term of nine (9) years commencing on 1 January 2027"
+    },
+    {
+      "id": "escalation",
+      "title": "Rent and escalation",
+      "detail": "Rent amount, due date and fixed escalation.",
+      "pattern": "\\bescalat\\w*",
+      "example": "The rent shall escalate by 15% every three years."
+    },
+    {
+      "id": "deposit-refund",
+      "title": "Security deposit and refund",
+      "detail": "Amount, permitted deductions and refund timing.",
+      "pattern": "deposit[^.]{0,250}\\brefund",
+      "example": "The interest-free security deposit shall be refunded within 15 days of handover."
+    },
+    {
+      "id": "lock-in",
+      "title": "Lock-in and exit",
+      "detail": "Lock-in length, who it binds and the exit payment.",
+      "pattern": "\\block[-\\s]?in\\b",
+      "example": "The first 36 months are a lock-in period."
+    },
+    {
+      "id": "permitted-use",
+      "title": "Permitted use",
+      "detail": "Use tied to the business; s.108(o) bars other uses.",
+      "pattern": "permitted\\s+use|\\bused?\\s+(?:only|solely)\\s+(?:for|as)\\b",
+      "example": "The Premises shall be used only for office purposes."
+    },
+    {
+      "id": "repairs",
+      "title": "Repairs and maintenance",
+      "detail": "Allocates structural versus internal repairs and CAM.",
+      "pattern": "(?:structural|major)\\s+repairs?",
+      "example": "The Lessor shall carry out all structural repairs."
+    },
+    {
+      "id": "taxes",
+      "title": "GST, TDS and outgoings",
+      "detail": "Who bears GST and property tax; TDS mechanics.",
+      "pattern": "\\b(?:GST|TDS)\\b|goods\\s+and\\s+services\\s+tax|tax\\s+(?:deducted\\s+)?at\\s+source",
+      "example": "Rent is exclusive of GST; the Lessee shall deduct TDS."
+    },
+    {
+      "id": "insurance-casualty",
+      "title": "Insurance, casualty and abatement",
+      "detail": "Insurance cover and rent abatement if the premises become unusable.",
+      "pattern": "\\babate\\w*",
+      "example": "Rent shall abate while the Premises remain unusable."
+    },
+    {
+      "id": "termination-notice",
+      "title": "Termination with cure notice",
+      "detail": "Express termination rights with written notice and cure period (ss.111(g), 114A).",
+      "pattern": "terminat\\w*[^.]{0,100}notice|notice[^.]{0,100}terminat",
+      "example": "Either party may terminate on thirty days' written notice if the breach is not cured."
+    },
+    {
+      "id": "handover",
+      "title": "Handover and holding over",
+      "detail": "Vacant possession on expiry and consequences of overstay.",
+      "pattern": "(?:hand\\s+over|yield\\s+up|surrender)[^.]{0,40}possession",
+      "example": "The Lessee shall hand over vacant possession on expiry."
+    },
+    {
+      "id": "stamp-registration",
+      "title": "Stamp duty and registration",
+      "detail": "Who pays duty and registration; deed to be registered (s.107).",
+      "pattern": "stamp\\s+duty[^.]{0,150}regist|regist\\w*[^.]{0,150}stamp\\s+duty",
+      "example": "Stamp duty and registration charges shall be borne by the Lessee and the deed registered."
+    },
+    {
+      "id": "dispute-resolution",
+      "title": "Governing law and arbitration",
+      "detail": "Indian law and a neutral arbitration or court clause.",
+      "pattern": "\\barbitrat\\w*",
+      "example": "Disputes shall be resolved by arbitration seated at Mumbai."
+    }
+  ],
+  "drafting_tips": [
+    "Register every lease over one year and have both parties execute it before the Sub-Registrar; budget duty and registration up front instead of using 11-month workarounds.",
+    "State carpet area and chargeable area separately and price rent and CAM on one of them expressly.",
+    "Separate the handover date, the rent-free fit-out period and the rent-commencement date, and extend the rent-free period day for day for any lessor delay.",
+    "Pick one escalation method (for example 15% every 36 months) and write the renewal-term rent formula now, not 'to be mutually agreed'.",
+    "Make the lock-in mutual and state a single, proportionate exit payment that is a genuine pre-estimate of loss; set it off against the deposit rather than adding it.",
+    "List the permitted deductions from the deposit, fix a refund deadline on handover, and give the tenant interest on delay and a right to stay rent-free until refund.",
+    "Put structural repairs, title, OC and approvals on the lessor; internal upkeep on the tenant; and cap or audit CAM.",
+    "Give rent abatement and a mutual termination right if the premises are unusable for a stated period through no fault of the tenant; lockdowns are not covered by s.108 alone.",
+    "Allow assignment or sharing with group companies and define whether a change of control is an assignment.",
+    "Provide for termination only after a written cure notice, no self-help eviction or utility disconnection, and a neutral, jointly appointed arbitrator.",
+    "State that receipt of money after expiry is mesne profits, not renewal, and fix a holding-over charge.",
+    "Say rent is exclusive of GST, require tax invoices, and build in TDS under s.393 of the Income-tax Act, 2025 with the lessor's PAN.",
+    "Where the building is mortgaged, obtain a non-disturbance letter from the lender."
+  ],
+  "clean_example": "LEASE DEED. 1. The Lessor hereby demises to the Lessee by way of lease Unit No. 801, Eighth Floor, Orion Business Park, admeasuring 5,000 sq ft carpet area (6,500 sq ft chargeable area) as shown in the plan at Schedule 1 (the Premises), for a term of nine (9) years commencing on 1 January 2027 (the Commencement Date). 2. The Premises shall be used only for the Lessee's office and allied purposes. 3. The Lessee shall have a rent-free fit-out period of ninety (90) days from handover, extended day for day for any delay by the Lessor. Thereafter the Lessee shall pay monthly rent of INR 120 per sq ft of chargeable area, in advance by the 7th day of each month. The rent shall escalate by fifteen per cent (15%) on the expiry of every thirty-six (36) months. Rent is exclusive of GST, which the Lessee shall pay against a valid tax invoice, and the Lessee shall deduct TDS under the Income-tax Act, 2025 and issue certificates. 4. The Lessee has paid an interest-free security deposit equal to six months' rent, which the Lessor shall refund within fifteen (15) days of the Lessee handing over possession, after deducting only unpaid rent and the documented cost of damage beyond fair wear and tear; delayed refund carries interest at twelve per cent (12%) per annum. 5. The first thirty-six (36) months of the term are a lock-in period that binds both parties. If the Lessee terminates during the lock-in, it shall pay a sum equal to the rent for the remainder of the lock-in, which the parties agree is a genuine pre-estimate of the Lessor's loss and which may be set off against the deposit. 6. After the lock-in, the Lessee may terminate this Lease by giving six (6) months' written notice. Either party may terminate for material breach if the breach is not cured within thirty (30) days of written notice. 7. The Lessor shall carry out all structural repairs and keep the building insured; the Lessee shall maintain the interiors. 8. If the Premises are rendered unusable by fire, flood or other force majeure event not caused by the Lessee, rent shall abate until reinstatement, and either party may terminate if the Premises are not reinstated within ninety (90) days. 9. The Lessee may assign this Lease to a group company on written notice; any other assignment needs the Lessor's consent, not to be unreasonably withheld. 10. On expiry or earlier termination the Lessee shall hand over vacant possession and may remove its movable fit-outs; receipt by the Lessor of any payment after expiry shall be treated as mesne profits and not as renewal. 11. Stamp duty and registration charges shall be shared equally, and both parties shall present this Lease for registration under the Registration Act, 1908 within the time allowed. 12. This Lease is governed by the laws of India. Any dispute shall be resolved by arbitration before a sole arbitrator appointed jointly by the parties, seated at Mumbai, under the Arbitration and Conciliation Act, 1996.",
+  "cases": [
+    {
+      "name": "Associated Hotels of India Ltd v R.N. Kapoor",
+      "citation": "Supreme Court, 1959, AIR 1959 SC 1262",
+      "point": "Substance, not form, decides whether a document is a lease or a licence; a lease transfers an interest in the property while a licence is a mere permission."
+    },
+    {
+      "name": "M/s Paul Rubber Industries Pvt Ltd v Amit Chand Mitra",
+      "citation": "Supreme Court, 2023",
+      "point": "An unregistered, compulsorily registrable lease can be read for a collateral purpose only; the nature and character of possession is not collateral where it is the main term of the lease or the main dispute, so the deed could not be looked at for it."
+    },
+    {
+      "name": "Shanti Prasad Devi v Shankar Mahto",
+      "citation": "Supreme Court, 2005, [2005] INSC 345",
+      "point": "A renewal option that had to be exercised before expiry on stated conditions was an 'agreement to the contrary' under s.116; the lessee who had not exercised it could not claim holding over merely because rent was accepted."
+    },
+    {
+      "name": "Atma Ram Properties (P) Ltd v Federal Motors (P) Ltd",
+      "citation": "Supreme Court, 2005, (2005) 1 SCC 705",
+      "point": "From the date of the eviction decree a tenant who stays on owes mesne profits at the rate the landlord could get by letting the premises in the market, not the contractual rent; appellate courts can make a stay of eviction conditional on paying it."
+    },
+    {
+      "name": "Vidya Drolia v Durga Trading Corporation",
+      "citation": "Supreme Court (3 judges), 2020, (2021) 2 SCC 1",
+      "point": "Landlord-tenant disputes under the Transfer of Property Act are arbitrable; only disputes governed by rent-control statutes that give a special forum exclusive jurisdiction are not (overruling Himangni Enterprises)."
+    },
+    {
+      "name": "Ramanand v Dr Girish Soni",
+      "citation": "Delhi High Court, 2020 (RC.REV. 447/2017, decided 21 May 2020)",
+      "point": "The COVID-19 lockdown did not by itself suspend rent: without a force majeure clause, s.108(B)(e) applies, which needs permanent destruction or unfitness of the premises; the court allowed only deferment of payment."
+    },
+    {
+      "name": "Energy Watchdog v Central Electricity Regulatory Commission",
+      "citation": "Supreme Court, 2017, (2017) 14 SCC 80",
+      "point": "Force majeure is read narrowly: a contractual clause is governed by s.32 of the Contract Act, and mere increase in cost or difficulty does not excuse performance; relied on in lease-rent suspension cases."
+    },
+    {
+      "name": "DAG Private Limited v Ravi Shankar Institute for Music and Performing Arts",
+      "citation": "Delhi High Court, 2023, 2023 LiveLaw (Del) 487",
+      "point": "Upholding an arbitral award, the court treated a clause requiring the lessee to pay the balance rent for the unexpired lock-in on early termination as a genuine pre-estimate of the lessor's loss, so actual loss need not be proved."
+    },
+    {
+      "name": "Kailash Nath Associates v Delhi Development Authority",
+      "citation": "Supreme Court, 2015, (2015) 4 SCC 136",
+      "point": "Under s.74 a stated sum is the upper limit; the court awards reasonable compensation, and where loss can be proved it must be proved; relevant to lock-in and holding-over payments."
+    },
+    {
+      "name": "In re Interplay between Arbitration Agreements under the Arbitration and Conciliation Act, 1996 and the Indian Stamp Act, 1899",
+      "citation": "Supreme Court (7 judges), 2023",
+      "point": "An unstamped or under-stamped instrument is inadmissible until duty and penalty are paid but is not void; the defect is curable."
+    },
+    {
+      "name": "Deepak Fertilisers and Petrochemicals Corporation Ltd v Chief Controlling Revenue Authority, Maharashtra",
+      "citation": "Bombay High Court, December 2025 (Writ Petition 5635 of 2005)",
+      "point": "An agreement to lease with a development authority that created no present demise operated only as a licence and could not be charged with duty as a lease under Article 36 of the Maharashtra Stamp Act; a demand of about INR 26 lakh with penalty was quashed."
+    }
+  ],
+  "reading": [
+    {
+      "title": "The Transfer of Property Act",
+      "author": "Mulla (LexisNexis, current edition)",
+      "why": "The leading section-wise Indian commentary; its chapter on ss.105-117 is the starting point for any lease question.",
+      "key_ideas": [
+        "Most lessor and lessee duties in s.108 are default rules the deed can change, so silence is itself a choice",
+        "Forfeiture is a remedy courts restrict: it needs an express condition, notice and is open to equitable relief",
+        "Holding over depends on the lessor's assent, and renewal clauses can exclude it"
+      ]
+    },
+    {
+      "title": "Ross: Commercial Leases",
+      "author": "Murray Ross and successor editors (LexisNexis Butterworths, looseleaf)",
+      "why": "The market-leading English practitioner work on drafting and negotiating business leases; its clause-by-clause analysis maps closely onto Indian commercial leases.",
+      "key_ideas": [
+        "Each covenant should be drafted with its enforcement and exit in mind",
+        "Rent review, repair and alienation clauses are where most long-term value moves between the parties",
+        "Service charge provisions need transparency, audit and caps to avoid disputes"
+      ]
+    },
+    {
+      "title": "Lewison's Drafting Business Leases",
+      "author": "Kim Lewison and others (Sweet & Maxwell)",
+      "why": "A concise drafting guide with commentary on why each clause exists and how courts read it, useful for writing balanced first drafts.",
+      "key_ideas": [
+        "Plain, defined terms reduce interpretation disputes over area, use and repair",
+        "Balance is achieved through qualifications such as consent not to be unreasonably withheld",
+        "Draft reinstatement and yield-up obligations precisely to avoid end-of-term dilapidations claims"
+      ]
+    },
+    {
+      "title": "Negotiating and Drafting Commercial Leases",
+      "author": "Alan M. Di Sciullo and John B. Wood (Full Court Press)",
+      "why": "A practical US road map through the whole leasing process, strong on negotiation from both landlord and tenant sides, including fit-out and green leasing.",
+      "key_ideas": [
+        "Map every business deal point from the term sheet into the lease before negotiating legal points",
+        "Improvement allowances and delivery dates need linked remedies for delay",
+        "Casualty and default clauses should be negotiated as a package with rent abatement"
+      ]
+    },
+    {
+      "title": "Woodfall: Landlord and Tenant",
+      "author": "Sweet & Maxwell (looseleaf)",
+      "why": "The encyclopaedic common-law reference on landlord and tenant law; useful for doctrines Indian courts borrow, such as forfeiture, waiver and surrender.",
+      "key_ideas": [
+        "Acceptance of rent with knowledge of a breach can waive a forfeiture",
+        "Surrender can be express or implied from conduct inconsistent with the lease continuing",
+        "Quiet enjoyment protects against substantial interference, not just eviction"
+      ]
+    }
+  ],
+  "discussion_notes": [
+    {
+      "source": "Mondaq (India): Negotiating a commercial office lease",
+      "url": "https://www.mondaq.com/india/litigation-contracts-and-force-majeure/958974/negotiating-a-commercial-office-lease",
+      "insight": "Rent-free fit-out periods of one to three months are typical and should track the expected fit-out time; lessor delay in handover usually extends the period, and early occupation can start rent."
+    },
+    {
+      "source": "Mondaq: A legal guide to commercial leasing in Mumbai",
+      "url": "https://www.mondaq.com/india/landlord-tenant-leases/1748144/a-legal-guide-to-commercial-leasing-in-mumbai-negotiation-documentation-and-risk-management",
+      "insight": "The points that get negotiated hardest are escalation formula, deposit size, fit-out period, rent-commencement grace and termination rights; undefined fit-out responsibilities cause end-of-lease disputes."
+    },
+    {
+      "source": "Chambers Global Practice Guides: Real Estate 2026 (India)",
+      "url": "https://chambers.com/practice-guides/guides/real-estate-2026/india",
+      "insight": "Indian commercial leases typically escalate every three years by a fixed step rather than through market rent review, and stamp duty makes automatic renewal terms uncommon."
+    },
+    {
+      "source": "LiveLaw: Balance rent during lock-in is a genuine pre-estimate of loss (Delhi High Court)",
+      "url": "https://www.livelaw.in/high-court/delhi-high-court/delhi-high-court-arbitration-award-balance-rent-lock-in-period-leasing-agreement-229984",
+      "insight": "Practitioners read DAG Pvt Ltd as favouring landlords where the lock-in clause clearly fixes the exit sum, while other Delhi rulings still require pleaded loss; outcomes turn on drafting."
+    },
+    {
+      "source": "Business Today: Bengaluru tenants' exit deposit deductions (citing a Reddit post)",
+      "url": "https://www.businesstoday.in/latest/trends/story/birthday-buddy-to-un-level-auditor-bengaluru-tenants-exit-shock-over-rs20k-cuts-523343-2026-03-31",
+      "insight": "Tenants complain of deposits cut for vague 'damage' at exit; the practical fix discussed is a listed deduction regime and dated condition photos at handover and handback."
+    },
+    {
+      "source": "Business Today: Bengaluru landlords ask 10 months' rent to unlock offices",
+      "url": "https://www.businesstoday.in/personal-finance/real-estate/story/rent-mba-fees-bengaluru-landlords-now-ask-10-month-rent-just-to-unlock-office-499582-2025-10-26",
+      "insight": "Deposit demands in tight markets run far above the Model Tenancy Act cap, which only binds in States that adopt it; tenants trade a shorter term or advance rent for a lower deposit."
+    },
+    {
+      "source": "SCC Online Blog: Vidya Drolia explainer on arbitrability of tenancy disputes",
+      "url": "https://www.scconline.com/blog/post/2020/12/20/why-are-landlord-tenant-disputes-under-tp-act-arbitrable-but-those-under-rent-acts-non-arbitrable-vidya-drolia-explainer-by-supreme-court/",
+      "insight": "Commercial leases outside rent-control laws can safely use arbitration; where a rent statute applies (e.g. Mumbai Small Causes Court) the clause is ineffective."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A company signs a 5-year office lease in Delhi but never registers it. It later sues to enforce the 3-year lock-in. Can it rely on the deed?",
+      "a": "No. A lease over one year must be registered (TPA s.107, Registration Act s.17(1)(d)); under s.49 an unregistered deed cannot prove its terms such as the lock-in. It may be read only for a collateral purpose that is not the main dispute (Paul Rubber Industries, SC 2023). The tenancy may be treated as month to month under s.106."
+    },
+    {
+      "q": "The lease ends; the tenant stays on and the landlord banks two monthly cheques. Is the lease renewed?",
+      "a": "Possibly: under s.116 TPA, acceptance of rent or other assent after expiry renews the lease from month to month or year to year, unless the deed says otherwise. A clause stating that receipt after expiry is mesne profits and not renewal, or a renewal option with its own procedure (Shanti Prasad Devi, SC 2005), prevents this."
+    },
+    {
+      "q": "A shop was closed for two months by a government lockdown. The lease has no force majeure clause. Can the tenant stop paying rent?",
+      "a": "Generally no. Without a clause, s.108(B)(e) governs, and it frees the lessee only if the premises are wholly destroyed or made substantially and permanently unfit; temporary closure is not enough (Ramanand v Girish Soni, Del HC 2020). The fix is an express rent-abatement clause."
+    },
+    {
+      "q": "The tenant exits in year two of a three-year lock-in. The lease lets the landlord keep the deposit and also claim rent for the rest of the lock-in. Is that enforceable?",
+      "a": "Risky for the landlord. Under s.74 the court awards reasonable compensation up to the stated sum (Kailash Nath, SC 2015). A single clear exit payment pre-estimating loss has been upheld (DAG Pvt Ltd, Del HC 2023), but stacking deposit forfeiture on top looks like a penalty; set the payment off against the deposit instead."
+    },
+    {
+      "q": "Can a dispute under a commercial lease of a Gurugram office to a large company go to arbitration?",
+      "a": "Yes, if no rent-control statute applies: disputes under the TPA are arbitrable (Vidya Drolia, SC 2020). But the arbitrator cannot be appointed by one side alone (CORE, SC 2024); use joint appointment or an institution."
+    },
+    {
+      "q": "Who pays GST on rent if the landlord is an unregistered individual and the tenant a GST-registered company?",
+      "a": "The tenant, under reverse charge, since 10 October 2024 for commercial property; the lease should say rent is exclusive of GST and set out the mechanism. The tenant must also deduct TDS on rent above INR 50,000 a month under s.393 of the Income-tax Act, 2025."
+    }
+  ],
+  "sources": [
+    "https://blog.ipleaders.in/draft-lease-deed/",
+    "https://www.legalserviceindia.com/legal/article-6869-registration-of-lease-deeds-the-why-and-the-how.html",
+    "https://www.mondaq.com/india/landlord-tenant-leases/846434/indian-commercial-real-estate-leases-points-to-ponder",
+    "https://ksandk.com/real-estate/commercial-real-estate-leasing-in-india/",
+    "https://chambers.com/practice-guides/guides/real-estate-2026/india",
+    "https://www.azbpartners.com/bank/challenges-in-admissibility-of-the-unregistered-lease-agreement-in-determining-the-nature-and-character-of-possession/",
+    "https://theindianlawyer.in/supreme-court-holds-that-unregistered-lease-agreements-cannot-be-used-as-evidence-to-determine-nature-of-possession/",
+    "https://www.mondaq.com/india/litigation-contracts-and-force-majeure/958974/negotiating-a-commercial-office-lease",
+    "https://www.mondaq.com/india/landlord-tenant-leases/1748144/a-legal-guide-to-commercial-leasing-in-mumbai-negotiation-documentation-and-risk-management",
+    "https://blog.ipleaders.in/key-factors-considered-negotiating-commercial-lease/",
+    "https://www.livelaw.in/high-court/delhi-high-court/delhi-high-court-arbitration-award-balance-rent-lock-in-period-leasing-agreement-229984",
+    "https://www.lawweb.in/2020/04/whether-landlord-can-claim-rent-towards.html",
+    "https://www.barandbench.com/news/litigation/does-lockdown-entitle-a-tenant-to-seek-suspension-of-rent-on-account-of-force-majeure-delhi-high-court-answers",
+    "https://www.khaitanco.com/thought-leaderships/Delhi-High-Court-on-impact-of-nationwide-lockdown-on-rent-contracts",
+    "https://www.scconline.com/blog/post/2020/12/20/why-are-landlord-tenant-disputes-under-tp-act-arbitrable-but-those-under-rent-acts-non-arbitrable-vidya-drolia-explainer-by-supreme-court/",
+    "https://housing.com/news/arbitration-clause-rental-agreements-can-help-landlords-tenants/",
+    "https://www.legalauthority.in/judgement/shanti-prasad-devi-vs-shankar-mahto-18061",
+    "https://supremetoday.ai/issue/tenant-holding-over-versus-sufferance-section-116-transfer-of-property-act",
+    "https://future.indiankanoon.org/doc/1651002",
+    "https://housing.com/news/stamp-duty-registration-laws-rentals-maharashtra",
+    "https://www.livelaw.in/high-court/bombay-high-court/bombay-high-court-ruling-stamp-duty-on-agreement-to-lease-maharashtra-stamp-act-516243",
+    "https://www.verdictum.in/court-updates/high-courts/bombay-high-court/deepak-fertilisers-and-petrochemicals-corporation-limited-v-the-chief-controlling-revenue-authority-others-2025bhc-as56115-1602765",
+    "https://www.mondaq.com/india/landlord-tenant-leases/1632576/model-tenancy-act-security-deposit-to-rent-hike-all-you-need-to-know",
+    "https://www.businesstoday.in/personal-finance/real-estate/story/model-tenancy-act-how-new-security-deposits-rent-agreement-entry-exit-rules-will-benefit-tenants-landlords-504839-2025-12-03",
+    "https://www.businesstoday.in/latest/trends/story/birthday-buddy-to-un-level-auditor-bengaluru-tenants-exit-shock-over-rs20k-cuts-523343-2026-03-31",
+    "https://www.businesstoday.in/personal-finance/real-estate/story/rent-mba-fees-bengaluru-landlords-now-ask-10-month-rent-just-to-unlock-office-499582-2025-10-26",
+    "https://housing.com/news/lock-in-period-in-rent-agreement/",
+    "https://www.taxmann.com/post/blog/tds-on-rent-income-tax-act-2025",
+    "https://www.taxmann.com/post/blog/govt-introduces-rcm-on-renting-of-commercial-property-by-unregistered-to-registered-person-notification",
+    "https://www.lexisnexis.co.uk/store/products/ross-commercial-leases.html",
+    "https://sweetandmaxwell.co.uk/Product/Landlord-and-Tenant/Lewisons-Drafting-Business-Leases/Paperback/30797684",
+    "https://blackwells.co.uk/bookshop/product/Negotiating-and-Drafting-Office-Leases-by-John-Busey-Wood-Alan-M-Di-Sciullo/9781588520616",
+    "https://www.fastcase.com/?p=7315",
+    "https://lexread.lexisnexis.com/product/commentaries-on-transfer-property-actwith-exhaustive-notes-comments-case-law-references50183031"
+  ]
+}

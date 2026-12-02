@@ -1,0 +1,451 @@
+"""Inkling's notebook: recent fixes, selection reviews and settings."""
+from __future__ import annotations
+
+import html
+import os
+import time
+
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QColor, QPalette
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget,
+                               QListWidgetItem, QPushButton, QScrollArea, QStyleFactory, QTabWidget, QTextEdit,
+                               QVBoxLayout, QWidget)
+
+from .engine import GROUPS
+
+QSS = """
+QWidget#panel { background: #F5F1E6; }
+QLabel, QCheckBox { color: #1E2232; font-family: 'Segoe UI'; font-size: 10pt; }
+QLabel#title { font-family: 'Ink Free', 'Segoe Print'; font-size: 22pt; }
+QLabel#status { color: #6A6253; }
+QLabel.hint, QLabel#hint { color: #6A6253; font-size: 9pt; }
+QTabWidget::pane { border: 1px solid #D8CFBC; border-radius: 6px; background: #FBF8F1; top: -1px; }
+QTabBar::tab { background: transparent; padding: 6px 14px; color: #7A715F; font-family: 'Ink Free', 'Segoe Print'; font-size: 13pt; border: 0; }
+QTabBar::tab:selected { color: #1E2232; border-bottom: 2px solid #1E2232; }
+QPushButton { background: #FBF8F1; border: 1px solid #3A3D4E; border-radius: 4px; padding: 5px 12px; color: #1E2232; font-family: 'Segoe UI'; }
+QPushButton:hover { background: #EEE6D4; }
+QPushButton:disabled { color: #A79F8E; border-color: #CFC6B2; }
+QPushButton#primary { background: #1E2232; color: #FBF8F1; border-color: #1E2232; }
+QPushButton#primary:hover { background: #343A52; }
+QPushButton#link { border: 0; background: transparent; color: #7A3B22; padding: 0; text-align: left; }
+QPushButton#link:hover { text-decoration: underline; }
+QTextEdit, QLineEdit, QComboBox { background: #FFFDF8; border: 1px solid #D8CFBC; border-radius: 4px; color: #1E2232; padding: 4px; }
+QTextEdit { font-family: 'Cambria', 'Georgia'; font-size: 11pt; }
+QListWidget { background: transparent; border: 0; }
+QListWidget::item { border-bottom: 1px dashed #D8CFBC; }
+QListWidget::item:selected { background: transparent; }
+QScrollArea { border: 0; background: #FBF8F1; }
+QWidget#sheet { background: #FBF8F1; }
+QLabel { background: transparent; }
+QScrollBar:vertical { background: transparent; width: 9px; margin: 2px; }
+QScrollBar::handle:vertical { background: #D3C9B4; border-radius: 3px; min-height: 28px; }
+QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page { height: 0; background: none; }
+QScrollBar:horizontal { height: 0; }
+QCheckBox::indicator { width: 13px; height: 13px; border: 1.5px solid #1E2232; border-radius: 3px; background: #FFFDF8; }
+QCheckBox::indicator:checked { background: #1E2232; border: 1.5px solid #1E2232; }
+"""
+
+
+class Panel(QWidget):
+    paste_requested = Signal(str)
+    settings_changed = Signal()
+    forget_requested = Signal()
+    quit_requested = Signal()
+    startup_toggled = Signal(bool)
+    format_requested = Signal()
+    connect_requested = Signal()
+    record_toggled = Signal()
+    pdf_requested = Signal(str, bool)
+    chat_sent = Signal(str)
+    listen_toggled = Signal(bool)
+    talk_file = Signal(str)
+
+    def __init__(self, cfg, engine, lock):
+        super().__init__(None, Qt.Window | Qt.WindowStaysOnTopHint)
+        self.cfg, self.engine, self.lock = cfg, engine, lock
+        self.setObjectName("panel")
+        self.setAttribute(Qt.WA_StyledBackground)
+        self.setWindowTitle("Inkling")
+        fusion = QStyleFactory.create("Fusion")
+        if fusion:
+            self.setStyle(fusion)
+        pal = QPalette()
+        for role, col in ((QPalette.Window, "#F5F1E6"), (QPalette.Base, "#FFFDF8"), (QPalette.AlternateBase, "#FBF8F1"),
+                          (QPalette.WindowText, "#1E2232"), (QPalette.Text, "#1E2232"), (QPalette.Button, "#FBF8F1"),
+                          (QPalette.ButtonText, "#1E2232"), (QPalette.Highlight, "#1E2232"), (QPalette.HighlightedText, "#FBF8F1"),
+                          (QPalette.PlaceholderText, "#8A8170")):
+            pal.setColor(role, QColor(col))
+        self.setPalette(pal)
+        self.setStyleSheet(QSS)
+        self.resize(430, 560)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(16, 12, 16, 14)
+        lay.setSpacing(8)
+        head = QHBoxLayout()
+        t = QLabel("Inkling")
+        t.setObjectName("title")
+        head.addWidget(t)
+        head.addStretch(1)
+        self.status = QLabel()
+        self.status.setObjectName("status")
+        head.addWidget(self.status)
+        lay.addLayout(head)
+        self.tabs = QTabWidget()
+        lay.addWidget(self.tabs, 1)
+        self._build_fixes()
+        self._build_review()
+        self._build_chat()
+        self._build_talk()
+        self._build_settings()
+        self.refresh_status()
+
+    # ------------------------------------------------------------ fixes
+    def _build_fixes(self):
+        w = QWidget()
+        v = QVBoxLayout(w)
+        v.setContentsMargins(10, 10, 10, 10)
+        self.fix_hint = QLabel("Fixes made while you type appear here. Press Backspace straight after a fix to undo it.")
+        self.fix_hint.setObjectName("hint")
+        self.fix_hint.setWordWrap(True)
+        v.addWidget(self.fix_hint)
+        self.fix_list = QListWidget()
+        self.fix_list.setVerticalScrollMode(QListWidget.ScrollPerPixel)
+        v.addWidget(self.fix_list, 1)
+        self.tabs.addTab(w, "Fixes")
+
+    def add_fixes(self, fixes, app="", flags=()):
+        for f in fixes:
+            self._add_row(f"<span style='color:#8A8170;text-decoration:line-through'>{html.escape(f.before)}</span>"
+                          f" &rarr; <b>{html.escape(f.after)}</b>", f"{html.escape(f.why)} · {html.escape(app)} · {time.strftime('%H:%M')}", f.key)
+        for fl in flags:
+            self._add_row(f"<b style='color:#8E2A1E'>{html.escape(fl['title'])}</b>",
+                          html.escape(fl["detail"]), None)
+        while self.fix_list.count() > 200:
+            self.fix_list.takeItem(self.fix_list.count() - 1)
+
+    def _add_row(self, top, sub, key):
+        row = QWidget()
+        h = QVBoxLayout(row)
+        h.setContentsMargins(4, 6, 4, 6)
+        h.setSpacing(2)
+        a = QLabel(top)
+        a.setWordWrap(True)
+        a.setTextFormat(Qt.RichText)
+        b = QLabel(sub)
+        b.setObjectName("hint")
+        b.setWordWrap(True)
+        h.addWidget(a)
+        h.addWidget(b)
+        if key:
+            btn = QPushButton("Don’t make this fix again")
+            btn.setObjectName("link")
+            btn.setCursor(Qt.PointingHandCursor)
+
+            def never(_=False, key=key, btn=btn):
+                with self.lock:
+                    self.engine.ignore.add(key)
+                btn.setText("Won’t fix this again")
+                btn.setEnabled(False)
+                self.settings_changed.emit()
+            btn.clicked.connect(never)
+            h.addWidget(btn, 0, Qt.AlignLeft)
+        item = QListWidgetItem()
+        item.setSizeHint(row.sizeHint())
+        self.fix_list.insertItem(0, item)
+        self.fix_list.setItemWidget(item, row)
+
+    # ------------------------------------------------------------ review
+    def _build_review(self):
+        w = QWidget()
+        v = QVBoxLayout(w)
+        v.setContentsMargins(10, 10, 10, 10)
+        self.rev_src = QLabel("Select text anywhere (Word, a PDF, a browser, email) and press Ctrl+Alt+I. "
+                              "Inkling reads it, corrects it and lists anything legal to check.")
+        self.rev_src.setObjectName("hint")
+        self.rev_src.setWordWrap(True)
+        v.addWidget(self.rev_src)
+        prow = QHBoxLayout()
+        b_fix = QPushButton("Fix a PDF…")
+        b_fix.setToolTip("Corrects the PDF itself in about a second a page, keeping its look. Saves a copy next to it.")
+        b_fix.clicked.connect(lambda: self._pick_pdf(False))
+        b_law = QPushButton("Legal rewrite of a PDF…")
+        b_law.setToolTip("Redrafts it in formal legal language with Claude and re-formats it (about a minute). "
+                         "Saves a PDF with the editable Word file inside, plus the Word file.")
+        b_law.clicked.connect(lambda: self._pick_pdf(True))
+        prow.addWidget(b_fix)
+        prow.addWidget(b_law)
+        prow.addStretch(1)
+        v.addLayout(prow)
+        self.rev_text = QTextEdit()
+        self.rev_text.setPlaceholderText("The corrected text will appear here.")
+        v.addWidget(self.rev_text, 3)
+        row = QHBoxLayout()
+        self.btn_paste = QPushButton("Paste back over selection")
+        self.btn_paste.setObjectName("primary")
+        self.btn_paste.clicked.connect(lambda: self.paste_requested.emit(self.rev_text.toPlainText()))
+        self.btn_copy = QPushButton("Copy")
+        self.btn_copy.clicked.connect(self._copy)
+        row.addWidget(self.btn_paste)
+        row.addWidget(self.btn_copy)
+        row.addStretch(1)
+        v.addLayout(row)
+        self.rev_notes = QLabel()
+        self.rev_notes.setObjectName("sheet")
+        self.rev_notes.setWordWrap(True)
+        self.rev_notes.setTextFormat(Qt.RichText)
+        self.rev_notes.setAlignment(Qt.AlignTop | Qt.AlignLeft)
+        sc = QScrollArea()
+        sc.setWidgetResizable(True)
+        sc.setWidget(self.rev_notes)
+        sc.setFrameShape(QFrame.NoFrame)
+        v.addWidget(sc, 2)
+        self.btn_paste.setEnabled(False)
+        self.tabs.addTab(w, "Review")
+
+    def _pick_pdf(self, legal):
+        from PySide6.QtWidgets import QFileDialog
+        start = os.path.join(os.path.expanduser("~"), "Downloads")
+        path, _ = QFileDialog.getOpenFileName(self, "Choose the PDF", start, "PDF files (*.pdf)")
+        if path:
+            self.pdf_requested.emit(path, legal)
+
+    def _copy(self):
+        from PySide6.QtGui import QGuiApplication
+        QGuiApplication.clipboard().setText(self.rev_text.toPlainText())
+        self.btn_copy.setText("Copied")
+
+    def show_review(self, app, corrected, fixes, flags, can_paste=True):
+        self.rev_src.setText(f"From {app or 'the selected text'} · {len(fixes)} fix{'es' if len(fixes) != 1 else ''}, "
+                             f"{len(flags)} thing{'s' if len(flags) != 1 else ''} to check. Edit below if you like, then paste it back.")
+        self.rev_text.setPlainText(corrected)
+        self.btn_copy.setText("Copy")
+        self.btn_paste.setEnabled(can_paste)
+        sev = {"risk": ("Risk", "#8E2A1E"), "check": ("Check", "#8A5A0C"), "fill": ("Fill in", "#4B3F8F")}
+        parts = []
+        if flags:
+            parts.append("<p style='margin:6px 0 2px'><b>To check</b></p>")
+            for f in flags:
+                lab, col = sev[f["sev"]]
+                quote = f" <i style='color:#6A6253'>“{html.escape(f['match'][:90])}”</i>" if f.get("match") else ""
+                parts.append(f"<p style='margin:4px 0'><b style='color:{col}'>{lab}: {html.escape(f['title'])}</b>{quote}<br>"
+                             f"<span style='color:#4A4436'>{html.escape(f['detail'])}</span></p>")
+        if fixes:
+            parts.append("<p style='margin:10px 0 2px'><b>Fixed</b></p>")
+            for x in fixes[:80]:
+                parts.append(f"<p style='margin:2px 0'><span style='color:#8A8170;text-decoration:line-through'>{html.escape(x.before)}</span>"
+                             f" &rarr; <b>{html.escape(x.after)}</b> <span style='color:#6A6253'>· {html.escape(x.why)}</span></p>")
+        self.rev_notes.setText("".join(parts) or "<p style='color:#6A6253'>Nothing to change. Nice.</p>")
+        self.tabs.setCurrentIndex(1)
+
+    # ------------------------------------------------------------ chat with Inkling
+    def _build_chat(self):
+        from PySide6.QtWidgets import QTextBrowser
+        w = QWidget()
+        w.setObjectName("sheet")
+        v = QVBoxLayout(w)
+        v.setContentsMargins(10, 10, 10, 10)
+        self.chat_log = QTextBrowser()
+        self.chat_log.setOpenExternalLinks(False)
+        self.chat_log.setStyleSheet("QTextBrowser { background: #FFFDF8; border: 1px solid #D8CFBC; border-radius: 6px; padding: 6px; font-size: 10.5pt; }")
+        self.chat_log.setHtml("<p style='color:#6A6253'>Talk to me: type here, press <b>Ctrl+Alt+K</b> and speak, or just say <b>“Inkling, …”</b> "
+                              "while I’m listening. Ask me to start a focus session, quiz you on contract law, format your document, "
+                              "read your stars, or just chat.</p>")
+        v.addWidget(self.chat_log, 1)
+        row = QHBoxLayout()
+        self.chat_in = QLineEdit()
+        self.chat_in.setPlaceholderText("Say something to Inkling…")
+        self.chat_in.returnPressed.connect(self._send_chat)
+        send = QPushButton("Send")
+        send.setObjectName("primary")
+        send.clicked.connect(self._send_chat)
+        row.addWidget(self.chat_in, 1)
+        row.addWidget(send)
+        v.addLayout(row)
+        self.tabs.addTab(w, "Chat")
+
+    def _send_chat(self):
+        t = self.chat_in.text().strip()
+        if t:
+            self.chat_in.clear()
+            self.chat_sent.emit(t)
+
+    def chat_add(self, who, text):
+        if not who:  # internal prompts (timers, webcam) aren't shown as if you'd typed them
+            return
+        col = "#7A3B22" if who == "Inkling" else "#1E2232"
+        self.chat_log.append(f"<p style='margin:6px 0'><b style='color:{col}'>{html.escape(who)}:</b> {html.escape(text)}</p>")
+
+    # ------------------------------------------------------------ conversation → contract
+    def _build_talk(self):
+        w = QWidget()
+        w.setObjectName("sheet")
+        v = QVBoxLayout(w)
+        v.setContentsMargins(10, 10, 10, 10)
+        v.setSpacing(8)
+        intro = QLabel("Record your negotiation (or pick an audio or transcript file). Inkling transcribes it, drafts the "
+                       "contract you agreed, checks it against Indian law, and opens it in Word with its notes as comments.")
+        intro.setObjectName("hint")
+        intro.setWordWrap(True)
+        v.addWidget(intro)
+        v.addWidget(QLabel("You (person or company)"))
+        self.talk_me = QLineEdit(getattr(self.cfg, "me", ""))
+        self.talk_me.setPlaceholderText("e.g. Brightline Analytics Private Limited")
+        v.addWidget(self.talk_me)
+        v.addWidget(QLabel("The other side"))
+        self.talk_them = QLineEdit(getattr(self.cfg, "them", ""))
+        self.talk_them.setPlaceholderText("e.g. Meera Iyer")
+        v.addWidget(self.talk_them)
+        for e in (self.talk_me, self.talk_them):
+            e.editingFinished.connect(self._talk_names)
+        row = QHBoxLayout()
+        self.btn_record = QPushButton("●  Record (Ctrl+Alt+R)")
+        self.btn_record.setObjectName("primary")
+        self.btn_record.clicked.connect(self.record_toggled.emit)
+        self.btn_file = QPushButton("Use a file…")
+        self.btn_file.clicked.connect(self._pick_file)
+        row.addWidget(self.btn_record)
+        row.addWidget(self.btn_file)
+        row.addStretch(1)
+        v.addLayout(row)
+        self.talk_status = QLabel("Tell the other side before you record.")
+        self.talk_status.setObjectName("hint")
+        self.talk_status.setWordWrap(True)
+        v.addWidget(self.talk_status)
+        v.addStretch(1)
+        self.tabs.addTab(w, "Deals")
+
+    def _talk_names(self):
+        self.cfg.me, self.cfg.them = self.talk_me.text().strip(), self.talk_them.text().strip()
+        self.settings_changed.emit()
+
+    def _pick_file(self):
+        from PySide6.QtWidgets import QFileDialog
+        path, _ = QFileDialog.getOpenFileName(self, "Conversation audio or transcript", os.path.expanduser("~"),
+                                              "Audio or transcript (*.wav *.mp3 *.m4a *.mp4 *.ogg *.flac *.webm *.txt *.vtt *.srt *.docx)")
+        if path:
+            self._talk_names()
+            self.talk_file.emit(path)
+
+    def set_recording(self, on: bool):
+        self.btn_record.setText("■  Stop and draft the contract" if on else "●  Record (Ctrl+Alt+R)")
+
+    # ------------------------------------------------------------ settings
+    def _build_settings(self):
+        w = QWidget()
+        w.setObjectName("sheet")
+        v = QVBoxLayout(w)
+        v.setContentsMargins(10, 10, 10, 10)
+        v.setSpacing(6)
+        self.chk_typing = QCheckBox("Fix as I type, in every app")
+        self.chk_typing.setChecked(not self.cfg.paused)
+        self.chk_typing.toggled.connect(self._typing)
+        v.addWidget(self.chk_typing)
+        self.chk_roam = QCheckBox("Let the octopus roam freely")
+        self.chk_roam.setChecked(self.cfg.roam)
+        self.chk_roam.toggled.connect(lambda b: (setattr(self.cfg, "roam", b), self.settings_changed.emit()))
+        v.addWidget(self.chk_roam)
+        self.chk_notes = QCheckBox("Show handwritten notes beside it")
+        self.chk_notes.setChecked(self.cfg.notes)
+        self.chk_notes.toggled.connect(lambda b: (setattr(self.cfg, "notes", b), self.settings_changed.emit()))
+        v.addWidget(self.chk_notes)
+        self.chk_legal = QCheckBox("Redraft finished paragraphs in formal legal language (uses Claude)")
+        self.chk_legal.setChecked(getattr(self.cfg, "legal", True))
+        self.chk_legal.toggled.connect(lambda b: (setattr(self.cfg, "legal", b), self.settings_changed.emit()))
+        v.addWidget(self.chk_legal)
+        self.btn_connect = QPushButton("Connect Claude (one-time sign-in for legal redrafting)")
+        self.btn_connect.clicked.connect(self.connect_requested.emit)
+        v.addWidget(self.btn_connect)
+        self.chk_listen = QCheckBox("Listen for deals automatically (red dot on the octopus)")
+        self.chk_listen.setChecked(getattr(self.cfg, "listen", True))
+        self.chk_listen.toggled.connect(self.listen_toggled.emit)
+        v.addWidget(self.chk_listen)
+        self.chk_speak = QCheckBox("Speak replies aloud")
+        self.chk_speak.setChecked(getattr(self.cfg, "speak", True))
+        self.chk_speak.toggled.connect(lambda b: (setattr(self.cfg, "speak", b), self.settings_changed.emit()))
+        v.addWidget(self.chk_speak)
+        self.chk_face = QCheckBox("Check in on my mood through the webcam once a day (announced first)")
+        self.chk_face.setChecked(getattr(self.cfg, "face", True))
+        self.chk_face.toggled.connect(lambda b: (setattr(self.cfg, "face", b), self.settings_changed.emit()))
+        v.addWidget(self.chk_face)
+        self.chk_start = QCheckBox("Start Inkling when I sign in to Windows")
+        self.chk_start.setChecked(self.cfg.startup)
+        self.chk_start.toggled.connect(self.startup_toggled.emit)
+        v.addWidget(self.chk_start)
+        ink = QHBoxLayout()
+        ink.addWidget(QLabel("Ink"))
+        self.ink = QComboBox()
+        for k, lab in (("iron", "Iron-gall black"), ("sepia", "Sepia"), ("indigo", "Indigo")):
+            self.ink.addItem(lab, k)
+        self.ink.setCurrentIndex(max(0, self.ink.findData(self.cfg.ink)))
+        self.ink.currentIndexChanged.connect(lambda _: (setattr(self.cfg, "ink", self.ink.currentData()), self.settings_changed.emit()))
+        ink.addWidget(self.ink, 1)
+        v.addLayout(ink)
+        lab = QLabel("What to fix")
+        lab.setStyleSheet("font-weight:600; margin-top:6px")
+        v.addWidget(lab)
+        self.group_boxes = {}
+        for g, (name, desc) in GROUPS.items():
+            c = QCheckBox(name)
+            c.setChecked(self.engine.on.get(g, True))
+            c.toggled.connect(lambda b, g=g: self._group(g, b))
+            v.addWidget(c)
+            d = QLabel(desc)
+            d.setObjectName("hint")
+            d.setWordWrap(True)
+            d.setContentsMargins(22, 0, 0, 4)
+            v.addWidget(d)
+        lab = QLabel("Never fix typing in these apps (program names, comma separated)")
+        lab.setStyleSheet("font-weight:600; margin-top:6px")
+        lab.setWordWrap(True)
+        v.addWidget(lab)
+        self.excl = QLineEdit(", ".join(sorted(self.cfg.excluded)))
+        self.excl.editingFinished.connect(self._excl)
+        v.addWidget(self.excl)
+        keys = QLabel("<b>Shortcuts</b><br>Ctrl+Alt+I  review the selected text (works on PDFs too)<br>"
+                      "Ctrl+Alt+F  format the open Word document, or the selected text elsewhere; on an open PDF, fix the PDF<br>"
+                      "Ctrl+Alt+L  redraft the selected text in formal legal language; on an open PDF, a full legal rewrite<br>"
+                      "Drop a PDF on the octopus to have it fixed<br>"
+                      "Ctrl+Alt+R  record a negotiation; press again to draft the contract<br>"
+                      "Ctrl+Alt+K  talk to Inkling (or say “Inkling, …” while it listens)<br>"
+                      "Ctrl+Alt+P  pause or resume fixing as you type<br>"
+                      "Ctrl+Alt+O  call the octopus to your mouse<br>"
+                      "Backspace right after a fix  undo it<br>Drag the octopus to move it; double-click it to make it stay or roam")
+        keys.setTextFormat(Qt.RichText)
+        keys.setWordWrap(True)
+        keys.setStyleSheet("margin-top:6px; color:#3B3A36")
+        v.addWidget(keys)
+        row = QHBoxLayout()
+        b1 = QPushButton("Forget fixes I said no to")
+        b1.clicked.connect(self.forget_requested.emit)
+        b2 = QPushButton("Quit Inkling")
+        b2.clicked.connect(self.quit_requested.emit)
+        row.addWidget(b1)
+        row.addStretch(1)
+        row.addWidget(b2)
+        v.addLayout(row)
+        v.addStretch(1)
+        sc = QScrollArea()
+        sc.setWidgetResizable(True)
+        sc.setWidget(w)
+        self.tabs.addTab(sc, "Settings")
+
+    def _typing(self, on):
+        self.cfg.paused = not on
+        self.refresh_status()
+        self.settings_changed.emit()
+
+    def _group(self, g, on):
+        with self.lock:
+            self.engine.on[g] = on
+        self.settings_changed.emit()
+
+    def _excl(self):
+        self.cfg.excluded = {x.strip().lower() for x in self.excl.text().split(",") if x.strip()}
+        self.settings_changed.emit()
+
+    def refresh_status(self):
+        self.status.setText("Paused" if self.cfg.paused else "Fixing as you type")
+        if self.chk_typing.isChecked() == self.cfg.paused:
+            self.chk_typing.blockSignals(True)
+            self.chk_typing.setChecked(not self.cfg.paused)
+            self.chk_typing.blockSignals(False)
