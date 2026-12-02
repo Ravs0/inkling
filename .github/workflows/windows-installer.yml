@@ -1,0 +1,49 @@
+# Builds Inkling-Setup-<version>.exe on a Windows machine whenever you push a tag like v1.0.0 (or run it by hand).
+# Settings → Secrets and variables → Actions:
+#   variable INKLING_SERVER       your AI service address, e.g. https://ai.example.com   (required)
+#   secret   CERT_PFX_BASE64      your code-signing certificate, base64 of the .pfx           (optional, recommended)
+#   secret   CERT_PASSWORD        its password                                                  (optional)
+name: Windows installer
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version number"
+        default: "1.0.0"
+
+jobs:
+  build:
+    runs-on: windows-2022
+    env:
+      CERT: ${{ secrets.CERT_PFX_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Signing certificate
+        if: env.CERT != ''
+        shell: pwsh
+        run: '[IO.File]::WriteAllBytes("$env:RUNNER_TEMP\cert.pfx", [Convert]::FromBase64String($env:CERT))'
+      - name: Build
+        shell: pwsh
+        env:
+          CERT_PASSWORD: ${{ secrets.CERT_PASSWORD }}
+        run: |
+          $version = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart("v") } else { "${{ inputs.version }}" }
+          $cert = if (Test-Path "$env:RUNNER_TEMP\cert.pfx") { "$env:RUNNER_TEMP\cert.pfx" } else { "" }
+          .\desktop\build\build.ps1 -Server "${{ vars.INKLING_SERVER }}" -Version $version -CertFile $cert
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Inkling-installer
+          path: desktop/build/output/*.exe
+      - name: Attach to the release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: desktop/build/output/*.exe

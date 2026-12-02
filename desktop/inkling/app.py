@@ -325,12 +325,16 @@ class Inkling(QObject):
                 if not os.path.exists(path):
                     log.info("added Inkling to the Startup folder: it will open by itself when you sign in")
                 import win32com.client as wc
-                pyw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
-                script = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Inkling.pyw")
                 sc = wc.Dispatch("WScript.Shell").CreateShortCut(path)
-                sc.TargetPath = pyw if os.path.exists(pyw) else sys.executable
-                sc.Arguments = f'"{script}"'
-                sc.WorkingDirectory = os.path.dirname(script)
+                if getattr(sys, "frozen", False):  # the installed app: Inkling.exe
+                    sc.TargetPath = sys.executable
+                    sc.WorkingDirectory = os.path.dirname(sys.executable)
+                else:  # running from source
+                    pyw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
+                    script = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Inkling.pyw")
+                    sc.TargetPath = pyw if os.path.exists(pyw) else sys.executable
+                    sc.Arguments = f'"{script}"'
+                    sc.WorkingDirectory = os.path.dirname(script)
                 sc.Description = "Inkling contract companion"
                 sc.save()
             elif os.path.exists(path):

@@ -13,6 +13,10 @@ if sys.stderr is None or sys.stdout is None:
     os.makedirs(data, exist_ok=True)
     sys.stdout = sys.stderr = open(os.path.join(data, "errors.log"), "a", encoding="utf-8", buffering=1)
 
+if "--self-test" in sys.argv:  # used by the build to check a packaged copy; opens no window
+    from inkling.selftest import run  # noqa: E402
+    sys.exit(run(os.path.join(os.environ.get("APPDATA", here), "Inkling", "self-test.log")))
+
 from inkling.app import main  # noqa: E402
 
 main()

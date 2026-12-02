@@ -2,7 +2,26 @@
 
 A small pen-and-ink octopus that swims around your Windows screen and tidies contract text as you type in Word, Outlook, Notepad, WordPad, and Google Docs or Word in a browser. Other apps (chats, personal email) are left alone unless you switch on *in every app* in Settings.
 
-## Start it
+## For customers
+
+Run **Inkling-Setup.exe**. Nothing else to install: no Python, no Claude account. Spelling, grammar, typing fixes,
+formatting and PDF fixing work straight away and offline. For the AI features (legal redrafting, chat, drafting a
+contract from a conversation, PDF legal rewrite), enter the licence key in Settings.
+
+## Selling it: build, AI service, licences
+
+- **Installer:** push a tag like `v1.0.0` and GitHub builds `Inkling-Setup-1.0.0.exe` on Windows
+  (`.github/workflows/windows-installer.yml`), or run `desktop\build\build.ps1 -Server https://ai.example.com`
+  on a Windows PC. The build runs the tests, refuses to bundle any GPL/AGPL package, writes the licence notices,
+  freezes the app, checks the frozen copy with `Inkling.exe --self-test`, and signs it if you give it a
+  code-signing certificate (strongly recommended: unsigned apps that watch the keyboard get flagged by antivirus).
+- **AI service:** `server/` (see its README). It holds your Anthropic API key and checks licence keys.
+- **Licences:** `server/admin.py add "Customer name"` prints a key to send the customer.
+- **Third-party licences:** everything bundled is permissively licensed (MIT, BSD, Apache, PSF) except Qt/PySide6
+  (LGPL, shipped as separate replaceable files, which the LGPL allows in closed-source products). PDF work uses
+  pdfium; PyMuPDF (AGPL) is no longer used.
+
+## Start it (from source, for development)
 
 Inkling starts by itself when you sign in to Windows (it keeps a shortcut in your Startup folder; untick *Start Inkling when I sign in to Windows* in its settings to stop that). To start it by hand, use the **Inkling** shortcut on the Desktop or in the Start menu. The octopus appears and an ink icon sits in the system tray.
 
