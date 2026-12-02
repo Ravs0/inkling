@@ -11,10 +11,12 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-import fitz  # noqa: E402
+import pypdfium2 as pdfium  # noqa: E402
+import pypdfium2.raw as R  # noqa: E402
 
 from inkling.engine import Engine  # noqa: E402
 from inkling import pdf_fix  # noqa: E402
+from inkling.pdfcore import FontSet, Pdf, Rect, layout  # noqa: E402
 
 OUT = os.path.join(ROOT, "tests", "pdf")
 os.makedirs(OUT, exist_ok=True)
@@ -82,36 +84,43 @@ def make_word(path):
         word.Quit(0)
 
 
-def make_arial(path):
-    """Left-aligned Arial with run-in bold headings, written directly as a PDF (like many web-generated contracts)."""
-    doc = fitz.open()
-    page = doc.new_page()
-    css = ("@font-face {font-family: a; src: url(arial.ttf);} @font-face {font-family: a; src: url(arialbd.ttf); font-weight: bold;}"
-           "body {font-family: a; font-size: 10.5pt; line-height: 1.35;} p {margin: 0 0 9pt 0;} h1 {font-size: 15pt; margin: 0 0 12pt 0;}")
-    body = f"<h1>{TITLE}</h1><p>{INTRO}</p>" + "".join(
-        f"<p><b>{n} {t.title()}.</b></p>" if n.endswith(".") else f"<p>{n} {t}</p>" for n, t in CLAUSES)
-    body += "<p>IN WITNESS WHEREOF the parties have signed this Agreement on the date first written above.</p>"
-    page.insert_htmlbox(fitz.Rect(60, 60, 535, 800), body, css=css, archive=fitz.Archive(pdf_fix.FONT_DIR))
+def _write(path, paras, files, size, lh, align, gap):
+    """Typeset paragraphs onto A4 pages with Inkling's own typesetter. paras: [(styled runs, size or None, align or None)]."""
+    doc = Pdf()
+    fonts = FontSet(files)
+    for styled, sz, al in paras:
+        doc.need_chars(fonts, styled)
+    page, y = doc.new_page(0, 595, 842), 60.0
+    for styled, sz, al in paras:
+        laid = layout(styled, fonts, 475, sz or size, lh, al or align)
+        if y + laid.height > 800:
+            page, y = doc.new_page(len(doc), 595, 842), 60.0
+        page.draw_laid(laid, Rect(60, y, 535, y + laid.height), fonts, 0)
+        y += laid.height + gap
     doc.save(path)
+
+
+def make_arial(path):
+    """Left-aligned Arial with bold headings on their own lines, written directly as a PDF (like many web-generated contracts)."""
+    n0 = (False, False)
+    paras = [([(TITLE, (True, False))], 15, None), ([(INTRO, n0)], None, None)]
+    paras += [([(f"{n} {t.title()}.", (True, False))], None, None) if n.endswith(".") else ([(f"{n} {t}", n0)], None, None)
+              for n, t in CLAUSES]
+    paras.append(([("IN WITNESS WHEREOF the parties have signed this Agreement on the date first written above.", n0)], None, None))
+    _write(path, paras, ("arial.ttf", "arialbd.ttf", "ariali.ttf", "arialbi.ttf"), 10.5, 1.35, "left", 9)
 
 
 def make_runin(path):
     """Georgia, justified, bold run-in headings inside the paragraph ("1. Fees. The client will pay…")."""
-    doc = fitz.open()
-    page = doc.new_page()
-    css = ("@font-face {font-family: g; src: url(georgia.ttf);} @font-face {font-family: g; src: url(georgiab.ttf); font-weight: bold;}"
-           "body {font-family: g; font-size: 10.5pt; line-height: 1.4; text-align: justify;} p {margin: 0 0 8pt 0;} "
-           "h1 {font-size: 14pt; text-align: center; margin: 0 0 12pt 0;}")
-    paras, head = [], ""
+    n0 = (False, False)
+    paras, head = [([(TITLE, (True, False))], 14, "center"), ([(INTRO, n0)], None, None)], ""
     for n, t in CLAUSES:
         if n.endswith("."):
             head = t.title()
         else:
-            paras.append(f"<p><b>{n} {head}.</b> {t}</p>")
-    body = f"<h1>{TITLE}</h1><p>{INTRO}</p>" + "".join(paras)
-    body += "<p>IN WITNESS WHEREOF the parties have signed this Agreement on the date first written above.</p>"
-    page.insert_htmlbox(fitz.Rect(60, 60, 535, 800), body, css=css, archive=fitz.Archive(pdf_fix.FONT_DIR))
-    doc.save(path)
+            paras.append(([(f"{n} {head}. ", (True, False)), (t, n0)], None, None))
+    paras.append(([("IN WITNESS WHEREOF the parties have signed this Agreement on the date first written above.", n0)], None, None))
+    _write(path, paras, ("georgia.ttf", "georgiab.ttf", "georgiai.ttf", "georgiaz.ttf"), 10.5, 1.4, "justify", 8)
 
 
 def make_dense(path):
@@ -159,35 +168,43 @@ def make_dense(path):
 
 def overlaps(path):
     """Lines of text that collide with other lines (a sign that something was squeezed in badly)."""
-    d = fitz.open(path)
+    d = Pdf(path)
     bad = 0
     for p in d:
         lines = []
-        for b in p.get_text("dict")["blocks"]:
+        for b in p.get_dict()["blocks"]:
             for l in b.get("lines", []):
                 if "".join(s["text"] for s in l["spans"]).strip():
-                    lines.append(fitz.Rect(l["bbox"]))
+                    lines.append(Rect(l["bbox"]))
         for i in range(len(lines)):
             for j in range(i + 1, len(lines)):
-                x = lines[i] & lines[j]
-                if not x.is_empty and x.height > 3 and x.width > 3:
+                a, b = lines[i], lines[j]
+                w, h = min(a.x1, b.x1) - max(a.x0, b.x0), min(a.y1, b.y1) - max(a.y0, b.y0)
+                if h > 3 and w > 3:
                     bad += 1
-        bad += sum(1 for r in lines if r.y1 > p.rect.height or r.x1 > p.rect.width + 1)
+        bad += sum(1 for r in lines if r.y1 > p.H or r.x1 > p.W + 1)
     d.close()
     return bad
 
 
 def text_of(path):
-    d = fitz.open(path)
-    t = " ".join(p.get_text() for p in d).replace("\u2011", "-").replace("\xa0", " ")
+    d = Pdf(path)
+    t = d.text().replace("\u2011", "-").replace("\xa0", " ")
     d.close()
-    return " ".join(t.replace("­", "").split())
+    return " ".join(t.replace("\xad", "").split())
+
+
+def annot_count(path):
+    d = pdfium.PdfDocument(path)
+    n = sum(R.FPDFPage_GetAnnotCount(d[i].raw) for i in range(len(d)))
+    d.close()
+    return n, len(pdfium.PdfDocument(path))
 
 
 def shot(path, png, zoom=1.4):
-    d = fitz.open(path)
-    for i, pg in enumerate(d):
-        pg.get_pixmap(matrix=fitz.Matrix(zoom, zoom), annots=True).save(png if i == 0 else png.replace(".png", f"-p{i + 1}.png"))
+    d = pdfium.PdfDocument(path)
+    for i in range(len(d)):
+        d[i].render(scale=zoom, may_draw_forms=True, draw_annots=True).to_pil().save(png if i == 0 else png.replace(".png", f"-p{i + 1}.png"))
     d.close()
 
 
@@ -199,7 +216,11 @@ def main():
                ("word-dense", make_dense, EXPECT + ["INR 50,000 per month", "INR 2,00,000 once"], dense_keep)]
     for name, maker, expect, keep in samples:
         src = os.path.join(OUT, f"{name}.pdf")
-        maker(src)
+        try:
+            maker(src)
+        except ImportError:
+            print(f"{name}: skipped (needs Microsoft Word on Windows)")
+            continue
         eng = Engine()
         lock = threading.Lock()
         r = pdf_fix.fix_pdf(src, eng, lock, out=os.path.join(OUT, f"{name} (Inkling).pdf"))
@@ -207,10 +228,7 @@ def main():
         hits = [e for e in expect if e in after]
         miss = [e for e in expect if e not in after]
         lost = [u for u in keep if u not in after]
-        d = fitz.open(r["out"])
-        annots = sum(len(list(p.annots())) for p in d)
-        pages = len(d)
-        d.close()
+        annots, pages = annot_count(r["out"])
         bad = overlaps(r["out"])
         shot(src, os.path.join(OUT, f"{name}-before.png"))
         shot(r["out"], os.path.join(OUT, f"{name}-after.png"))
@@ -225,8 +243,8 @@ def main():
         src = os.path.join(OUT, "word-tnr.pdf")
         rw = pdf_fix.rewrite_pdf(src, Engine(), threading.Lock(), ai=ai if ai.available() else None, progress=print)
         shot(rw["out"], os.path.join(OUT, "word-tnr-rewrite.png"))
-        d = fitz.open(rw["out"])
-        rw["embedded"] = d.embfile_names()
+        d = pdfium.PdfDocument(rw["out"])
+        rw["embedded"] = [d.get_attachment(i).get_name() for i in range(d.count_attachments())]
         d.close()
         print(f"rewrite: {rw['seconds']:.1f}s, {rw['redrafted']} paragraphs redrafted, attached: {rw['embedded']}")
     lines = ["# PDF fixing tests", "",

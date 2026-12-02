@@ -305,9 +305,9 @@ def _static_rules() -> list[Rule]:
     add("numbers", "pct", r"(?<![(\d.])\b(\d{1,3}(?:\.\d{1,2})?)\s?(%|percent\b|per cent\b)(?!\))",
         lambda m, c: f"{num_words(m.group(1))} per cent ({m.group(1)}%)", "Write percentages in words and figures", flags=re.I)
     # money
-    add("money", "inr", r"(?:\b(?:Rs\.?|INR|Rupees)|₹)\s?(\d[\d,]*(?:\.\d{1,2})?)(?![\d,]|\.\d)(?:\s?/-|\s?-/)?(?:\s*(lakhs?|lacs?|crores?)\b)?(?!\s*\((?:Indian|Rupees))",
+    add("money", "inr", r"(?:\b(?:Rs\.?|INR|Rupees)|₹)\s?(\d(?:[\d,]*\d)?(?:\.\d{1,2})?)(?!\d|,\d|\.\d)(?:\s?/-|\s?-/)?(?:\s*(lakhs?|lacs?|crores?)\b)?(?!\s*\((?:Indian|Rupees))",
         _inr, "Indian amounts: INR, lakh grouping, and the sum in words", flags=re.I)
-    add("money", "usd", r"(?:\bUSD|\bUS\$|\$)\s?(\d[\d,]*(?:\.\d{1,2})?)(?![\d,]|\.\d)(?:\s*(million|thousand|k)\b)?(?!\s*\((?:US|United))",
+    add("money", "usd", r"(?:\bUSD|\bUS\$|\$)\s?(\d(?:[\d,]*\d)?(?:\.\d{1,2})?)(?!\d|,\d|\.\d)(?:\s*(million|thousand|k)\b)?(?!\s*\((?:US|United))",
         _usd, "Amounts in figures and words", flags=re.I)
     # dates
     add("dates", "dmy", r"\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})\b", _dmy, "Spelled-out date, read day first. Backspace if you meant month/day")
@@ -495,7 +495,7 @@ class Engine:
             def rep(m, c, T=T, P=P, multi=multi):
                 w = m.group(1) if multi else m.group(2)
                 canon = T if w.lower() == T.lower() else P
-                if w == canon:
+                if w == canon or (w.isupper() and len(w) > 1):  # all capitals: a heading, leave it as set
                     return None
                 return canon if multi else m.group(1) + " " + canon
             rules.append(Rule("terms", "term-" + T, pat, rep, f"“{T}” is a defined term", flags=re.I))

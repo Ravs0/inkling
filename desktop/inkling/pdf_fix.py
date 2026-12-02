@@ -1,6 +1,6 @@
 """Correct a PDF.
 
-fix_pdf() (fast, about a second): edits the PDF in place. Only the paragraphs that need a fix are rewritten,
+fix_pdf() (fast, about a second): edits the PDF in place (through pdfcore.py: pdfium + Inkling's own typesetter). Only the paragraphs that need a fix are rewritten,
 in the same spot, font, size, colour and alignment; everything else (logos, signatures, tables, stamps) is
 untouched. Legal risks are added as highlighted PDF comments.
 
@@ -11,7 +11,6 @@ inside, so the PDF carries its own source.
 from __future__ import annotations
 
 import difflib
-import html
 import json
 import logging
 import os
@@ -19,10 +18,16 @@ import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+from .pdfcore import FontSet, Pdf, Rect, fit, font_exists, layout
+
 log = logging.getLogger("inkling")
 FONT_DIR = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts")
 # a word in the PDF's font name -> Windows font files (regular, bold, italic, bold italic)
 FAMILIES = [
+    ("liberationserif", ("times.ttf", "timesbd.ttf", "timesi.ttf", "timesbi.ttf")),
+    ("liberationsans", ("arial.ttf", "arialbd.ttf", "ariali.ttf", "arialbi.ttf")),
+    ("carlito", ("calibri.ttf", "calibrib.ttf", "calibrii.ttf", "calibriz.ttf")),
+    ("caladea", ("cambria.ttc", "cambriab.ttf", "cambriai.ttf", "cambriaz.ttf")),
     ("times", ("times.ttf", "timesbd.ttf", "timesi.ttf", "timesbi.ttf")),
     ("roman", ("times.ttf", "timesbd.ttf", "timesi.ttf", "timesbi.ttf")),
     ("arialnarrow", ("ARIALN.TTF", "ARIALNB.TTF", "ARIALNI.TTF", "ARIALNBI.TTF")),
@@ -62,20 +67,12 @@ def out_path(path, tag="Inkling", ext=".pdf"):
 def _fonts_for(name: str, flags: int):
     n = re.sub(r"[^a-z]", "", (name or "").lower().split("+")[-1])
     for key, files in FAMILIES:
-        if key in n and all(os.path.exists(os.path.join(FONT_DIR, f)) for f in files[:1]):
+        if key in n and font_exists(files[0]):
             return files
     return SERIF if flags & 4 else SANS  # bit 4 = serif
 
 
-def _css(files, size, lh, align, color, indent):
-    faces = "".join(
-        f"@font-face {{font-family: ink; src: url({f}); font-weight: {w}; font-style: {s};}}"
-        for f, w, s in zip(files, ("normal", "bold", "normal", "bold"), ("normal", "normal", "italic", "italic")))
-    return (faces + f"body {{margin: 0; padding: 0; font-family: ink; font-size: {size:.2f}pt; line-height: {lh:.3f}; "
-            f"text-align: {align}; color: #{color:06x}; text-indent: {indent:.1f}pt;}} p {{margin: 0; padding: 0;}}")
-
-
-def _styled_html(old: str, styles: list, new: str) -> str:
+def _styled(old: str, styles: list, new: str) -> list:
     """Carry bold/italic from the old text onto the corrected text, character by character."""
     out_styles = []
     sm = difflib.SequenceMatcher(None, old, new, autojunk=False)
@@ -94,15 +91,7 @@ def _styled_html(old: str, styles: list, new: str) -> str:
         buf += ch
     if buf:
         parts.append((cur, buf))
-    h = ""
-    for (b, i), t in parts:
-        t = html.escape(t)
-        if i:
-            t = f"<i>{t}</i>"
-        if b:
-            t = f"<b>{t}</b>"
-        h += t
-    return f"<p>{h}</p>"
+    return [(t, st or (False, False)) for st, t in parts]
 
 
 def _alignment(lines, bx0, bx1, page_w, left=72.0, right=None):
@@ -124,22 +113,14 @@ def _alignment(lines, bx0, bx1, page_w, left=72.0, right=None):
     return "left"
 
 
-def _fits(arch, size, rect, html_, css, scale_low=1.0):
-    """Try a layout on a scratch page. Returns spare height (negative if it doesn't fit)."""
-    import fitz
-    scratch = fitz.open()
-    pg = scratch.new_page(width=size[0], height=size[1])
-    r = pg.insert_htmlbox(rect, html_, css=css, archive=arch, scale_low=scale_low)
-    scratch.close()
-    return r[0] if isinstance(r, (tuple, list)) else r
+def _fits(j, rect, scale_low=1.0, styled=None):
+    """Spare height when the job's text is laid out in rect (negative if it doesn't fit)."""
+    return fit(styled or j["styled"], j["fonts"], rect, j["size"], j["lh"], j["align"], j["indent"], j["base"], scale_low)[0]
 
 
-def _height(arch, size, width, html_, css):
-    """Height the text needs at this width (laid out once, nothing drawn)."""
-    import fitz
-    story = fitz.Story(html_, user_css=css, archive=arch)
-    more, filled = story.place(fitz.Rect(0, 0, width, 5000))
-    return fitz.Rect(filled).y1
+def _height(j, width, styled):
+    """Height the text needs at this width."""
+    return layout(styled, j["fonts"], width, j["size"], j["lh"], j["align"], j["indent"], j["base"]).height
 
 
 def _segments(line):
@@ -203,15 +184,14 @@ def _paragraphs(page, d):
 LEAD = re.compile(r"^(\(?[0-9]{1,2}(?:\.[0-9]{1,2}){0,3}[.)]?|\([a-z]{1,4}\)|\([A-Z]\)|[A-Z]\.)\s+(?=\S)")
 
 
-def _page_jobs(page, d, engine, lock, arch):
+def _page_jobs(page, d, engine, lock):
     """Every paragraph on the page that needs a correction, with how it should be re-set."""
-    import fitz
     from .engine import Fix
-    W, H = page.rect.width, page.rect.height
+    W, H = page.W, page.H
     paras = _paragraphs(page, d)
     right_edge = max((l["bbox"][2] for _, ls, _ in paras for l in ls), default=W - 72)
     left_edge = min((l["bbox"][0] for _, ls, mk in paras for l in ([mk] if mk else []) + ls), default=72)
-    drawings = [dr["rect"] for dr in page.get_drawings() if dr.get("rect") is not None]
+    drawings = [dr["rect"] for dr in page.drawings() if dr.get("rect") is not None]
     boxes = [r for r in drawings if r.width > 20 and r.height > 8]
     justified_page = False
     jobs = []
@@ -266,9 +246,12 @@ def _page_jobs(page, d, engine, lock, arch):
         y0, y1 = min(l["bbox"][1] for l in lines), max(l["bbox"][3] for l in lines)
         lh = ((lines[-1]["bbox"][1] - lines[0]["bbox"][1]) / (len(lines) - 1) / size) if len(lines) > 1 else 1.15
         indent = (lines[0]["bbox"][0] - bx0) if len(lines) > 1 else 0.0
+        first = next((s for s in lines[0]["spans"] if s["text"].strip()), lines[0]["spans"][0])
+        files = _fonts_for(fname, fflags)
         jobs.append(dict(b=b, lines=lines, marker=marker, fixes=fixes, new=new, old=text, align=align, bx0=bx0, bx1=bx1,
                          y0=y0, y1=y1, size=size, lh=max(lh, 1.0), color=max(colors, key=colors.get), indent=indent,
-                         files=_fonts_for(fname, fflags), styles=styles, single=len(lines) == 1))
+                         base=first["origin"][1] - y0, files=files, fonts=FontSet(files), styles=styles,
+                         single=len(lines) == 1))
     for j in jobs:
         if j["align"] == "left" and justified_page and j["single"] and j["bx0"] < W / 3 and j["bx1"] - j["bx0"] > (right_edge - left_edge) * 0.5:
             j["align"] = "justify"  # a one-line paragraph in a justified document wraps justified
@@ -281,17 +264,16 @@ def _page_jobs(page, d, engine, lock, arch):
                 elif r.x0 >= j["bx1"] - 0.5:
                     x1 = min(x1, r.x0 - 3)
         for o in d["blocks"]:
-            ob = fitz.Rect(o["bbox"])
+            ob = Rect(o["bbox"])
             if o is not j["b"] and ob.y0 - 1 <= mid <= ob.y1 + 1 and ob.x0 >= j["bx1"] - 0.5:
                 x1 = min(x1, ob.x0 - 4)
         j["x1"] = max(x1, j["bx1"])
         if j["align"] == "center" and j["single"]:
             j["bx0"], j["x1"] = min(j["bx0"], W - right_edge), max(j["x1"], right_edge)
-        j["css"] = _css(j["files"], j["size"], j["lh"], j["align"], j["color"], j["indent"])
-        j["html"] = _styled_html(j["old"], j["styles"], j["new"])
+        j["styled"] = _styled(j["old"], j["styles"], j["new"])
         width = j["x1"] - j["bx0"]
-        h_old = _height(arch, (W, H), width, _styled_html(j["old"], j["styles"], j["old"]), j["css"])
-        h_new = _height(arch, (W, H), width, j["html"], j["css"])
+        h_old = _height(j, width, _styled(j["old"], j["styles"], j["old"]))
+        h_new = _height(j, width, j["styled"])
         j["grow"] = max(0.0, h_new - h_old)
         j["box_h"] = (j["y1"] - j["y0"]) + 3
     return jobs
@@ -299,13 +281,12 @@ def _page_jobs(page, d, engine, lock, arch):
 
 def _slices(page, d, jobs):
     """Cut the page body into horizontal slices at clean gaps (nothing crosses a cut). Header and footer stay put."""
-    import fitz
-    W, H = page.rect.width, page.rect.height
-    items = [fitz.Rect(b["bbox"]) for b in d["blocks"] if b.get("type") == 1 or any(
+    W, H = page.W, page.H
+    items = [Rect(b["bbox"]) for b in d["blocks"] if b.get("type") == 1 or any(
         s["text"].strip() for l in b.get("lines", []) for s in l["spans"])]
-    items += [dr["rect"] for dr in page.get_drawings() if dr.get("rect") is not None
+    items += [dr["rect"] for dr in page.drawings() if dr.get("rect") is not None
               and not (dr.get("fill") in ((1, 1, 1), (1.0, 1.0, 1.0)) and not dr.get("color"))]  # skip plain white backgrounds
-    items += [fitz.Rect(i["bbox"]) for i in page.get_image_info()]
+    items += [Rect(i["bbox"]) for i in page.images()]
     items = [r for r in items if r.width > 0 or r.height > 0]
     foot = [r for r in items if r.y0 >= H - 72]
     bottom = (min(r.y0 for r in foot) - 4) if foot else H - 36
@@ -337,8 +318,8 @@ def _slices(page, d, jobs):
         s["extra"] = 0.0
         # a paragraph can only grow if it is alone across its own height (not a table cell or a column)
         for j in s["jobs"]:
-            jr = fitz.Rect(j["bx0"], j["y0"], j["x1"], j["y1"])
-            others = [r for r in s["items"] if not (abs(r.y0 - fitz.Rect(j["b"]["bbox"]).y0) < 0.6 and abs(r.y1 - fitz.Rect(j["b"]["bbox"]).y1) < 0.6)
+            jr = Rect(j["bx0"], j["y0"], j["x1"], j["y1"])
+            others = [r for r in s["items"] if not (abs(r.y0 - Rect(j["b"]["bbox"]).y0) < 0.6 and abs(r.y1 - Rect(j["b"]["bbox"]).y1) < 0.6)
                       and min(r.y1, jr.y1) - max(r.y0, jr.y0) > 1.5]
             j["can_grow"] = len(s["jobs"]) == 1 and not others and abs(j["y1"] - s["y1"]) < 3
             if j["can_grow"]:
@@ -351,14 +332,15 @@ def _slices(page, d, jobs):
 
 def fix_pdf(path, engine, lock, out=None, annotate=True):
     """Fix the PDF in place (a corrected copy). Returns a dict with out, fixes, flags, blocks, moved, noted, seconds."""
-    import fitz
     from .engine import looks_title
     t0 = time.time()
-    doc = fitz.open(path)
-    if doc.needs_pass:
-        raise ValueError("This PDF is password-protected.")
-    arch = fitz.Archive(FONT_DIR)
-    full = "\n".join(page.get_text() for page in doc).replace("\xa0", " ")
+    try:
+        doc = Pdf(path)
+    except Exception as e:
+        if "password" in str(e).lower() or "security" in str(e).lower():
+            raise ValueError("This PDF is password-protected.")
+        raise
+    full = doc.text().replace("\xa0", " ")
     if len(full.strip()) < 20:
         raise ValueError("This PDF is a scan (a picture of text), so there is no text to correct.")
     with lock:
@@ -367,12 +349,11 @@ def fix_pdf(path, engine, lock, out=None, annotate=True):
             engine.terms.add("Agreement")
             engine._term_key = ""
         engine.learn_terms(full)
-    fonts_before = {f[0] for pg in doc for f in pg.get_fonts()}
+    pobj = list(doc.pages)  # page objects as they are now (new pages get inserted later)
     pages = []
-    for pno in range(len(doc)):
-        page = doc[pno]
-        d = page.get_text("dict", flags=fitz.TEXT_PRESERVE_WHITESPACE | fitz.TEXT_MEDIABOX_CLIP)
-        jobs = _page_jobs(page, d, engine, lock, arch)
+    for pno, page in enumerate(pobj):
+        d = page.get_dict()
+        jobs = _page_jobs(page, d, engine, lock)
         info = _slices(page, d, jobs)
         info.update(pno=pno, jobs=jobs)
         for s in info["slices"]:
@@ -394,7 +375,7 @@ def fix_pdf(path, engine, lock, out=None, annotate=True):
             cur = top + h
         return placed, []
 
-    layout, carry = {}, []
+    layout_, carry = {}, []
     any_growth = any(s["extra"] > 0.5 for p in pages for s in p["slices"])
     if any_growth:
         for i, info in enumerate(pages):
@@ -404,18 +385,18 @@ def fix_pdf(path, engine, lock, out=None, annotate=True):
                 continue
             seq = carry + info["slices"]
             placed, carry = place(info, seq)
-            layout[info["pno"]] = placed
+            layout_[info["pno"]] = placed
             if carry and (i + 1 >= len(pages) or not pages[i + 1]["movable"] or
                           abs(pages[i + 1]["W"] - info["W"]) > 1 or abs(pages[i + 1]["H"] - info["H"]) > 1):
                 break
     moved_pages = set()
-    for pno, placed in layout.items():
+    for pno, placed in layout_.items():
         orig = pages[pno]["slices"]
         if len(placed) != len(orig) or any(s["page"] != pno or abs(t - s["y0"]) > 0.3 or s["extra"] > 0.5 for s, t in placed):
             moved_pages.add(pno)
     extra_pages = []
     if carry:  # still left over after the last page that could take it: add pages after it
-        last = max(layout) if layout else len(pages) - 1
+        last = max(layout_) if layout_ else len(pages) - 1
         info = pages[last]
         while carry:
             placed, rest = place(info, carry)
@@ -423,16 +404,39 @@ def fix_pdf(path, engine, lock, out=None, annotate=True):
                 break
             extra_pages.append((last, placed))
             carry = rest
+
+    # which page objects hold each paragraph's text; text inside nested forms can't be taken out, so note those
+    for info in pages:
+        page = pobj[info["pno"]]
+        top_level = {ctypes_key(o) for o in page.top_objects()}
+        by_obj: dict = {}
+        for b in page.get_dict()["blocks"]:
+            for l in b.get("lines", []):
+                for s in l["spans"]:
+                    for ch, cb, ok in s["chars"]:
+                        if cb is not None and ok and not ch.isspace():
+                            by_obj.setdefault(ok, []).append((ch, cb, s))
+        info["by_obj"] = by_obj
+        for j in info["jobs"]:
+            ids = set()
+            for l in j["lines"]:
+                for s in l["spans"]:
+                    ids.update((ok, cb) for ch, cb, ok in s["chars"] if cb is not None and ok and not ch.isspace())
+            j["ids"] = ids
+            j["objs"] = {ok for ok, _ in ids}
+            if not j["objs"] or not j["objs"] <= top_level:
+                j["note_only"] = True
+
     # jobs that cannot grow where they are: shrink a little in their own space, or leave a comment
     for info in pages:
-        page = doc[info["pno"]]
+        page = pobj[info["pno"]]
         for j in info["jobs"]:
-            if j.get("can_grow") and info["pno"] in layout:
+            if j.get("can_grow") and info["pno"] in layout_:
                 continue
-            if j["grow"] > 0.5:
-                below = [fitz.Rect(o["bbox"]).y0 for o in page.get_text("dict")["blocks"]
+            if j["grow"] > 0.5 and not j.get("note_only"):
+                below = [Rect(o["bbox"]).y0 for o in page.get_dict()["blocks"]
                          if o is not j["b"] and o["bbox"][1] >= j["y1"] - 1 and o["bbox"][0] < j["x1"] and o["bbox"][2] > j["bx0"]]
-                for dr in page.get_drawings():  # cell borders and rules below the text, or the box it sits in
+                for dr in page.drawings():  # cell borders and rules below the text, or the box it sits in
                     r = dr.get("rect")
                     if r is None or r.x1 < j["bx0"] or r.x0 > j["x1"]:
                         continue
@@ -443,100 +447,110 @@ def fix_pdf(path, engine, lock, out=None, annotate=True):
                 room = min(below + [info["bottom"]]) - 1
                 j["box_h"] = max(j["box_h"], room - j["y0"])
                 j["scale"] = 0.85
-                if _fits(arch, (info["W"], info["H"]), fitz.Rect(j["bx0"], j["y0"], j["x1"], j["y0"] + j["box_h"]), j["html"], j["css"], 0.85) < 0:
+                if _fits(j, Rect(j["bx0"], j["y0"], j["x1"], j["y0"] + j["box_h"]), 0.85) < 0:
                     j["note_only"] = True
             j["can_grow"] = False
 
-    # 1. take the old wording out (tight boxes, so neighbouring lines are safe)
+    # 0. tell the fonts which characters they'll need (each embedded font carries only those)
+    orphans = []
     for info in pages:
-        page = doc[info["pno"]]
         live = [j for j in info["jobs"] if not j.get("note_only")]
+        taken = set().union(*(j["ids"] for j in live)) if live else set()
         for j in live:
-            for l in j["lines"]:
-                for s in l["spans"]:
-                    if s["text"].strip():
-                        r = fitz.Rect(s["bbox"])
-                        h = r.height
-                        page.add_redact_annot(fitz.Rect(r.x0, r.y0 + h * 0.2, r.x1, r.y1 - h * 0.2), fill=False, cross_out=False)
-        if live:
-            page.apply_redactions(images=fitz.PDF_REDACT_IMAGE_NONE, graphics=fitz.PDF_REDACT_LINE_ART_NONE)
-    # 2. pages whose text moves: wipe the body and lay the original slices back down in their new places
+            doc.need_chars(j["fonts"], j["styled"])
+        for ok in set().union(*(j["objs"] for j in live)) if live else ():
+            for ch, cb, s in info["by_obj"].get(ok, []):
+                if (ok, cb) not in taken:  # shares a text object with a corrected paragraph (a clause number, say): redraw it
+                    fs = FontSet(_fonts_for(s["font"], s["flags"]))
+                    st = (bool(s["flags"] & 16), bool(s["flags"] & 2))
+                    doc.need_chars(fs, [(ch, st)])
+                    orphans.append((info["pno"], ch, cb, s, fs, st))
+        info["live"] = live
+    # 1. take the old wording out
+    for info in pages:
+        page = pobj[info["pno"]]
+        gone = set()
+        for j in info["live"]:
+            for ok in j["objs"] - gone:
+                obj = doc.objects.get(ok)
+                if obj is not None and page.remove(obj):
+                    gone.add(ok)
+    for pno, ch, cb, s, fs, st in orphans:
+        pobj[pno].draw_text(cb[0], s["origin"][1], ch, fs, st, s["size"], s["color"])
+    # 2. pages whose text moves: clear the body and lay the original slices back down in their new places
     if moved_pages or extra_pages:
-        src = fitz.open()
-        src.insert_pdf(doc)
+        src = Pdf(doc.to_bytes())
         for pno in sorted(moved_pages):
             info = pages[pno]
-            page = doc[pno]
-            page.add_redact_annot(fitz.Rect(0, info["top"] - 0.5, info["W"], info["bottom"] + 0.5), fill=False, cross_out=False)
-            page.apply_redactions(images=fitz.PDF_REDACT_IMAGE_REMOVE, graphics=fitz.PDF_REDACT_LINE_ART_REMOVE_IF_COVERED)
-        targets = [(doc[pno], layout[pno]) for pno in sorted(moved_pages)]
-        insert_at = (max(layout) + 1) if layout else len(doc)
+            page = pobj[pno]
+            for obj in page.top_objects():
+                r = page.obj_rect(obj)
+                cy = (r.y0 + r.y1) / 2
+                if info["top"] - 0.5 <= cy <= info["bottom"] + 0.5:
+                    page.remove(obj)
+        targets = [(pobj[pno], layout_[pno]) for pno in sorted(moved_pages)]
+        insert_at = (max(layout_) + 1) if layout_ else len(pobj)
         for k, (base, placed) in enumerate(extra_pages):
-            np_ = doc.new_page(insert_at + k, width=pages[base]["W"], height=pages[base]["H"])
+            np_ = doc.new_page(insert_at + k, pages[base]["W"], pages[base]["H"])
             targets.append((np_, placed))
         for page, placed in targets:
-            W = page.rect.width
+            by_src: dict = {}
             for s, top in placed:
-                h = s["y1"] - s["y0"]
-                page.show_pdf_page(fitz.Rect(0, top, W, top + h), src, s["page"], clip=fitz.Rect(0, s["y0"], W, s["y1"]))
+                by_src.setdefault(s["page"], []).append((s, top))
+
+            def keep(r, group=None):
+                cy = (r.y0 + r.y1) / 2
+                for s, top in group:
+                    if s["y0"] - 1 <= cy <= s["y1"] + 1:
+                        return top - s["y0"]
+                return None
+            for spno, group in by_src.items():
+                doc.place_page_part(page, src, spno, lambda r, g=group: keep(r, g))
+            for s, top in placed:
                 for j in s["jobs"]:
                     j["dy"], j["page_obj"] = top - s["y0"], page
                     if j.get("note_only"):
                         continue
                     j["box_h"] = j["box_h"] + (s["extra"] if j.get("can_grow") else 0)
+        src.close()
     # 3. write the corrected paragraphs
     for info in pages:
         for j in info["jobs"]:
-            page = j.get("page_obj") or doc[info["pno"]]
-            W = page.rect.width
+            page = j.get("page_obj") or pobj[info["pno"]]
             if j.get("note_only"):
-                a = page.add_text_annot(fitz.Point(min(j["x1"] + 4, W - 20), j["y0"] + j.get("dy", 0.0)), "")
-                a.set_info(title="Inkling", content="Correction (no room for it on the page as it is; use the full rewrite):\n\n" + j["new"])
-                a.update()
+                page.add_note(min(j["x1"] + 4, page.W - 20), j["y0"] + j.get("dy", 0.0), "Inkling",
+                              "Correction (no room for it on the page as it is; use the full rewrite):\n\n" + j["new"])
                 noted.append(j["new"])
                 continue
             dy = j.get("dy", 0.0)
-            rect = fitz.Rect(j["bx0"], j["y0"] + dy, j["x1"], j["y0"] + dy + j["box_h"])
-            r = page.insert_htmlbox(rect, j["html"], css=j["css"], archive=arch, scale_low=j.get("scale", 0.95))
-            if (r[0] if isinstance(r, (tuple, list)) else r) < 0:
+            rect = Rect(j["bx0"], j["y0"] + dy, j["x1"], j["y0"] + dy + j["box_h"])
+            spare, laid = fit(j["styled"], j["fonts"], rect, j["size"], j["lh"], j["align"], j["indent"], j["base"],
+                              j.get("scale", 0.95))
+            if spare < 0:
                 log.info("pdf fix: a paragraph on page %d did not fit", info["pno"] + 1)
+            page.draw_laid(laid, rect, j["fonts"], j["color"])
             for f in j["fixes"]:
                 f.para = info["pno"]
             all_fixes += j["fixes"]
             changed += 1
-    _plain_unicode(doc, {f[0] for pg in doc for f in pg.get_fonts()} - fonts_before)
-    fixed_text = "\n".join(pg.get_text() for pg in doc).replace("\xa0", " ")
-    with lock:
-        flags = engine.check_document(fixed_text)  # check the corrected wording, so comments land on what's there now
-    if annotate:
-        _annotate(doc, flags)
-    out = out or out_path(path)
-    try:
-        doc.subset_fonts()  # keep only the letters used: each corrected paragraph would otherwise carry a whole font
-    except Exception:
-        log.info("font subsetting skipped", exc_info=True)
-    doc.save(out, garbage=4, deflate=True)
+    # read back what's on the pages now, so comments land on the corrected wording
+    fixed = Pdf(doc.to_bytes())
     doc.close()
+    fixed_text = fixed.text().replace("\xa0", " ")
+    with lock:
+        flags = engine.check_document(fixed_text)
+    if annotate:
+        _annotate(fixed, flags)
+    out = out or out_path(path)
+    fixed.save(out)
+    fixed.close()
     return dict(out=out, fixes=all_fixes, flags=flags, blocks=changed, moved=len(moved_pages), added_pages=len(extra_pages),
                 noted=noted, seconds=time.time() - t0)
 
 
-def _plain_unicode(doc, xrefs):
-    """MuPDF's layout maps '-' and ' ' to soft hyphen / no-break space in the fonts it embeds, so copied or searched
-    text would read "thirtysix". Point those glyphs back at the ordinary characters."""
-    one = re.compile(rb"^(<[0-9a-fA-F]{4}>)\s+<00(a0|A0|ad|AD)>\s*$", re.M)  # single-glyph entries only, never glyph numbers
-    for x in xrefs:
-        try:
-            kind, val = doc.xref_get_key(x, "ToUnicode")
-            if kind != "xref":
-                continue
-            tx = int(val.split()[0])
-            data = doc.xref_stream(tx)
-            new = one.sub(lambda m: m.group(1) + (b" <0020>" if m.group(2).lower() == b"a0" else b" <002d>"), data)
-            if new != data:
-                doc.update_stream(tx, new)
-        except Exception:
-            log.debug("could not tidy a font map", exc_info=True)
+def ctypes_key(handle):
+    from .pdfcore import _key
+    return _key(handle)
 
 
 def _norm(w):
@@ -545,11 +559,10 @@ def _norm(w):
 
 def _find_words(page, needle, max_words=12):
     """Where a phrase sits on the page, from word positions (exact even on justified lines). One box per line."""
-    import fitz
     want = [x for x in (_norm(w) for w in needle.split()) if x][:max_words]
     if not want:
         return []
-    words = [w for w in page.get_text("words") if _norm(w[4])]
+    words = [w for w in page.words() if _norm(w[4])]
     keys = [_norm(w[4]) for w in words]
     n = len(want)
     for i in range(len(words) - n + 1):
@@ -557,7 +570,7 @@ def _find_words(page, needle, max_words=12):
             boxes = {}
             for w in words[i:i + n]:
                 k = (w[5], w[6])  # block, line
-                r = fitz.Rect(w[:4])
+                r = Rect(w[:4])
                 boxes[k] = boxes[k] | r if k in boxes else r
             return list(boxes.values())
     return []
@@ -574,10 +587,8 @@ def _annotate(doc, flags):
         for page in doc:
             rects = _find_words(page, needle) or _find_words(page, needle.split(" ", 1)[-1])  # it may start mid-number
             if rects:
-                a = page.add_highlight_annot(rects)
-                a.set_colors(stroke=(1, 0.55, 0.5) if f["sev"] == "risk" else (1, 0.92, 0.4))
-                a.set_info(title="Inkling", content=f"{f['title']}\n\n{f['detail']}")
-                a.update()
+                page.add_highlight(rects, (1, 0.55, 0.5) if f["sev"] == "risk" else (1, 0.92, 0.4), "Inkling",
+                                   f"{f['title']}\n\n{f['detail']}")
                 break
 
 
@@ -628,11 +639,10 @@ def _redraft_chunks(ai, paras: dict, context: str, progress=None, workers=4):
 def pdf_contents(path):
     """The contract's paragraphs and tables, read from the PDF (headers, footers and page numbers left out).
     Returns a list of ("p", text) and ("table", [[cell, ...], ...])."""
-    import fitz
-    doc = fitz.open(path)
+    doc = Pdf(path)
     items = []
     for page in doc:
-        d = page.get_text("dict", flags=fitz.TEXT_PRESERVE_WHITESPACE | fitz.TEXT_MEDIABOX_CLIP)
+        d = page.get_dict()
         zone = _slices(page, d, [])
         top, bottom = zone["top"] - 1, zone["bottom"] + 1
         rows: dict = {}
@@ -677,7 +687,6 @@ def pdf_contents(path):
 
 def rewrite_pdf(path, engine, lock, ai=None, progress=None):
     """PDF → (Claude redraft) → Word, formatted as a finished contract → PDF with the .docx attached. Returns a dict."""
-    import fitz
     import pythoncom
     import win32com.client as wc
     from .word_format import format_document
@@ -736,11 +745,13 @@ def rewrite_pdf(path, engine, lock, ai=None, progress=None):
             doc.Close(0)
     finally:
         word.Quit(0)
-    pdf = fitz.open(pdf_out)  # carry the editable Word version inside the PDF
+    pdf = Pdf(pdf_out)  # carry the editable Word version inside the PDF
     with open(docx_out, "rb") as f:
-        pdf.embfile_add(os.path.basename(docx_out), f.read(), filename=os.path.basename(docx_out), desc="Editable Word version (Inkling)")
-    pdf.saveIncr()
+        pdf.attach(os.path.basename(docx_out), f.read(), desc="Editable Word version (Inkling)")
+    data = pdf.to_bytes()
     pdf.close()
+    with open(pdf_out, "wb") as f:
+        f.write(data)
     return dict(out=pdf_out, docx=docx_out, redrafted=redrafted, summary=msg, seconds=time.time() - t0)
 
 

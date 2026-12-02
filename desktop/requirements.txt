@@ -1,7 +1,8 @@
 # Inkling desktop (Windows, Python 3.12). Install with:  py -3.12 -m pip install -r requirements.txt
 PySide6-Essentials==6.8.1      # the octopus, notes and notebook windows
 pywin32==311                   # Word automation, Windows voices
-PyMuPDF==1.25.3                # fixing PDFs
+pypdfium2==5.9.0               # reading and editing PDFs (pdfium, BSD/Apache; replaces AGPL PyMuPDF)
+fonttools==4.55.3              # measuring and subsetting fonts for corrected PDF text (MIT)
 pyspellchecker==0.8.1          # offline dictionary spelling (no AI, no network)
 python-docx==1.1.2             # tools/tidy_document.py: proofread and format a .docx without Word
 numpy==2.5.0
