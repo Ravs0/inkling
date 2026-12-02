@@ -4,6 +4,9 @@ pywin32==311                   # Word automation, Windows voices
 pypdfium2==5.9.0               # reading and editing PDFs (pdfium, BSD/Apache; replaces AGPL PyMuPDF)
 fonttools==4.55.3              # measuring and subsetting fonts for corrected PDF text (MIT)
 pyspellchecker==0.8.1          # offline dictionary spelling (no AI, no network)
+spacy==3.8.7                   # understanding sentences: who is bound, subject-verb agreement (MIT)
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+./native/harper_py             # Harper grammar engine (Automattic, Apache-2.0), compiled with Rust: needs rustup.rs once
 python-docx==1.1.2             # tools/tidy_document.py: proofread and format a .docx without Word
 numpy==2.5.0
 faster-whisper==1.1.1          # transcribing conversations (downloads the "small" speech model on first use)

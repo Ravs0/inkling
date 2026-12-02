@@ -28,7 +28,7 @@ def run(log_path: str | None = None) -> int:
 
     def engine():
         from .engine import Engine
-        new = Engine().fix_typed("the client will pay Rs 50000 within 30 days ", True, True)[0]
+        new = Engine().fix_typed("the client will pay Rs 50000 within 30 days. ", True, True)[0]
         assert new.startswith("The client shall pay INR 50,000 (Indian Rupees Fifty Thousand only) within thirty (30) days"), new
         return new.strip()
 
@@ -61,7 +61,18 @@ def run(log_path: str | None = None) -> int:
         from .legal_ai import service_url
         return service_url() or "none configured (developer build)"
 
-    for name, fn in (("spelling", spelling), ("engine", engine), ("lessons", lessons), ("pdf", pdf), ("ai service", service)):
+    def understanding():
+        from . import brain
+        brain.load()
+        assert brain._nlp is not None, "sentence parser missing: " + brain.load_error
+        assert brain._harper is not None, "Harper grammar engine missing"
+        a = brain.proofread("The parties agrees that the Tenant will pay the rent.", context="contract")
+        b = brain.proofread("I will call you tomorrow.", context="auto")
+        assert a == "The parties agree that the Tenant shall pay the rent.", a
+        assert b == "I will call you tomorrow.", b
+        return a
+
+    for name, fn in (("spelling", spelling), ("understanding", understanding), ("engine", engine), ("lessons", lessons), ("pdf", pdf), ("ai service", service)):
         check(name, fn)
     lines.insert(0, "Inkling self-test: " + ("PASSED" if ok else "FAILED"))
     report = "\n".join(lines)

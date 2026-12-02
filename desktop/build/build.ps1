@@ -4,7 +4,8 @@ Builds the Windows installer: build\output\Inkling-Setup-<version>.exe
     .\build\build.ps1 -Server https://ai.example.com -Version 1.0.0
     .\build\build.ps1 -Server https://ai.example.com -Version 1.0.0 -CertFile code-signing.pfx   # signed (password in $env:CERT_PASSWORD)
 
-Needs Python 3.12 and Inno Setup 6 (winget install JRSoftware.InnoSetup). Customers need neither.
+Needs Python 3.12, Rust (rustup.rs, for the Harper grammar engine) and Inno Setup 6 (winget install JRSoftware.InnoSetup).
+Customers need none of them.
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Server,

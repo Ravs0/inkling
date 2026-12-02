@@ -507,8 +507,9 @@ class Engine:
     # -- core
     def apply(self, s: str, ctx: dict, fixes: list) -> str:
         skip = ctx.get("skip") or ()
+        only, skip_groups = ctx.get("only"), ctx.get("skip_groups") or ()
         for r in self.rules():
-            if not self.on.get(r.group, True) or r.id in skip:
+            if not self.on.get(r.group, True) or r.id in skip or r.group in skip_groups or (only and r.group not in only):
                 continue
 
             def sub(m, r=r):
@@ -525,12 +526,20 @@ class Engine:
             s = r.re.sub(sub, s)
         return s
 
-    def fix_typed(self, buf: str, line_start: bool, typing: bool = True, skip=()):
+    def fix_typed(self, buf: str, line_start: bool, typing: bool = True, skip=(), context: str = "auto"):
         """Correct the text typed so far on this line. Returns (new_text, fixes).
-        `skip` names rules to leave out (Word does its own smart quotes)."""
+        `skip` names rules to leave out (Word does its own smart quotes). `context`: "contract" in a contract
+        editor (Word), "auto" elsewhere (each sentence is judged on its own: messages get no drafting fixes).
+        Mid-sentence only context-free fixes run (spelling, typography); when the sentence ends, it is read as
+        a whole (brain.py) and gets grammar and, if it is contract language, drafting fixes."""
+        from . import brain
         self.learn_terms(buf)
         fixes: list[Fix] = []
-        new = self.apply(buf, {"typing": typing, "skip": skip}, fixes)
+        ended = (not typing) or bool(re.search(r"[.;?!:][”’\")]?\s*$", buf))
+        if ended:
+            new = brain.proofread(buf, self, context, fixes, skip=skip, wait=False)
+        else:
+            new = self.apply(buf, {"typing": typing, "skip": skip, "skip_groups": brain.DRAFTING_GROUPS}, fixes)
         if line_start and self.on.get("typography"):
             m = re.match(r"(\s*[“\"‘(]?)([a-z])", new)
             if m and re.search(r"\s", new[m.end():]) and ("bcap|" + new.split(" ")[0].lower()) not in self.ignore:
@@ -573,6 +582,7 @@ class Engine:
     # -- whole documents
     def process_document(self, paras: list[str]):
         """Tidy and structure a list of paragraphs. Returns (texts, kinds, nums, fixes)."""
+        from . import brain
         paras = [p.replace(" ", " ").replace("\t", " ").rstrip() for p in paras]
         if self.on.get("spelling"):
             grammar.SPELLER.load()
@@ -597,7 +607,7 @@ class Engine:
                     sets[i] = ("s" if len(m.group(1).split(".")) >= 3 else "c") if m.group(1) else "h" if m.group(2) else "r" if m.group(5) else "s"
                     t = t[m.end():]
             f: list[Fix] = []
-            t = self.apply(t, {"typing": False, "doc": True}, f)
+            t = brain.proofread(t, self, "contract", f)
             if self.on.get("typography") and sets[i] not in ("s", "sig"):
                 m = re.match(r"(\s*[“\"‘(]?)([a-z])", t)
                 if m:

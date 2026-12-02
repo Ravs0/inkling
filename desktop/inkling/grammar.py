@@ -101,6 +101,7 @@ class Speller:
         self.doc_words: set[str] = set()  # words the current document uses twice or more
         self.user: set[str] = set()  # words you told it to keep
         self._cache: dict = {}
+        self.unsure: dict = {}  # misspellings with two equally likely corrections, for a note instead of a guess
         self._lock = threading.Lock()
 
     # -- loading
@@ -183,6 +184,9 @@ class Speller:
             second = self.freq(ranked[1]) if len(ranked) > 1 else 0
             if top >= self.MIN_FREQ and top >= 5 * max(second, 1):
                 best = ranked[0]
+            elif top >= self.MIN_FREQ:
+                # a close call ("arbitraton": arbitration or arbitrator?) needs the meaning: don't guess, ask
+                self.unsure[w] = [c for c in ranked if self.freq(c) * 5 >= top][:3]
         self._cache[key] = best
         return best
 
@@ -297,12 +301,23 @@ def _long_sentence(t):
     return None
 
 
+def _unsure_spelling(t):
+    for w in re.findall(r"\b[a-z]{5,}\b", t):
+        if SPELLER.ready and not SPELLER.known(w):
+            SPELLER.correct(w, deep=True)
+            if w in SPELLER.unsure:
+                return f"{w}: {' or '.join(SPELLER.unsure[w])}?"
+    return None
+
+
 FLAGS = [
     dict(id="passive", sev="check",
          re=r"\bshall be (?:paid|made|provided|delivered|given|issued|returned|deposited|borne|maintained|performed|"
             r"submitted|sent|kept|reimbursed|refunded|furnished|obtained|executed|registered)\b(?![^.;]{0,60}\bby\b)",
          title="Who must do this?",
          detail="A passive obligation (“shall be paid”) doesn’t say who is bound. Name the party: “the Client shall pay …”."),
+    dict(id="unsure-spell", sev="check", test=_unsure_spelling, title="Which word did you mean?",
+         detail="This looks misspelt, and two words fit equally well. Pick the right one."),
     dict(id="long", sev="check", test=_long_sentence, title="Very long sentence",
          detail="Over sixty words. Consider splitting it, or breaking it into (a), (b), (c) sub-clauses."),
 ]

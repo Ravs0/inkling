@@ -231,7 +231,8 @@ def _page_jobs(page, d, engine, lock):
         cell = lines[0].get("cell") or any(r.y0 <= mid[0] <= r.y1 and r.x0 <= mid[1] <= r.x1 and r.width < 0.7 * (right_edge - left_edge)
                                            for r in boxes)
         with lock:
-            new = engine.apply(body, {"typing": False, "figures": cell}, fixes)
+            from . import brain
+            new = brain.proofread(body, engine, "contract", fixes, extra={"figures": cell})
             if engine.on.get("typography"):
                 mm = re.match(r"(\s*[“\"‘(]?)([a-z])", new)
                 if mm and len(new.split()) > 3:

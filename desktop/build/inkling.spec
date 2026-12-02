@@ -13,7 +13,9 @@ datas = [
 datas += collect_data_files("spellchecker")  # the offline dictionaries
 binaries = collect_dynamic_libs("pypdfium2_raw") + collect_dynamic_libs("pypdfium2")
 hidden = ["win32com.client", "pythoncom", "pywintypes", "fontTools.subset", "fontTools.ttLib"]
-for pkg in ("faster_whisper", "ctranslate2", "sounddevice", "_sounddevice_data"):
+for pkg in ("numpy", "faster_whisper", "ctranslate2", "sounddevice", "_sounddevice_data", "spacy", "thinc", "en_core_web_sm",
+            "blis", "srsly", "cymem", "preshed", "murmurhash", "spacy_legacy", "spacy_loggers", "catalogue", "confection",
+            "wasabi", "weasel", "langcodes", "inkling_harper"):
     try:
         d, b, h = collect_all(pkg)
         datas += d

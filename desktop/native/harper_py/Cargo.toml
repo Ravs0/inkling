@@ -1,0 +1,13 @@
+[package]
+name = "inkling_harper"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[lib]
+name = "inkling_harper"
+crate-type = ["cdylib"]
+
+[dependencies]
+harper-core = "=3.2.0"
+pyo3 = { version = "0.23", features = ["extension-module", "abi3-py310"] }

@@ -10,3 +10,4 @@ desktop/build/THIRD_PARTY_NOTICES.txt
 desktop/build/version.txt
 desktop/build/inkling.ico
 server/licences.db
+desktop/native/harper_py/target/
