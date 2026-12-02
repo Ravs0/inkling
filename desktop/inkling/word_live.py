@@ -23,7 +23,7 @@ from .engine import Fix
 log = logging.getLogger("inkling")
 
 BOUNDARY = set(" .,;:!?)]”’\"'\t")
-WORD_DOES_ITSELF = ("q1", "q2", "a1", "a2", "a3")  # smart quotes: Word's own AutoFormat handles these
+WORD_DOES_ITSELF = ("q1", "q2", "a1", "a2", "a3", "spell2")  # smart quotes (Word's AutoFormat) and spelling (Word's dictionary, see _spell)
 OWN_PREFIX = re.compile(r"^(\d{1,2}\.(\d{1,2})?|\(([a-z]{1,4}|[ivx]{1,6})\)|[A-Z]\.)\t")
 LAYOUT = {
     # kind: (alignment, left indent pt, first-line indent pt, bold, caps, size, space before, space after)

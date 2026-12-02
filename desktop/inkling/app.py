@@ -220,6 +220,8 @@ class Inkling(QObject):
             self._word_format.start()
 
     def start(self):
+        from .grammar import SPELLER
+        SPELLER.load_async()  # offline dictionary, about a second; typing fixes skip dictionary spelling until it's ready
         self.hooks.start()
         self.hooks.ready.wait(3)
         self._watch = QTimer(self, interval=4000, timeout=self.watchdog)

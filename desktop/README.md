@@ -6,6 +6,10 @@ A small pen-and-ink octopus that swims around your Windows screen and tidies con
 
 Inkling starts by itself when you sign in to Windows (it keeps a shortcut in your Startup folder; untick *Start Inkling when I sign in to Windows* in its settings to stop that). To start it by hand, use the **Inkling** shortcut on the Desktop or in the Start menu. The octopus appears and an ink icon sits in the system tray.
 
+## Proofread a whole document without Word
+
+`py -3.12 tools/tidy_document.py "Lease.docx"` (or a .txt) runs the same offline checks and layout as Ctrl+Alt+F and saves "Lease (Inkling).docx" next to the original, plus "Lease (Inkling report).md" listing every fix and everything to check. Tables are left as they are, and italics or underlining inside a paragraph are kept. No AI, no network; a 20-paragraph contract takes under a second.
+
 ## Case studies
 
 `python tools/case_studies.py` types 12 realistic contract mistakes (fees, rent, loans, confidentiality, non-competes, penalties, arbitration, typos, notice periods, minors, licences, vague duties) the way a person types, once through the any-app engine and once into a private hidden Word document, and writes the before and after to `case-studies.md`.
@@ -15,13 +19,14 @@ Needs Python 3.12 with `PySide6-Essentials` and `pywin32` (already installed on 
 ## What it does
 
 - **As you type, in your document apps:** when you finish a word, Inkling checks the line you're typing and fixes it in place. For example, "will pay" becomes "shall pay", "Rs 50000" becomes "INR 50,000 (Indian Rupees Fifty Thousand only)" and "30 days" becomes "thirty (30) days". It also fixes misspellings, doublets ("null and void" → "void"), defined terms ("the client" → "the Client"), dates and quotes.
+- **Spelling and grammar, offline (no AI):** misspellings are checked against an offline English dictionary (pyspellchecker, the same edit-distance method as Peter Norvig's well-known corrector) that also knows British and Indian spellings, legal vocabulary and Latin ("ab initio", "mutatis mutandis"). It corrects a word only when one answer clearly wins, and never touches names, acronyms, words under five letters, e-mail or web addresses. Grammar rules fix "a hourly" → "an hourly", "could of" → "could have", "it's obligations" → "its obligations", "their is" → "there is", "shall provides" → "shall provide", "in accordance to" → "in accordance with", "i" → "I" and doubled punctuation. In Word, Word's own dictionary does the spelling.
 - **In Word, it edits the document directly** instead of retyping, so nothing gets garbled. Each finished word is corrected in place, and every paragraph you finish is formatted automatically: Times New Roman 12, justified, a centred bold title, numbered bold headings, clauses numbered 1.1 and (a) with hanging indents, and defined terms in bold. Ctrl+Z in Word undoes any of it.
 - **Spelling in Word** uses Word's own dictionary, so ordinary typos are fixed too, not just legal words. Names (capitalised words) are left alone. Inkling edits only when you pause for a moment, so it never fights your typing.
 - **Legal redrafting (Claude, off until you switch it on):** with *Redraft each finished Word paragraph* ticked in Settings, every paragraph you finish in Word is redrafted in the voice of a senior Indian advocate: "shall" for duties, named obligors, defined terms, words and figures, enforceable under Indian law, no invented facts. Ctrl+Z in Word restores your wording. Anywhere else, select text and press **Ctrl+Alt+L**. This needs a one-time sign-in: double-click **Connect Claude** in this folder (or Settings → Connect Claude).
 - **Undo (other apps):** press Backspace right after a fix to get your original back. Inkling won't make that fix again.
 - **Legal warnings:** when you finish a sentence, it checks for problems such as a non-compete that runs after the contract ends (s.27), "penalty" wording (s.74) or a clause that bars going to court (s.28). The octopus swims over and leaves a red-ink note.
 - **Ctrl+Alt+I, review a selection:** select text anywhere, including in a PDF, and Inkling shows a corrected version plus a list of things to check. You can paste it back if the app is editable.
-- **Ctrl+Alt+F, format:** in Word, this tidies and formats the whole open document: numbered clauses (1., 1.1, (a)), bold all-caps headings, a centred title, Times New Roman and justified text. A single Ctrl+Z in Word undoes it. In other apps it formats the selected text.
+- **Ctrl+Alt+F, format:** in Word, this proofreads, streamlines and formats the whole open document, all offline: spelling, grammar and drafting fixes; one spelling convention throughout (organise/organize, favour/favor: whichever the document mostly uses, British when tied); and notes for sentences repeated anywhere in the document, references to clauses that don't exist, headings with nothing under them, terms defined twice or never used, passive obligations ("shall be paid": by whom?) and sentences over sixty words. Then it lays the document out: numbered clauses (1., 1.1, (a)), bold all-caps headings, a centred title, Times New Roman and justified text. A single Ctrl+Z in Word undoes it. In other apps it formats the selected text.
 - **Ctrl+Alt+P** pauses or resumes fixing as you type. **Ctrl+Alt+O** calls the octopus to your mouse.
 - **PDFs, fixed for real:** with a PDF open (Acrobat, Edge, Chrome…), press **Ctrl+Alt+F**, or drop the PDF on the octopus, or use *Fix a PDF…* in the notebook. Inkling corrects the PDF itself in about a second a page: only the paragraphs that need a fix are re-set, in the same font, size, colour and alignment; clause numbers, tables, logos and signatures stay exactly as they were. If a paragraph gets longer, the rest of the page moves down and text flows on to the next page, like Word. Amounts in tables stay as figures. Legal risks are added as highlighted PDF comments. The fixed copy is saved next to the original as "name (Inkling).pdf" and opens by itself.
 - **PDF legal rewrite:** with a PDF open, press **Ctrl+Alt+L** (or *Legal rewrite of a PDF…*). Claude redrafts every clause in formal legal language and Inkling lays it out as a finished contract. About a minute. You get "name (Inkling rewrite).pdf" with the editable Word file attached inside it, plus the Word file. (No LaTeX: it needs a large TeX install, compiles slowly and loses the PDF's layout.) Tests: `tools/pdf_tests.py` (`--rewrite` for the Claude route).
@@ -58,6 +63,10 @@ Facts it remembers about you are kept in `config.json` (the `memory` list); dele
 ## Files
 
 - `inkling/engine.py`: correction rules, legal checks, clause structure (no Windows code; testable on its own)
+- `inkling/grammar.py`: offline dictionary spelling and grammar rules
+- `inkling/streamline.py`: whole-document consistency, repetition, cross-reference and definition checks (the checks lexide asks Gemini for, as plain rules)
+- `tools/tidy_document.py`: proofread and format a .docx or .txt without Word
+- `tests/`: `py -3.12 -m pytest tests` (runs on any OS)
 - `inkling/scope.py`: which apps and windows typing fixes apply in
 - `inkling/tracker.py`: watches typing and applies fixes
 - `inkling/winio.py`: Windows keyboard hook, typing, caret position, clipboard

@@ -9,8 +9,11 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from . import grammar, streamline
+
 GROUPS = {
-    "spelling": ("Spelling", "Common misspellings of legal words"),
+    "spelling": ("Spelling", "Misspellings, checked against an offline English dictionary with legal and British words"),
+    "grammar": ("Grammar", "a/an, could of → could have, its/it’s, their/there, shall pays → shall pay"),
     "drafting": ("Drafting", "“shall” for duties, doublets, “said”, days’ notice"),
     "plain": ("Plain English", "prior to → before, in the event that → if"),
     "numbers": ("Numbers", "30 days → thirty (30) days; 18% → eighteen per cent (18%)"),
@@ -171,7 +174,7 @@ SPELL = dict(recieve="receive", recieved="received", recieving="receiving", reci
     supercedes="supersedes", tribunel="tribunal", writting="writing", writen="written", excercise="exercise",
     excercised="exercised", enforcable="enforceable", unenforcable="unenforceable", compensaton="compensation",
     deposite="deposit", occassion="occasion", permision="permission", reasonbale="reasonable",
-    resolutoin="resolution")
+    resolutoin="resolution", **grammar.MORE_SPELL)
 
 ABBR = {"i.e", "e.g", "viz", "etc", "no", "nos", "rs", "sr", "cl", "s", "ss", "art", "vs", "v", "co", "ltd", "pvt",
         "inc", "u/s", "para", "sec", "w.e.f", "p.a", "approx", "dr", "mr", "mrs", "ms", "smt", "shri", "st", "sq",
@@ -269,6 +272,9 @@ def _static_rules() -> list[Rule]:
     add("spelling", "spell", spell_re, lambda m, c: match_case(m.group(0), SPELL[m.group(0).lower()]), "Spelling", flags=re.I)
     add("spelling", "proper", r"\b(india|indian|rbi|sebi|gst|llp)\b",
         lambda m, c: {"india": "India", "indian": "Indian"}.get(m.group(0), m.group(0).upper()), "Proper noun or acronym")
+    # dictionary spelling, then grammar (grammar.py: offline rules, no AI)
+    for g, rid, pat, rep, why, fl in grammar.RULES:
+        add(g, rid, pat, rep, why, flags=fl)
     # spacing (quiet)
     add("typography", "sp2", r"(\S) {2,}(?=\S)", r"\g<1> ", "Extra spaces", quiet=True)
     add("typography", "spp", r"(\S) +([,;:!?])(?!\d)", r"\g<1>\g<2>", "Space before punctuation", quiet=True)
@@ -359,6 +365,7 @@ FLAGS = [
          title="One side appoints the arbitrator", detail="A sole arbitrator picked by one party alone is not permitted (Perkins Eastman, 2019; CORE v. ECI-SPIC, 2024). Appoint by mutual agreement.", case=True),
     dict(id="fill", sev="fill", re=r"\[[^\]\n]{0,40}\]|_{4,}|\bTBD\b|\bXX+\b", title="Blank to fill in", detail="Replace this placeholder before signing.", case=True),
 ]
+FLAGS += grammar.FLAGS
 for _f in FLAGS:
     if "re" in _f:
         _f["cre"] = re.compile(_f["re"], 0 if _f.get("case") else re.I)
@@ -547,6 +554,10 @@ class Engine:
 
     def check_document(self, text: str):
         flags = self.check(text)
+        try:
+            flags += streamline.review(text.split("\n"))
+        except Exception:
+            pass
         if re.search(r"arbitrat", text, re.I) and not re.search(r"\bseat\b", text, re.I):
             m = re.search(r"[^.\n]*arbitrat[^.\n]*\.?", text, re.I)
             flags.append(dict(rule="seat", sev="risk", title=SEAT["title"], detail=SEAT["detail"], match=m.group(0).strip() if m else "", fix=None, add=SEAT["add"]))
@@ -563,6 +574,9 @@ class Engine:
     def process_document(self, paras: list[str]):
         """Tidy and structure a list of paragraphs. Returns (texts, kinds, nums, fixes)."""
         paras = [p.replace(" ", " ").replace("\t", " ").rstrip() for p in paras]
+        if self.on.get("spelling"):
+            grammar.SPELLER.load()
+            grammar.SPELLER.learn_document("\n".join(paras))
         first = next((p for p in paras if p.strip()), "")
         if looks_title(first.strip()) and re.search(r"\bagreement\b", first, re.I):
             self.terms.add("Agreement")
@@ -583,7 +597,7 @@ class Engine:
                     sets[i] = ("s" if len(m.group(1).split(".")) >= 3 else "c") if m.group(1) else "h" if m.group(2) else "r" if m.group(5) else "s"
                     t = t[m.end():]
             f: list[Fix] = []
-            t = self.apply(t, {"typing": False}, f)
+            t = self.apply(t, {"typing": False, "doc": True}, f)
             if self.on.get("typography") and sets[i] not in ("s", "sig"):
                 m = re.match(r"(\s*[“\"‘(]?)([a-z])", t)
                 if m:
@@ -592,6 +606,10 @@ class Engine:
                 x.para = i
             fixes += f
             out.append(t.strip())
+        if self.on.get("spelling"):
+            out, changes = streamline.unify_spelling(out)
+            for i, old, new in changes:
+                fixes.append(Fix("unify", "spelling", old, new, "One spelling convention for the whole document", "unify|" + old.lower(), i))
         kinds, nums = classify(out, sets)
         if self.on.get("structure"):
             changed = False
