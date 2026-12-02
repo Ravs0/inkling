@@ -154,6 +154,21 @@ def window_class(hwnd) -> str:
     return buf.value
 
 
+def password_focus() -> bool:
+    """True when the keyboard focus in the foreground app is a classic Windows password box (ES_PASSWORD).
+    Browser password fields aren't Windows controls; scope.py keeps Inkling off sign-in pages instead."""
+    hwnd = foreground()
+    if not hwnd:
+        return False
+    _, tid = window_pid_tid(hwnd)
+    gi = GUITHREADINFO(cbSize=ctypes.sizeof(GUITHREADINFO))
+    if not user32.GetGUIThreadInfo(tid, ctypes.byref(gi)) or not gi.hwndFocus:
+        return False
+    if "edit" not in window_class(gi.hwndFocus).lower():
+        return False
+    return bool(user32.GetWindowLongPtrW(gi.hwndFocus, -16) & 0x20)  # GWL_STYLE, ES_PASSWORD
+
+
 def caret_pos():
     """Screen position (physical pixels) of the text caret in the foreground app: (x, y, height) or None."""
     hwnd = foreground()

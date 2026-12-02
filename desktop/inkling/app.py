@@ -17,6 +17,7 @@ from . import winio as win
 from .creature import Note, Octopus
 from .engine import Engine, GROUPS
 from .panel import Panel
+from .scope import DEFAULT_APPS
 from .tracker import Tracker
 
 DATA = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "Inkling")
@@ -38,17 +39,19 @@ class Config:
         self.groups = {g: True for g in GROUPS}
         self.ignore: list = []
         self.excluded = set(DEFAULT_EXCLUDED)
+        self.apps = set(DEFAULT_APPS)  # fix typing only in these (plus Google Docs / Word tabs in a browser)...
+        self.everywhere = False  # ...unless this is on
         self.paused = False
         self.roam = True
         self.notes = True
-        self.legal = True
+        self.legal = False  # opt-in: sends finished Word paragraphs to Claude
         self.me = ""
         self.them = ""
-        self.listen = True
+        self.listen = False  # opt-in: microphone
         self.name = ""
         self.memory: list = []
         self.speak = True
-        self.face = True
+        self.face = False  # opt-in: webcam
         self.last_checkin = ""
         self.ink = "iron"
         self.startup = True
@@ -63,11 +66,16 @@ class Config:
             c.groups.update(d.get("groups", {}))
             c.ignore = d.get("ignore", [])
             c.excluded = set(d.get("excluded", sorted(DEFAULT_EXCLUDED)))
-            for k in ("paused", "roam", "notes", "ink", "startup", "pos", "legal", "me", "them", "listen", "name", "memory", "speak", "face", "last_checkin"):
+            c.apps = set(d.get("apps", sorted(DEFAULT_APPS)))
+            for k in ("paused", "roam", "notes", "ink", "startup", "pos", "legal", "me", "them", "listen", "name", "memory", "speak", "face", "last_checkin", "everywhere"):
                 if k in d:
                     setattr(c, k, d[k])
             if not d.get("autostart_v2"):
                 c.startup = True  # 21 Nov 2026: you asked for Inkling to start by itself; on unless you switch it off
+            if not d.get("privacy_v1"):
+                # Dec 2026: the microphone, webcam and sending paragraphs to Claude became opt-in, and typing fixes
+                # moved to document apps only. Older settings files saved the old defaults, so reset them once.
+                c.legal = c.listen = c.face = c.everywhere = False
         except (OSError, ValueError):
             pass
         return c
@@ -76,9 +84,11 @@ class Config:
         if engine is not None:
             self.groups = dict(engine.on)
             self.ignore = sorted(engine.ignore)
-        d = {k: getattr(self, k) for k in ("groups", "ignore", "paused", "roam", "notes", "ink", "startup", "pos", "legal", "me", "them", "listen", "name", "memory", "speak", "face", "last_checkin")}
+        d = {k: getattr(self, k) for k in ("groups", "ignore", "paused", "roam", "notes", "ink", "startup", "pos", "legal", "me", "them", "listen", "name", "memory", "speak", "face", "last_checkin", "everywhere")}
         d["excluded"] = sorted(self.excluded)
+        d["apps"] = sorted(self.apps)
         d["autostart_v2"] = True
+        d["privacy_v1"] = True
         tmp = self.path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(d, f, ensure_ascii=False, indent=1)
@@ -224,7 +234,7 @@ class Inkling(QObject):
         if self.cfg.pos and not self.cfg.roam:
             self.octo.px, self.octo.py = self.cfg.pos
             self.octo.mode = "stay"
-        msg = "Hello. I’ll tidy your contracts as you type, in any app."
+        msg = "Hello. I’ll tidy your contracts as you type in Word, Outlook, Notepad and Google Docs."
         if self.hooks.failed_hotkeys:
             msg += " (Some Ctrl+Alt shortcuts are taken by another program.)"
         QTimer.singleShot(900, lambda: self.note.say([(msg, "")], "Click me for fixes and settings. Select text and press Ctrl+Alt+I to review it.", "info", 7))

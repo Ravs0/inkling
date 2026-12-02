@@ -1,4 +1,4 @@
-"""Watches what you type in any app and corrects it at each word boundary.
+"""Watches what you type in the apps scope.py allows and corrects it at each word boundary.
 
 Runs inside the keyboard hook. It keeps a short buffer of the current line,
 and when you finish a word it runs the engine. If something should change, it
@@ -11,6 +11,7 @@ from __future__ import annotations
 import threading
 import time
 
+from . import scope
 from . import winio as win
 
 BOUNDARY = set(" .,;:!?)]”’\"'")
@@ -35,6 +36,8 @@ class Tracker:
         self.hwnd = None
         self.skip = False
         self.app = ""
+        self.pid = 0
+        self.title = None
         self.last = None
         self.seen_flags: set = set()
         self._typing_at = 0.0
@@ -50,14 +53,24 @@ class Tracker:
         if fg != self.hwnd:
             self.hwnd = fg
             self.reset(False)
-            exe, pid = win.window_exe(fg)
-            self.app = exe
-            self.skip = pid == win.OWN_PID or exe in self.cfg.excluded
+            self.app, self.pid = win.window_exe(fg)
+            self.title = None
+        title = win.window_title(fg)
+        if title != self.title:  # a new window, or a browser switching tabs
+            self.title = title
+            skip = self.pid == win.OWN_PID or not scope.typing_allowed(
+                self.app, title, getattr(self.cfg, "everywhere", False), getattr(self.cfg, "apps", scope.DEFAULT_APPS), self.cfg.excluded)
+            if skip != self.skip:
+                self.reset(False)
+            self.skip = skip
         if self.cfg.paused or self.skip or vk in MODS:
             return False
         if self.app in DIRECT_APPS:
             # Word is edited directly through its automation interface (word_live.py), not by retyping.
             self.notify("word_key", {"enter": vk == win.VK_RETURN})
+            return False
+        if win.password_focus():
+            self.reset(False)  # never keep or touch what goes into a password box
             return False
         ctrl, alt = win.down(win.VK_CONTROL), win.down(win.VK_MENU)
         if vk == win.VK_BACK:

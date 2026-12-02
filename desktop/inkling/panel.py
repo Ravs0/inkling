@@ -336,10 +336,16 @@ class Panel(QWidget):
         v = QVBoxLayout(w)
         v.setContentsMargins(10, 10, 10, 10)
         v.setSpacing(6)
-        self.chk_typing = QCheckBox("Fix as I type, in every app")
+        self.chk_typing = QCheckBox("Fix as I type")
         self.chk_typing.setChecked(not self.cfg.paused)
         self.chk_typing.toggled.connect(self._typing)
         v.addWidget(self.chk_typing)
+        self.chk_every = QCheckBox("…in every app, not just Word, Outlook, Notepad, WordPad and Google Docs or Word in a browser "
+                                   "(chats and personal email will get contract wording too)")
+        self.chk_every.setChecked(getattr(self.cfg, "everywhere", False))
+        self.chk_every.toggled.connect(lambda b: (setattr(self.cfg, "everywhere", b), self.settings_changed.emit()))
+        self.chk_every.setStyleSheet("margin-left:22px")
+        v.addWidget(self.chk_every)
         self.chk_roam = QCheckBox("Let the octopus roam freely")
         self.chk_roam.setChecked(self.cfg.roam)
         self.chk_roam.toggled.connect(lambda b: (setattr(self.cfg, "roam", b), self.settings_changed.emit()))
@@ -348,15 +354,17 @@ class Panel(QWidget):
         self.chk_notes.setChecked(self.cfg.notes)
         self.chk_notes.toggled.connect(lambda b: (setattr(self.cfg, "notes", b), self.settings_changed.emit()))
         v.addWidget(self.chk_notes)
-        self.chk_legal = QCheckBox("Redraft finished paragraphs in formal legal language (uses Claude)")
-        self.chk_legal.setChecked(getattr(self.cfg, "legal", True))
+        self.chk_legal = QCheckBox("Redraft each finished Word paragraph in formal legal language "
+                                   "(sends the paragraph and nearby text to Claude)")
+        self.chk_legal.setChecked(getattr(self.cfg, "legal", False))
         self.chk_legal.toggled.connect(lambda b: (setattr(self.cfg, "legal", b), self.settings_changed.emit()))
         v.addWidget(self.chk_legal)
         self.btn_connect = QPushButton("Connect Claude (one-time sign-in for legal redrafting)")
         self.btn_connect.clicked.connect(self.connect_requested.emit)
         v.addWidget(self.btn_connect)
-        self.chk_listen = QCheckBox("Listen for deals automatically (red dot on the octopus)")
-        self.chk_listen.setChecked(getattr(self.cfg, "listen", True))
+        self.chk_listen = QCheckBox("Listen for deals through the microphone (red dot on the octopus; "
+                                    "conversations that mention money are sent to Claude)")
+        self.chk_listen.setChecked(getattr(self.cfg, "listen", False))
         self.chk_listen.toggled.connect(self.listen_toggled.emit)
         v.addWidget(self.chk_listen)
         self.chk_speak = QCheckBox("Speak replies aloud")
@@ -364,7 +372,7 @@ class Panel(QWidget):
         self.chk_speak.toggled.connect(lambda b: (setattr(self.cfg, "speak", b), self.settings_changed.emit()))
         v.addWidget(self.chk_speak)
         self.chk_face = QCheckBox("Check in on my mood through the webcam once a day (announced first)")
-        self.chk_face.setChecked(getattr(self.cfg, "face", True))
+        self.chk_face.setChecked(getattr(self.cfg, "face", False))
         self.chk_face.toggled.connect(lambda b: (setattr(self.cfg, "face", b), self.settings_changed.emit()))
         v.addWidget(self.chk_face)
         self.chk_start = QCheckBox("Start Inkling when I sign in to Windows")
@@ -394,7 +402,14 @@ class Panel(QWidget):
             d.setWordWrap(True)
             d.setContentsMargins(22, 0, 0, 4)
             v.addWidget(d)
-        lab = QLabel("Never fix typing in these apps (program names, comma separated)")
+        lab = QLabel("Fix typing in these apps (program names, comma separated)")
+        lab.setStyleSheet("font-weight:600; margin-top:6px")
+        lab.setWordWrap(True)
+        v.addWidget(lab)
+        self.apps = QLineEdit(", ".join(sorted(getattr(self.cfg, "apps", ()))))
+        self.apps.editingFinished.connect(self._apps)
+        v.addWidget(self.apps)
+        lab = QLabel("Never fix typing in these apps, even with “every app” on")
         lab.setStyleSheet("font-weight:600; margin-top:6px")
         lab.setWordWrap(True)
         v.addWidget(lab)
@@ -437,6 +452,10 @@ class Panel(QWidget):
     def _group(self, g, on):
         with self.lock:
             self.engine.on[g] = on
+        self.settings_changed.emit()
+
+    def _apps(self):
+        self.cfg.apps = {x.strip().lower() for x in self.apps.text().split(",") if x.strip()}
         self.settings_changed.emit()
 
     def _excl(self):
