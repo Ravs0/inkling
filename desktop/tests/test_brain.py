@@ -47,10 +47,37 @@ def test_never_contract_ifies_a_message():
     import cases
     import holdout
     for cat, text, ok in cases.CASES + holdout.CASES:
-        if cat in ("casual", "keep", "noduty"):
+        if cat in ("casual", "noduty"):  # grammar may still be fixed; contract wording must not appear
+            out = brain.proofread(text)
+            for mark in ("shall", "(Indian Rupees", "INR ", " (1)", " (2)", " (3)", " (5)", " (30)"):
+                assert (mark in out) == (mark in text), (text, out)
+        if cat == "keep":
             assert brain.proofread(text).replace("’", "'") == text.replace("’", "'"), text
 
 
-def test_no_false_alarms_on_clean_legal_prose():
+def test_rules_make_no_changes_to_clean_legal_prose():
     import corpus_fp
-    assert corpus_fp.main() == 0
+    from inkling import gec
+    was = gec._tr
+    gec._tr = None  # the rule layers alone: not one change
+    try:
+        assert corpus_fp.main() == 0
+    finally:
+        gec._tr = was
+
+
+def test_neural_layer_rarely_touches_clean_legal_prose():
+    import corpus_fp
+    from inkling import gec
+    if not gec.available():
+        pytest.skip("neural grammar model not installed (tools/fetch_gec_model.py)")
+    corpus_fp.CONTEXT = "contract"  # how documents are processed (Word, Ctrl+Alt+F, PDFs)
+    assert corpus_fp.main() <= 6  # of 2,079 sentences; uncertain edits become suggestions instead
+
+
+def test_neural_fixes_what_rules_miss():
+    from inkling import gec
+    if not gec.available():
+        pytest.skip("neural grammar model not installed")
+    out = brain.proofread("The tenant pay rent on 5th of every month and he not maintain the flat properly.")
+    assert "pays" in out and "does not maintain" in out

@@ -24,6 +24,14 @@ $Py = "$Build\venv\Scripts\python.exe"
 & $Py -m pip install -r requirements.txt pyinstaller==6.11.1 pip-licenses==5.0.0 pillow==11.0.0 pytest==8.3.4
 if ($LASTEXITCODE) { throw "pip install failed" }
 
+Write-Host "   Neural grammar model (download and convert once; needs torch only here, not in the app)"
+if (-not (Test-Path "inkling\models\gec-t5-small\model.bin")) {
+    & $Py -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+    & $Py -m pip install transformers==4.57.1 huggingface_hub
+    & $Py tools\fetch_gec_model.py
+    if ($LASTEXITCODE) { throw "fetching the grammar model failed" }
+}
+
 Write-Host "2/7 Tests"
 & $Py -m pytest -q tests
 if ($LASTEXITCODE) { throw "tests failed: not building" }
@@ -41,7 +49,7 @@ pdfium (inside pypdfium2) is under the BSD-3-Clause and Apache-2.0 licences.
 
 "@ | Set-Content -Encoding utf8 $notices
 & $Py -m pip_licenses --from=mixed --with-license-file --no-license-path --format=plain-vertical `
-    --ignore-packages pyinstaller pyinstaller-hooks-contrib pip-licenses pytest pluggy iniconfig altgraph pefile pywin32-ctypes prettytable wcwidth packaging setuptools pip `
+    --ignore-packages torch transformers huggingface-hub safetensors tokenizers pyinstaller pyinstaller-hooks-contrib pip-licenses pytest pluggy iniconfig altgraph pefile pywin32-ctypes prettytable wcwidth packaging setuptools pip `
     | Add-Content -Encoding utf8 $notices
 & $Py -m pip_licenses --from=mixed --partial-match --fail-on="Affero;GNU General Public License v2;GNU General Public License v3;GPL-2.0;GPL-3.0;GPLv2;GPLv3" | Out-Null
 if ($LASTEXITCODE) { throw "A GPL/AGPL package is installed; it can't be bundled into a closed-source product." }

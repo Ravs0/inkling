@@ -41,6 +41,8 @@ def load():
             return
         from .grammar import SPELLER
         SPELLER.load()
+        from . import gec
+        gec.load()
         try:
             import spacy
             try:
@@ -326,7 +328,9 @@ def agreement_edits(doc):
         elif n == "sing":
             if low == "were" and fin.dep_ != "aux":
                 rep = "was"
-            elif fin.tag_ == "VBP" and low not in ("'re", "’re", "'ve", "’ve"):
+            elif (fin.tag_ == "VBP" or (fin.tag_ == "VB" and fin is verb and not auxes and fin.dep_ == "ROOT"
+                                        and not any(c.dep_ in ("aux", "mark") for c in fin.children))) \
+                    and low not in ("'re", "’re", "'ve", "’ve"):
                 lemma = {"are": "be", "have": "have", "do": "do"}.get(low, low)
                 rep = third_singular(lemma)
         if rep and rep != low and has_and and (n == "sing" or not compound_ok):
@@ -407,20 +411,49 @@ def sentences(text):
     return out
 
 
-def understand(text, terms=(), context="auto"):
-    """Grammar and drafting edits for a piece of text. Returns (kinds per sentence, edits with absolute offsets)."""
+ORDER = "precise-first"  # or "neural-first"
+
+
+def understand(text, terms=(), context="auto", neural=True, precise=True):
+    """Grammar and drafting edits for a piece of text. Returns (kinds per sentence, edits with absolute offsets).
+    The precise edits (parse, Harper) come first, so they win where the neural model disagrees."""
     if not _loaded:
         load()
+    from . import gec
+    from .grammar import LEGAL_WORDS
+    sents = sentences(text)
+    fixed = gec.raw([s for _, s in sents]) if neural and sents and gec.load() else None
+    legal = frozenset(LEGAL_WORDS) | frozenset(t.lower() for t in terms)
     edits, kinds = [], []
-    for off, s in sentences(text):
+    for n, (off, s) in enumerate(sents):
         k = kind(s, terms, context)
         kinds.append((off, off + len(s), k))
         local = []
-        if _nlp is not None:
+        if _nlp is not None and precise:
             doc = _nlp(s)
             local += agreement_edits(doc)
             local += shall_edits(doc, set(terms), k)
-        local += harper_edits(s)
+        if precise:
+            local += harper_edits(s)
+        if fixed is not None and fixed[n] != s:
+            legalish = k == "contract" or LEGAL_WORDS_RE.search(s) or LEGAL_MARK.search(s) or any(
+                w.lower() in legal for w in re.findall(r"[A-Za-z]+", s))
+            cands = gec.safe_edits(s, fixed[n], legal, contract=(k == "contract"))
+            verbs = None
+            for (a, b, rep), gain in zip(cands, gec.gains(s, cands)):
+                if gain < gec.MARGIN:
+                    continue
+                if legalish:
+                    # legal writing drops articles and uses singular nouns on purpose ("warrants clear and marketable
+                    # title"): there the model may only fix verbs it is sure of; anything else becomes a suggestion
+                    if verbs is None:
+                        verbs = [(t.idx, t.idx + len(t.text)) for t in _nlp(s) if t.pos_ in ("VERB", "AUX")] if _nlp else []
+                    on_verb = a < b and all(any(x <= a2 < y for x, y in verbs) for a2 in (a, b - 1)) \
+                        or (a == b and rep.strip().lower() in ("does", "do", "did", "is", "are", "has", "have", "be", "been"))
+                    if not (on_verb and gain >= gec.MARGIN_CONTRACT):
+                        local.append(Edit(a, b, rep, "suggest", "Grammar suggestion"))
+                        continue
+                local.append(Edit(a, b, rep, "neural", "Grammar"))
         for e in local:
             e.start += off
             e.end += off
@@ -432,9 +465,10 @@ def understand(text, terms=(), context="auto"):
 DRAFTING_GROUPS = {"drafting", "numbers", "money", "terms"}  # plain English and clear dates help in any message too
 
 
-def proofread(text, engine=None, context="auto", fixes=None, skip=(), wait=True, extra=None):
+def proofread(text, engine=None, context="auto", fixes=None, skip=(), wait=True, extra=None, neural=None):
     """Spelling, grammar, and (for contract sentences only) drafting fixes. Returns the corrected text.
     wait=False (typing): if the parser is still loading, carry on with the rules rather than hold up the keyboard.
+    neural: use the neural grammar model (default: when wait is True; it takes ~50 ms a sentence, too slow for a key).
     extra: more context for the rules (e.g. {"figures": True} inside a table cell)."""
     from .engine import Engine, Fix
     eng = engine or Engine()
@@ -449,13 +483,33 @@ def proofread(text, engine=None, context="auto", fixes=None, skip=(), wait=True,
     if not _loaded and not wait:
         kinds, edits = [(a, a + len(s), kind(s, terms, context)) for a, s in sentences(text)], []
     elif eng.on.get("grammar", True):
-        kinds, edits = understand(text, terms, context)
+        passes = [(False, True), (True, False)] if ORDER == "precise-first" else [(True, False), (False, True)]
+        applied = []
+        for use_neural, use_precise in passes:  # two passes, each on the result of the one before
+            if use_neural and not (wait if neural is None else neural):
+                continue
+            if use_neural and not wait and not _loaded:
+                continue
+            kinds, edits = understand(text, terms, context, neural=use_neural, precise=use_precise)
+            for e in edits:
+                if e.rule == "suggest":  # not applied: offered to the writer in the review and the report
+                    ctx = text[max(0, e.start - 25):min(len(text), e.end + 25)]
+                    old = text[e.start:e.end]
+                    shown = f"“{old.strip()}” → “{e.text.strip()}”" if old.strip() else f"add “{e.text.strip()}”"
+                    eng.suggestions.append(dict(rule="suggest", sev="check", title="Grammar suggestion",
+                                                detail=f"Consider {shown} (…{ctx.strip()}…).", match=old or ctx, fix=None))
+            edits = [e for e in edits if e.rule != "suggest"]
+            new, done = apply_edits(text, edits)
+            for e in done:
+                fixes.append(Fix(e.rule, "grammar" if e.rule != "shall" else "drafting", text[e.start:e.end], e.text, e.why,
+                                 e.rule + "|" + text[e.start:e.end].lower()))
+            applied += done
+            text = new
+        edits = []
     else:
         kinds, edits = [(a, a + len(s), kind(s, terms, context)) for a, s in sentences(text)], []
-    text2, applied = apply_edits(text, edits)
-    for e in applied:
-        fixes.append(Fix(e.rule, "grammar" if e.rule != "shall" else "drafting", text[e.start:e.end], e.text, e.why,
-                         e.rule + "|" + text[e.start:e.end].lower()))
+    text2, more = apply_edits(text, edits)
+    applied = (applied if eng.on.get("grammar", True) and (_loaded or wait) else []) + more
     if applied:  # offsets moved: work out the sentence kinds again on the new text
         kinds = [(off, off + len(s), kind(s, terms, context)) for off, s in sentences(text2)]
     text = text2

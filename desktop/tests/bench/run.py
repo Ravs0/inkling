@@ -21,6 +21,9 @@ def correct(text):
 
 def main():
     show = "--show" in sys.argv
+    if "--margin" in sys.argv:
+        from inkling import gec
+        gec.MARGIN = float(sys.argv[sys.argv.index("--margin") + 1])
     CASES = holdout.CASES if "--holdout" in sys.argv else cases.CASES
     from inkling.grammar import SPELLER
     SPELLER.load()

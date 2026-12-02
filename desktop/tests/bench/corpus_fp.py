@@ -30,17 +30,25 @@ def corpus():
     return texts
 
 
+SUGGEST = []
+CONTEXT = sys.argv[sys.argv.index("--context") + 1] if "--context" in sys.argv else "auto"
+
+
 def main():
-    from inkling import brain
+    from inkling import brain, gec
     brain.load()
+    if "--margin" in sys.argv:
+        gec.MARGIN = float(sys.argv[sys.argv.index("--margin") + 1])
     n_sent, hits = 0, []
     for t in corpus():
-        _, edits = brain.understand(t, context="auto")
+        _, edits = brain.understand(t, context=CONTEXT)
         n_sent += len(brain.sentences(t))
         for e in edits:
-            if e.rule != "shall":
+            if e.rule == "suggest":
+                SUGGEST.append(e)
+            elif e.rule != "shall":
                 hits.append((e.rule, t[e.start:e.end], e.text, t[max(0, e.start - 40):e.end + 25]))
-    print(f"{len(hits)} changes in {n_sent} sentences of clean legal prose")
+    print(f"{len(hits)} changes in {n_sent} sentences of clean legal prose ({len(SUGGEST)} suggestions offered, not applied)")
     if "--show" in sys.argv:
         for r, a, b, ctx in hits:
             print(f"  {r:22} {a!r} -> {b!r}   …{ctx}…")

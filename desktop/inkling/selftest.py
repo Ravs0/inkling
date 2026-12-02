@@ -66,6 +66,10 @@ def run(log_path: str | None = None) -> int:
         brain.load()
         assert brain._nlp is not None, "sentence parser missing: " + brain.load_error
         assert brain._harper is not None, "Harper grammar engine missing"
+        from . import gec
+        assert gec.available(), "neural grammar model missing: " + gec.load_error
+        n = brain.proofread("The tenant pay rent on 5th of every month and he not maintain the flat properly.")
+        assert "pays" in n and "does not maintain" in n, n
         a = brain.proofread("The parties agrees that the Tenant will pay the rent.", context="contract")
         b = brain.proofread("I will call you tomorrow.", context="auto")
         assert a == "The parties agree that the Tenant shall pay the rent.", a

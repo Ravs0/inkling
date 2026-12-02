@@ -7,6 +7,8 @@ pyspellchecker==0.8.1          # offline dictionary spelling (no AI, no network)
 spacy==3.8.7                   # understanding sentences: who is bound, subject-verb agreement (MIT)
 en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
 ./native/harper_py             # Harper grammar engine (Automattic, Apache-2.0), compiled with Rust: needs rustup.rs once
+ctranslate2==4.6.0             # runs the neural grammar model (MIT); model fetched by tools/fetch_gec_model.py
+sentencepiece==0.2.0           # its tokenizer (Apache-2.0)
 python-docx==1.1.2             # tools/tidy_document.py: proofread and format a .docx without Word
 numpy==2.5.0
 faster-whisper==1.1.1          # transcribing conversations (downloads the "small" speech model on first use)

@@ -467,6 +467,8 @@ class Engine:
     ignore: set = field(default_factory=set)
     terms: set = field(default_factory=set)
 
+    suggestions: list = field(default_factory=list)  # grammar suggestions from the neural model, for the writer to decide
+
     def __post_init__(self):
         self._static = _static_rules()
         self._term_at = next(i for i, r in enumerate(self._static) if r.id == "q1")
@@ -526,7 +528,7 @@ class Engine:
             s = r.re.sub(sub, s)
         return s
 
-    def fix_typed(self, buf: str, line_start: bool, typing: bool = True, skip=(), context: str = "auto"):
+    def fix_typed(self, buf: str, line_start: bool, typing: bool = True, skip=(), context: str = "auto", neural: bool = False):
         """Correct the text typed so far on this line. Returns (new_text, fixes).
         `skip` names rules to leave out (Word does its own smart quotes). `context`: "contract" in a contract
         editor (Word), "auto" elsewhere (each sentence is judged on its own: messages get no drafting fixes).
@@ -537,7 +539,7 @@ class Engine:
         fixes: list[Fix] = []
         ended = (not typing) or bool(re.search(r"[.;?!:][”’\")]?\s*$", buf))
         if ended:
-            new = brain.proofread(buf, self, context, fixes, skip=skip, wait=False)
+            new = brain.proofread(buf, self, context, fixes, skip=skip, wait=False, neural=neural)
         else:
             new = self.apply(buf, {"typing": typing, "skip": skip, "skip_groups": brain.DRAFTING_GROUPS}, fixes)
         if line_start and self.on.get("typography"):
@@ -562,7 +564,7 @@ class Engine:
         return out
 
     def check_document(self, text: str):
-        flags = self.check(text)
+        flags = self.check(text) + list(self.suggestions)
         try:
             flags += streamline.review(text.split("\n"))
         except Exception:

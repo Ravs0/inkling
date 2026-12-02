@@ -133,7 +133,7 @@ class WordLive:
                     self.last_fix = None
                     return moved
                 with self.lock:
-                    new, fixes = self.engine.fix_typed(body, True, typing=True, skip=WORD_DOES_ITSELF, context="contract")
+                    new, fixes = self.engine.fix_typed(body, True, typing=True, skip=WORD_DOES_ITSELF, context="contract", neural=True)
                     flags = self.engine.check(new) if re.search(r"[.;]", body) else []
                 if new != body and doc.Range(pstart + base, pstart + cut).Text == body:
                     _apply_diff(doc, pstart + base, body, new)
