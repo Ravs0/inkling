@@ -1,0 +1,17 @@
+# Inkling web product: everything the server needs at run time (Python 3.12). Every version pinned.
+fastapi==0.115.6
+starlette==0.41.3
+uvicorn==0.34.0
+pydantic==2.13.5
+python-multipart==0.0.32       # file uploads
+anthropic==2.16.0              # Claude, for redrafting and the AI features
+pyspellchecker==0.8.1          # offline dictionary spelling
+spacy==3.8.7                   # sentence parsing: who is bound, subject-verb agreement
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+ctranslate2==4.6.0             # runs the neural grammar model
+sentencepiece==0.2.0
+numpy==2.5.3
+python-docx==1.1.2             # Word files
+lxml==6.1.3
+pypdfium2==5.9.0               # PDFs
+fonttools==4.55.3

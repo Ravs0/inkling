@@ -1,0 +1,25 @@
+# Render Blueprint: Render reads this file when you choose New + > Blueprint and pick this repository.
+# It builds cloud/Dockerfile and runs one web service with a 1 GB disk for the licence keys.
+services:
+  - type: web
+    name: inkling
+    runtime: docker
+    dockerfilePath: ./cloud/Dockerfile
+    dockerContext: .
+    plan: standard            # 2 GB memory: the grammar models need about 800 MB
+    region: singapore         # the Render region closest to India
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: inkling-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: ANTHROPIC_API_KEY  # paste your key from console.anthropic.com when Render asks
+        sync: false
+      - key: ADMIN_PASSWORD     # choose a password for the /admin page (creating licence keys)
+        sync: false
+      - key: DEMO_MODE          # "1": anyone with the link can try it (with limits); "0": licence keys only
+        value: "1"
+      - key: DEMO_AI_DAILY      # most AI requests all demo visitors together may make in a day
+        value: "300"
