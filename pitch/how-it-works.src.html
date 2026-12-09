@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Inkling Works</title>
+<meta name="description" content="Inkling, a contract-drafting assistant for Indian lawyers and in-house teams: what it does, how it works, and what has been measured.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Caveat:wght@600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<style>
+:root{
+  --bg:#F4F7F8; --surface:#FFFFFF; --surface-2:#EAF0F2; --ink:#1B2530; --muted:#556370; --line:#D3DBE0;
+  --accent:#0C7C84; --accent-soft:rgba(12,124,132,.10); --accent-ink:#FFFFFF; --mint:#23AC9C;
+  --risk:#B83232; --risk-soft:rgba(184,50,50,.09); --warn:#9A6508; --warn-soft:rgba(173,115,12,.11);
+  --del:#B83232; --ins-bg:rgba(35,172,156,.16); --hero:#0F1A20; --hero-ink:#F3F6F7; --hero-muted:#A9B8C3;
+  --f-ui:'Figtree','Segoe UI',system-ui,sans-serif; --f-doc:'Source Serif 4',Georgia,'Times New Roman',serif; --f-hand:'Caveat','Segoe Print',cursive;
+  --shadow:0 1px 2px rgba(20,40,50,.06),0 10px 30px rgba(20,40,50,.08);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E151A; --surface:#162027; --surface-2:#1C2830; --ink:#E4ECF1; --muted:#9AA9B5; --line:#2A3740;
+  --accent:#4FCFC3; --accent-soft:rgba(79,207,195,.12); --accent-ink:#0B2226; --mint:#36C3B2;
+  --risk:#FF8080; --risk-soft:rgba(255,114,114,.12); --warn:#F2B64C; --warn-soft:rgba(242,182,76,.12);
+  --del:#FF8A8A; --ins-bg:rgba(54,195,178,.20); --hero:#0A1115; --hero-ink:#F3F6F7; --hero-muted:#9AA9B5;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35); color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#0E151A; --surface:#162027; --surface-2:#1C2830; --ink:#E4ECF1; --muted:#9AA9B5; --line:#2A3740;
+  --accent:#4FCFC3; --accent-soft:rgba(79,207,195,.12); --accent-ink:#0B2226; --mint:#36C3B2;
+  --risk:#FF8080; --risk-soft:rgba(255,114,114,.12); --warn:#F2B64C; --warn-soft:rgba(242,182,76,.12);
+  --del:#FF8A8A; --ins-bg:rgba(54,195,178,.20); --hero:#0A1115; --hero-ink:#F3F6F7; --hero-muted:#9AA9B5;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35); color-scheme:dark; }
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-ui);overflow-x:hidden}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+section{padding:72px 0;border-top:1px solid var(--line)}
+h1,h2,h3{line-height:1.15;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:700;letter-spacing:-.01em;max-width:24ch}
+h3{font-size:18px;font-weight:700}
+.kicker{font-size:12.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+.lede{font-size:18px;color:var(--muted);max-width:68ch;margin:14px 0 0}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+
+/* hero */
+.hero{background:var(--hero);color:var(--hero-ink);padding:64px 0 0;border:0;overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:34px}
+.brand svg{width:36px;height:36px}
+.brand b{font:700 32px/1 var(--f-hand);color:#94E7D9}
+.hero h1{font-size:clamp(34px,5.2vw,58px);font-weight:700;letter-spacing:-.02em;max-width:18ch}
+.hero .lede{color:var(--hero-muted);font-size:19px}
+.hero-facts{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 40px;padding:0;list-style:none}
+.hero-facts li{border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 14px;font-size:14px;color:#D6E1E7}
+.shot{border-radius:12px 12px 0 0;overflow:hidden;box-shadow:0 -10px 60px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-bottom:0}
+figure{margin:0}
+figcaption{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.45}
+.hero figcaption{color:var(--hero-muted);padding:10px 0 18px}
+
+/* cards & grids */
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow);min-width:0}
+.card p{margin-top:8px;color:var(--muted)}
+.mt{margin-top:34px}
+
+/* before / after */
+.ba{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ba li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 22px;align-items:start}
+.ba .lab{font:700 11px/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:block}
+.doc{font-family:var(--f-doc);font-size:16.5px;line-height:1.5;overflow-wrap:anywhere}
+.doc del{color:var(--del);text-decoration-thickness:1.5px}
+.doc ins{text-decoration:none;background:var(--ins-bg);border-radius:3px;padding:0 2px}
+.ba .why{grid-column:1/-1;font-size:13.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.same{display:inline-block;font:700 11px/1 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:4px 7px;margin-left:6px;vertical-align:2px}
+
+/* risk list */
+.risks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.risk{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--risk);border-radius:10px;padding:14px 16px}
+.risk.check{border-left-color:var(--warn)}
+.chip{display:inline-block;font:700 10.5px/1 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:4px 7px;color:var(--risk);background:var(--risk-soft);margin-bottom:6px}
+.check .chip{color:var(--warn);background:var(--warn-soft)}
+.risk q{display:block;font:italic 15px/1.45 var(--f-doc);color:var(--ink);margin:6px 0;quotes:none;border-left:3px solid var(--line);padding-left:10px}
+.risk p{font-size:14px;color:var(--muted)}
+
+/* pipeline */
+.pipe{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;counter-reset:s;position:relative}
+.stage{position:relative;padding:0 8px;counter-increment:s;min-width:0}
+.stage .box{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:14px 12px 16px;height:100%;box-shadow:var(--shadow)}
+.stage .box::before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:13px;margin-bottom:10px}
+.stage h3{font-size:15.5px}
+.stage p{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.45}
+.stage .tech{display:block;margin-top:8px;font-size:11.5px;font-weight:600;color:var(--accent);line-height:1.35}
+.stage:not(:last-child)::after{content:'';position:absolute;right:-7px;top:34px;width:14px;height:14px;border-top:2px solid var(--muted);border-right:2px solid var(--muted);transform:rotate(45deg);z-index:1;background:transparent}
+.stage.cloud .box{border-style:dashed;background:var(--surface-2)}
+.zones{display:grid;grid-template-columns:5fr 1fr;gap:16px;margin-top:14px}
+.zone{border-top:3px solid var(--accent);padding-top:8px;font-size:13px;font-weight:600;color:var(--accent)}
+.zone.net{border-top-style:dashed;color:var(--muted);border-top-color:var(--muted)}
+.zone span{display:block;font-weight:400;color:var(--muted)}
+
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.num{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow)}
+.num b{display:block;font-size:40px;line-height:1;font-weight:700;letter-spacing:-.02em;color:var(--accent);font-variant-numeric:tabular-nums}
+.num h3{margin-top:10px;font-size:15.5px}
+.num p{margin-top:8px;font-size:13.5px;color:var(--muted)}
+.caveat{margin-top:22px;background:var(--surface-2);border-radius:12px;padding:16px 18px;font-size:14px;color:var(--muted)}
+.caveat b{color:var(--ink)}
+
+.surfaces .card h3{display:flex;gap:8px;align-items:center}
+.tag{font:700 10.5px/1 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:4px 7px;background:var(--accent-soft);color:var(--accent)}
+.tag.dev{background:var(--warn-soft);color:var(--warn)}
+ul.plain{margin:10px 0 0;padding-left:18px;color:var(--muted)}
+ul.plain li{margin:4px 0}
+footer{padding:36px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+
+@media (max-width: 960px){
+  .pipe{grid-template-columns:1fr;gap:14px}
+  .stage{padding:0}
+  .stage:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-12px;transform:translateX(-50%) rotate(135deg)}
+  .zones{grid-template-columns:1fr}
+  .g3,.nums{grid-template-columns:1fr}
+}
+@media (max-width: 720px){
+  .wrap{padding:0 16px}
+  section{padding:52px 0}
+  .g2{grid-template-columns:1fr}
+  .ba li{grid-template-columns:1fr}
+  .hero{padding-top:40px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#94E7D9" stroke-width="1.5" stroke-linecap="round"><path d="M12.5 18c-1.6-8.5 3.6-14 8.6-14s10.2 5.4 7.9 14"/><path d="M12.5 18c1.6 2.6 14.6 2.8 16.5 0"/><path d="M14.5 20c-3 4.6-6.6 5.5-9 10.5M17.5 21c-1 5.6-3.4 8.6-3.8 13M21.5 21.2c.4 5.4 1.8 9 4.2 12.6M25.5 20.2c2.2 4.4 5.4 6.8 9 7.8"/></g><g fill="#94E7D9"><path d="M14.6 15.4q1.6-.9 3.2 0q-1.6.9-3.2 0z"/><path d="M22.6 15.4q1.6-.9 3.2 0q-1.6.9-3.2 0z"/></g></svg><b>Inkling</b></div>
+    <p class="kicker" style="color:#94E7D9">How it works · for investors</p>
+    <h1>Contracts that read as if a senior advocate drafted them, while you type.</h1>
+    <p class="lede">Inkling is a drafting assistant for Indian lawyers and in-house legal teams. It fixes contract language as it is written, tells a duty from a condition or a chat message, and flags clauses that Indian law will not enforce. The drafting and grammar engines run on the lawyer's own computer.</p>
+    <ul class="hero-facts">
+      <li>“shall” only where a party is bound</li><li>INR in words and figures</li><li>s.27 · s.28 · s.74 · Perkins Eastman</li><li>Word, PDFs, web</li>
+    </ul>
+    <figure>
+      <div class="shot"><img src="{{IMG:01-rent-clause}}" alt="The Inkling web editor: a rough leave and licence clause has been redrafted as it was typed, with each fix and its reason listed on the right." width="1440" height="810"></div>
+      <figcaption>Frame from the demo recording (live web editor, not a mock-up). Typed: “the licensee will pay a monthly licence fee of Rs 50000 … must give 30 days notice before vacating the premisses.”</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap">
+    <p class="kicker">The problem</p>
+    <h2>Every Indian contract goes through the same hour of clean-up.</h2>
+    <p class="lede">A first draft is written fast, by an associate, a founder or in-house counsel. Then someone senior makes it read like a contract and checks the clauses that lose cases. That review is slow, depends on who does it, and general writing tools get it wrong in both directions.</p>
+    <div class="grid g3 mt">
+      <div class="card"><h3>Drafting conventions</h3><p>“Shall” for obligations, amounts as “INR 1,50,000 (Indian Rupees One Lakh Fifty Thousand only)”, dates day-first, numbers in words and figures, defined terms capitalised, doublets like “null and void” cut.</p></div>
+      <div class="card"><h3>Law that voids clauses</h3><p>Non-competes after termination (s.27, Indian Contract Act), penalty clauses (s.74), clauses that bar the courts (s.28), one-sided arbitrator appointment (Perkins Eastman, 2019), no seat of arbitration.</p></div>
+      <div class="card"><h3>Rules alone are not enough</h3><p>Drafting rules applied blindly do damage: they turn “I will call you tomorrow” into “I shall call you tomorrow”. Inkling's own rule engine did exactly that before it learned to read the sentence first. General grammar tools, meanwhile, know nothing about Indian drafting.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">What Inkling does</p>
+    <h2>Real input, real output.</h2>
+    <p class="lede">Each row below is an actual run of Inkling's engine (desktop engine, run on 9 December 2026; the same sentences behave the same way in the web editor). Nothing is edited by hand.</p>
+    <ul class="ba mt">
+{{EXAMPLES}}
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Knowing when not to</p>
+    <h2>“Shall” only where a party is bound.</h2>
+    <p class="lede">Inkling reads each sentence before touching it. It decides whether the sentence is contract language at all, then parses it to find the subject of each verb. Following Kenneth Adams's duty test (<i>A Manual of Style for Contract Drafting</i>), “will” or “must” becomes “shall” only when a party is the subject and the sentence imposes a duty on it.</p>
+    <ul class="ba mt">
+{{LEFT_ALONE}}
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Legal risk checks</p>
+    <h2>The clauses Indian courts will not enforce, flagged with the reason.</h2>
+    <p class="lede">Checks run on every finished sentence and on the whole document. They are prompts to look again, not legal advice. Below: the actual output for a four-clause test NDA.</p>
+    <div class="grid g2 mt" style="align-items:start">
+      <ul class="risks">
+{{RISKS}}
+      </ul>
+      <figure>
+        <img src="{{IMG:03-noncompete-risk}}" alt="The web editor's To check tab showing a red Risk card: non-compete after the contract ends, s.27." width="1440" height="810" style="border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow)">
+        <figcaption>In the editor, a risky sentence gets a red underline, a note from Inkling, and a card under “To check”.</figcaption>
+        <div class="card" style="margin-top:18px">
+          <h3>A lesson library per contract type</h3>
+          <p>Seven contract types are researched so far (NDA, services, employment, leave and licence, lease deed, loan, agreement to sell immovable property), out of a curriculum of fifty. Each lesson lists the law, red flags and required clauses, so the NDA above is also told it is missing a definition of Confidential Information, the standard exclusions, a purpose limitation, return or destruction, survival, injunctive relief and governing law.</p>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Whole documents</p>
+    <h2>Word files and PDFs, fixed in place.</h2>
+    <div class="grid g2 mt">
+      <div class="card"><h3>Word</h3><p>Formats the whole document in one step: numbered clauses (1., 1.1, (a)), bold headings, a centred title, defined terms in bold, one spelling convention throughout. A single Ctrl+Z in Word undoes it.</p></div>
+      <div class="card"><h3>Consistency notes</h3><p>Finds what a reviewer would: on a test document it reported a sentence repeated in clause 2.3, “clause 7” when the clauses run 1 to 3.1, and three terms (“Client”, “Deliverables”, “Territory”) defined but never used.</p></div>
+    </div>
+    <figure class="mt">
+      <img src="{{IMG:08-pdf-before-after}}" alt="Before and after pages of a leave and licence agreement PDF. The corrected page keeps the layout, fonts, numbering and table." width="1440" height="810" style="border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow)">
+      <figcaption>PDF fixed in place: only the paragraphs that needed a fix are re-set, in the same font and alignment; clause numbers and the table stay; table amounts stay as figures; points to check are added as PDF comments (yellow). Rendered from the original test file and the file the hosted version (in development) returned. 13 fixes; about a second on our test machine.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Under the hood</p>
+    <h2>Six layers, each one checking the last.</h2>
+    <p class="lede">Rules are fast and exact; a parser understands structure; grammar engines catch what rules miss; a neural model catches what grammar rules cannot see, inside strict fences. The first five run on the lawyer's computer. The sixth, AI redrafting, runs only when the lawyer asks.</p>
+    <ol class="pipe mt" aria-label="Inkling's correction pipeline">
+      <li class="stage"><div class="box"><h3>Drafting rules</h3><p>shall, INR amounts, words and figures, day-first dates, defined terms, doublets, plain English.</p><span class="tech">engine.py · as you type</span></div></li>
+      <li class="stage"><div class="box"><h3>Sentence understanding</h3><p>Contract language or a message? Who is the subject, is a party bound? Agreement errors from the parse.</p><span class="tech">spaCy parser · duty test</span></div></li>
+      <li class="stage"><div class="box"><h3>Grammar engines</h3><p>Indian-English and legal dictionary (ab initio, mutatis mutandis, lakh), then Harper's grammar rules.</p><span class="tech">dictionary speller · Harper (Automattic)</span></div></li>
+      <li class="stage"><div class="box"><h3>Neural model, fenced</h3><p>Never touches numbers, names, defined terms, legal words or shall/may/must/will. Unsure edits become suggestions.</p><span class="tech">T5-small (Unbabel) · CTranslate2 · ~50 ms a sentence</span></div></li>
+      <li class="stage"><div class="box"><h3>Legal checks</h3><p>s.27, s.28, s.74, arbitration seat and appointment, missing clauses per contract type, document consistency.</p><span class="tech">rules · lesson library</span></div></li>
+      <li class="stage cloud"><div class="box"><h3>Claude redraft</h3><p>Optional. Redrafts a clause or a whole PDF in formal Indian legal style. Off until switched on.</p><span class="tech">Inkling's server · licence keys</span></div></li>
+    </ol>
+    <div class="zones" aria-hidden="true">
+      <div class="zone">On the lawyer's computer<span>No network, nothing stored. The typing fixes keep only the current line, in memory.</span></div>
+      <div class="zone net">Over the network, on request<span>Through Inkling's server, which holds the API key and checks the licence.</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Why it is hard to copy</p>
+    <h2>The value is in the Indian legal specifics and the restraint.</h2>
+    <div class="grid g2 mt">
+      <div class="card"><h3>Indian drafting, built in</h3><p>Lakh and crore grouping with the sum in words, “Indian Rupees … only”, day-first dates, British and Indian spellings, Latin and legal vocabulary in the dictionary, and checks tied to the Indian Contract Act and Supreme Court arbitration rulings.</p></div>
+      <div class="card"><h3>The duty test</h3><p>Sentence-level understanding decides what kind of text it is and who is bound. That is what lets it fix contracts without damaging emails, conditions or statements of fact.</p></div>
+      <div class="card"><h3>Guardrails on the neural model</h3><p>Its output is never used as is: it is compared word by word, edits touching anything legally meaningful are dropped, an edit is kept only if the model is clearly more confident with it, and in legal sentences only sure verb fixes apply on their own.</p></div>
+      <div class="card"><h3>Private by design</h3><p>Drafting and grammar run offline. Confidential documents never leave the machine for the core features; AI features are opt-in and go through Inkling's server, which does not store prompts or replies.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">What is measured</p>
+    <h2>Numbers, with what they mean.</h2>
+    <div class="nums mt">
+{{NUMBERS}}
+    </div>
+    <div class="caveat">{{CAVEAT}}</div>
+  </div>
+</section>
+
+<section class="surfaces">
+  <div class="wrap">
+    <p class="kicker">Where it runs</p>
+    <h2>Where lawyers already write.</h2>
+    <div class="grid g3 mt">
+      <div class="card"><h3>Windows app <span class="tag">built</span></h3><p>One-click installer. Fixes as you type in Word, Outlook, Notepad and Word or Google Docs in a browser; formats Word documents; fixes PDFs in place (Ctrl+Alt+F). Chats and personal apps are left alone by default.</p></div>
+      <div class="card"><h3>Web editor <span class="tag">built</span></h3><p>The editor in the demo video: fixes as you type, “To check”, a standard-clause checklist, export to .docx, drafting from a conversation and merging two drafts (the last two use Claude).</p></div>
+      <div class="card"><h3>Hosted version <span class="tag dev">in development</span></h3><p>The full desktop engine on a server behind the web editor: upload a Word file or PDF and download the corrected one; licence keys and a demo mode.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">What's next</p>
+    <h2>From working product to paying firms.</h2>
+    <ul class="plain" style="font-size:16px;max-width:72ch">
+      <li>Ship the hosted version, so a firm can start with a link instead of an installer.</li>
+      <li>Grow the lesson library from 7 contract types to the 50 in the curriculum.</li>
+      <li>Fix the issues found while making this demo (listed with the recording), and keep publishing the benchmark numbers with each release.</li>
+      <li>Pilot with Indian law firms and in-house teams; licence keys are already issued and metered per customer.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">Inkling · pre-seed · Screens are frames from a live recording of the product (<code>pitch/video/</code>). Examples and numbers come from runs of the code in this repository; see <code>pitch/README.md</code> to reproduce them.</div>
+</footer>
+</body>
+</html>
