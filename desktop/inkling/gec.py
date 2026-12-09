@@ -18,6 +18,7 @@ import os
 import re
 import sys
 import threading
+import time
 from collections import OrderedDict
 
 log = logging.getLogger("inkling")
@@ -94,13 +95,70 @@ def raw(sentences, beam=None):
                 if s not in todo:
                     todo.append(s)
     if todo:
-        toks = [_sp.encode("gec: " + s, out_type=str)[:180] + ["</s>"] for s in todo]
-        res = _tr.translate_batch(toks, beam_size=beam, max_decoding_length=200)
-        got = {s: _sp.decode(r.hypotheses[0]) for s, r in zip(todo, res)}
+        got = dict(zip(todo, _batcher.run(todo, beam)))
         for s, v in got.items():
             _store(("raw", s, beam), v)
         out = [got[s] if o is None else o for s, o in zip(sentences, out)]
     return out
+
+
+def _translate(sentences, beam):
+    toks = [_sp.encode("gec: " + s, out_type=str)[:180] + ["</s>"] for s in sentences]
+    res = _tr.translate_batch(toks, beam_size=beam, max_decoding_length=200, max_batch_size=64)
+    return [_sp.decode(r.hypotheses[0]) for r in res]
+
+
+class _Batcher:
+    """Sentences asked for at about the same time (several paragraphs of one document, or several people typing
+    on a server) go through the model together: one batch of 24 sentences costs about as much as two alone."""
+    WAIT = 0.004  # seconds to wait for company once the model is free
+
+    def __init__(self):
+        self.cv = threading.Condition()
+        self.queue = []  # (sentences, beam, slot)
+        self.busy = False
+
+    def run(self, sentences, beam):
+        slot = {"done": False}
+        with self.cv:
+            self.queue.append((list(sentences), beam, slot))
+            while not slot["done"]:
+                if not self.busy:  # nobody is running the model: this caller does, for everyone waiting
+                    self.busy = True
+                    self.cv.release()
+                    try:
+                        time.sleep(self.WAIT)
+                        self._drain()
+                    finally:
+                        self.cv.acquire()
+                        self.busy = False
+                        self.cv.notify_all()
+                else:
+                    self.cv.wait(0.5)
+        if "error" in slot:
+            raise slot["error"]
+        return slot["out"]
+
+    def _drain(self):
+        with self.cv:
+            jobs, self.queue = self.queue, []
+        for beam in {b for _, b, _ in jobs}:
+            mine = [j for j in jobs if j[1] == beam]
+            uniq = list(dict.fromkeys(s for ss, _, _ in mine for s in ss))
+            try:
+                got = dict(zip(uniq, _translate(uniq, beam)))
+                for ss, _, slot in mine:
+                    slot["out"] = [got[s] for s in ss]
+            except Exception as e:  # noqa: BLE001  (handed to the callers)
+                for _, _, slot in mine:
+                    slot["error"] = e
+            with self.cv:
+                for _, _, slot in mine:
+                    slot["done"] = True
+                self.cv.notify_all()
+
+
+_batcher = _Batcher()
 
 
 # ------------------------------------------------------------------ guardrails

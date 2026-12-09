@@ -173,10 +173,10 @@ def test_harper_and_neural_layers(client, key):
 
 def test_defined_terms_from_context_and_switches(client, key):
     ctx = 'Meera Iyer, residing at Pune (the "Consultant").'
-    out = proof(client, key, "The consultant will deliver the reports.", context=ctx)
-    assert out["text"] == "The Consultant shall deliver the reports."
-    out = proof(client, key, "The consultant will deliver the reports.", context=ctx, off=["terms", "drafting"])
-    assert "consultant" in out["text"] and "will" in out["text"]
+    s = "The consultant will deliver the reports to the client within 7 days."
+    assert proof(client, key, s, context=ctx)["text"] == "The Consultant shall deliver the reports to the client within seven (7) days."
+    out = proof(client, key, s, context=ctx, off=["terms", "drafting"])
+    assert out["text"] == "The consultant will deliver the reports to the client within seven (7) days."
     out = proof(client, key, "The Tenant will pay the rent.", ignore=["shall|will"])  # the writer undid this one
     assert out["text"] == "The Tenant will pay the rent."
 
@@ -221,7 +221,7 @@ def test_docx_round_trip(client, key):
     assert {g["group"] for g in s["by_group"]} >= {"money", "numbers", "dates"}
     assert any(f["rule"] == "seat" for f in s["flags"])
     f = client.get(s["download"])
-    assert f.status_code == 200 and "Lease draft (Inkling).docx" in f.headers["content-disposition"]
+    assert f.status_code == 200 and "Lease%20draft%20%28Inkling%29.docx" in f.headers["content-disposition"]
     text = "\n".join(p.text for p in Document(io.BytesIO(f.content)).paragraphs)
     assert "1 April 2026" in text and "INR 45,000 (Indian Rupees Forty-Five Thousand only)" in text and "seven (7) days" in text
     assert "The Licensee shall pay" in text and "AGREEMENT" in text.upper()
@@ -240,7 +240,7 @@ def test_pdf_round_trip(client, key):
     r = client.post("/api/pdf", files={"file": ("leave-and-licence.pdf", data, "application/pdf")}, headers=H(key))
     assert r.status_code == 200, r.text
     s = r.json()
-    assert s["kind"] == "pdf" and s["fixes"] > 5 and s["paragraphs"] >= 6
+    assert s["kind"] == "pdf" and s["fixes"] > 5 and s["corrected"] >= 6
     out = client.get(s["download"])
     assert out.status_code == 200 and out.content.startswith(b"%PDF") and out.headers["content-type"] == "application/pdf"
     import pypdfium2 as pdfium

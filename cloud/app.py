@@ -276,6 +276,9 @@ def signout(response: Response):
 
 
 # ------------------------------------------------------------------ proofreading
+from concurrent.futures import ThreadPoolExecutor  # noqa: E402
+
+_pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="inkling-proof")
 class ProofIn(BaseModel):
     text: str | None = Field(default=None, max_length=MAX_TEXT)
     texts: list[str] | None = Field(default=None, max_length=2000)
@@ -318,7 +321,9 @@ def proofread(body: ProofIn, c: Caller = Depends(caller)):
     args = dict(context=body.context, mode=body.mode, off=body.off, ignore=body.ignore, check=body.check)
     ctx = contextvars.copy_context()  # the speller's per-document words stay with this request
     if body.texts is not None:
-        out = {"results": [ctx.run(proofread_one, t, **args) for t in body.texts]}
+        # paragraphs in parallel, so their sentences meet in the neural model's batches (gec._Batcher)
+        futs = [_pool.submit(contextvars.copy_context().run, proofread_one, t, **args) for t in body.texts]
+        out = {"results": [f.result() for f in futs]}
     else:
         out = ctx.run(proofread_one, body.text, **args)
     out["engine"] = "full" if brain.ready() else "rules"
@@ -345,6 +350,7 @@ _files: dict = {}  # token -> (path, download name, media type, expires)
 _files_lock = threading.Lock()
 FILE_TTL = 30 * 60
 WORK = os.environ.get("INKLING_WORK") or tempfile.mkdtemp(prefix="inkling-")
+os.makedirs(WORK, exist_ok=True)
 
 
 def _keep(path, name, media):
@@ -402,8 +408,51 @@ def _summary(fixes, flags, seconds, extra=None):
     return out
 
 
+_warm_pool = ThreadPoolExecutor(max_workers=6, thread_name_prefix="inkling-warm")
+
+
+def prewarm(paragraphs):
+    """Read a whole document's paragraphs at the same time before the real, paragraph-by-paragraph pass: their
+    sentences then meet in the neural model's batches (about ten times faster per sentence than one at a time),
+    and the real pass finds the model's answers ready (gec's memo). The result is unchanged; only faster."""
+    if not brain.ready() or not gec.available():
+        return
+    from inkling.engine import MARKER, looks_title
+    bodies = [MARKER.sub("", p, count=1).strip() for p in paragraphs]
+    bodies = [b for b in dict.fromkeys(bodies) if len(b) > 3][:1500]
+    full = "\n".join(paragraphs)
+    grammar.SPELLER.learn_document(full)  # as process_document() does, in this request's context
+    first = [p.strip() for p in paragraphs if p.strip()][:4]
+    agreement = any(looks_title(t) and re.search(r"\bagreement\b", t, re.I) for t in first)
+
+    def one(text):
+        eng = Engine()
+        if agreement:
+            eng.terms.add("Agreement")
+        eng.learn_terms(full)
+        brain.proofread(text, eng, "contract", [])
+    futs = [_warm_pool.submit(contextvars.copy_context().run, one, b) for b in bodies]
+    for f in futs:
+        try:
+            f.result()
+        except Exception:  # only a warm-up: the real pass reports problems
+            pass
+
+
+def _paragraphs(src):
+    if src.endswith(".docx"):
+        from docx import Document
+        return [p.text for p in Document(src).paragraphs]
+    with open(src, encoding="utf-8-sig", errors="replace") as f:
+        return f.read().splitlines()
+
+
 def _tidy_job(src, out_path):
     import tidy_document
+    try:
+        prewarm(_paragraphs(src))
+    except Exception:  # an unreadable file fails properly in tidy() below
+        pass
     return tidy_document.tidy(src, out_path)
 
 
@@ -435,7 +484,13 @@ def _document_sync(name, ext, data):
     stem = _stem(name)
     with open(report, encoding="utf-8") as f:
         report_text = f.read()
+    try:  # the document's structure, to open it in the editor (fast: the model's answers are remembered)
+        texts, kinds, nums, _ = contextvars.copy_context().run(Engine().process_document, _paragraphs(src))
+        structure = [{"k": k, "t": t} for t, k in zip(texts, kinds)][:3000]
+    except Exception:
+        structure = []
     return _summary(fixes, flags, time.time() - t0, {
+        "paragraphs": structure,
         "kind": "docx", "name": f"{stem} (Inkling).docx",
         "download": _keep(out, f"{stem} (Inkling).docx",
                           "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
@@ -455,6 +510,15 @@ async def pdf(file: UploadFile = File(...), c: Caller = Depends(caller)):
     return await run_in_threadpool(_pdf_sync, name, data)
 
 
+def _pdf_job(src, out):
+    from inkling import pdf_fix
+    try:
+        prewarm(pdf_fix.paragraph_texts(src))
+    except Exception:  # a broken PDF fails properly in fix_pdf() below
+        pass
+    return pdf_fix.fix_pdf(src, Engine(), threading.Lock(), out)
+
+
 def _pdf_sync(name, data):
     from inkling import pdf_fix
     folder = tempfile.mkdtemp(dir=WORK)
@@ -462,17 +526,18 @@ def _pdf_sync(name, data):
     with open(src, "wb") as f:
         f.write(data)
     out = os.path.join(folder, "output.pdf")
+    t0 = time.time()
     with _jobs:
         try:
-            r = contextvars.copy_context().run(pdf_fix.fix_pdf, src, Engine(), threading.Lock(), out)
+            r = contextvars.copy_context().run(_pdf_job, src, out)
         except ValueError as e:  # password-protected, or a scan: the message is meant for the writer
             raise HTTPException(422, str(e))
         except Exception:
             log.exception("pdf failed")
             raise HTTPException(422, "Inkling couldn't read this PDF. If it opens in your PDF reader, try printing it to a new PDF and uploading that.")
     stem = _stem(name)
-    return _summary(r["fixes"], r["flags"], r["seconds"], {
-        "kind": "pdf", "name": f"{stem} (Inkling).pdf", "paragraphs": r["blocks"], "notes": len(r["noted"]),
+    return _summary(r["fixes"], r["flags"], time.time() - t0, {
+        "kind": "pdf", "name": f"{stem} (Inkling).pdf", "corrected": r["blocks"], "notes": len(r["noted"]),
         "added_pages": r.get("added_pages", 0),
         "download": _keep(out, f"{stem} (Inkling).pdf", "application/pdf")})
 

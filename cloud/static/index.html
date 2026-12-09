@@ -104,7 +104,7 @@ button{font:inherit;color:inherit}
 
 .rail{border-left:1px solid var(--line);background:var(--rail);display:flex;flex-direction:column;min-height:0;min-width:0}
 .tabs{display:flex;gap:2px;padding:10px 10px 0;border-bottom:1px solid var(--line)}
-.tab{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:9px 4px 10px;font-weight:600;font-size:12.5px;color:var(--muted);cursor:pointer;display:flex;gap:5px;justify-content:center;align-items:center}
+.tab{flex:1;white-space:nowrap;background:none;border:0;border-bottom:2px solid transparent;padding:9px 2px 10px;font-weight:600;font-size:12.5px;color:var(--muted);cursor:pointer;display:flex;gap:5px;justify-content:center;align-items:center}
 .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--crit)}
 .tab .n{font-size:11px;background:var(--chip);border-radius:999px;padding:1px 6px;font-variant-numeric:tabular-nums}
 .panel{overflow:auto;flex:1;padding:14px 14px 24px;min-height:0}
@@ -245,6 +245,8 @@ time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .eng[data-tone="wait"]::before{background:var(--warn);animation:pulse 1.2s infinite}
 .eng[data-tone="off"]::before{background:var(--risk)}
 .acct .menu-pop{width:min(280px,calc(100vw - 32px))}
+.acct-btn{display:inline-flex;align-items:center;gap:6px}
+.acct-btn svg{width:15px;height:15px}
 .acct .menu-pop p{margin:2px 4px 8px;color:var(--muted);font-size:12.5px;line-height:1.45}
 .acct .menu-pop b{margin:2px 4px 0;font-size:14px}
 #doc p.working{background:linear-gradient(90deg,transparent,var(--fix-bg),transparent);background-size:200% 100%;animation:sweepbg 1.4s linear infinite}
@@ -324,7 +326,7 @@ dialog.up::backdrop{background:rgba(10,20,25,.45)}
       <button class="btn" id="copyBtn">Copy text</button>
       <button class="btn primary" id="exportBtn">Export .docx</button>
       <details class="menu acct" id="acctMenu" hidden>
-        <summary class="btn" id="acctBtn">Account</summary>
+        <summary class="btn acct-btn" title="Account"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="5.5" r="2.8"/><path d="M2.5 14c.8-2.9 3-4.3 5.5-4.3s4.7 1.4 5.5 4.3" stroke-linecap="round"/></svg><span id="acctBtn">Account</span></summary>
         <div class="menu-pop"><b id="acctName"></b><p id="acctNote"></p>
           <button class="btn" id="signinOpen" hidden>Sign in with a licence key</button>
           <button class="btn" id="signoutBtn" hidden>Sign out</button></div>
@@ -2410,7 +2412,7 @@ function showSignin(msg) {
 }
 function showAccount() {
   const b = $('#acctBtn');
-  if (SRV.signedIn) { b.textContent = SRV.name ? SRV.name.split(/[\s(]/)[0] : 'Account'; $('#acctName').textContent = SRV.name || 'Signed in';
+  if (SRV.signedIn) { b.textContent = 'Account'; $('#acctName').textContent = SRV.name || 'Signed in';
     $('#acctNote').textContent = SRV.ai ? `${SRV.aiLeft ?? '–'} of ${SRV.aiDaily ?? '–'} AI requests left today.` : 'AI redrafting isn’t set up on this server yet.';
     $('#signoutBtn').hidden = false; $('#signinOpen').hidden = true; }
   else { b.textContent = 'Demo'; $('#acctName').textContent = 'Demo mode';
@@ -2563,7 +2565,7 @@ function renderUpload(r, file, ext) {
   const ex = r.examples.slice(0, 14).map(f => `<li class="diff"><s>${esc(short(f.before))}</s> → <ins>${esc(short(f.after))}</ins><span class="why"> · ${esc(f.why)}</span></li>`).join('');
   const flags = r.flags.slice(0, 20).map(f => `<li class="card"><div class="row"><span class="chip sev-${esc(f.sev)}">${sev[f.sev] || 'Check'}</span></div><h3>${esc(f.title)}</h3>${f.match ? `<div class="quote">${esc(short(f.match))}</div>` : ''}<p class="why">${esc(f.detail)}</p></li>`).join('');
   const sug = (r.suggestions || []).slice(0, 8).map(s => `<li>${esc(s.detail)}</li>`).join('');
-  const notes = ext === '.pdf' ? `${r.paragraphs} paragraph${r.paragraphs === 1 ? '' : 's'} corrected in place, in the original fonts. Legal risks are added as comments in the PDF.${r.notes ? ` ${r.notes} correction${r.notes === 1 ? '' : 's'} didn’t fit on the page and ${r.notes === 1 ? 'is' : 'are'} attached as a comment.` : ''}`
+  const notes = ext === '.pdf' ? `${r.corrected} paragraph${r.corrected === 1 ? '' : 's'} corrected in place, in the original fonts. Legal risks are added as comments in the PDF.${r.notes ? ` ${r.notes} correction${r.notes === 1 ? '' : 's'} didn’t fit on the page and ${r.notes === 1 ? 'is' : 'are'} attached as a comment.` : ''}`
     : 'Clauses numbered, headings set, Times New Roman 12, justified; tables left as they were.';
   $('#upBody').innerHTML = `
     <div class="up-top">
@@ -2578,12 +2580,12 @@ function renderUpload(r, file, ext) {
     ${flags ? `<h4>To check before signing</h4><ul class="list">${flags}</ul>` : '<h4>To check</h4><p class="why">No legal risks found.</p>'}
     ${sug ? `<h4>Grammar suggestions (not applied)</h4><ul class="bul">${sug}</ul>` : ''}`;
   const open = $('#upOpen');
-  if (open) open.onclick = async () => {
-    try {
-      const text = await readFileText(file);
-      $('#upDlg').close();
-      openInEditor(text.split('\n').map(t => ({ set: '', text: t.trim() })).filter((x, i, a) => x.text || (i && a[i - 1].text)), `Here’s ${esc(file.name)}. Tidying it in the editor now.`);
-    } catch (e) { toast(e.message || 'Couldn’t open that file in the editor.'); }
+  if (open) open.onclick = () => {
+    const ps = (r.paragraphs || []).filter((p, i, a) => p.t.trim() || (i && a[i - 1].t.trim()));
+    if (!ps.length) { toast('There’s no text in that file to open.'); return; }
+    $('#upDlg').close();
+    const SETS = { t: 't', h: 'h', c: 'c', s: 's', r: 'r', sig: 'sig', p: 'p' };
+    openInEditor(ps.map(p => ({ set: SETS[p.k] || '', text: p.t })), `Here’s ${esc(file.name)}, corrected and numbered. Keep working on it here.`);
   };
 }
 

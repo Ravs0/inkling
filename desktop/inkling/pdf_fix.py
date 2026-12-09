@@ -184,6 +184,32 @@ def _paragraphs(page, d):
 LEAD = re.compile(r"^(\(?[0-9]{1,2}(?:\.[0-9]{1,2}){0,3}[.)]?|\([a-z]{1,4}\)|\([A-Z]\)|[A-Z]\.)\s+(?=\S)")
 
 
+def paragraph_texts(path):
+    """The text of every paragraph fix_pdf() will read, as it will read it (without clause numbers), so a caller
+    can run the slow parts of the engine over all of them at once first."""
+    doc = Pdf(path)
+    out = []
+    try:
+        for page in doc.pages:
+            for _b, lines, _m in _paragraphs(page, page.get_dict()):
+                text = ""
+                for li, l in enumerate(lines):
+                    lt = "".join(sp["text"] for sp in l["spans"])
+                    if li and text:
+                        if text.endswith(("-", "\xad")) and lt[:1].islower():
+                            text = text[:-1]
+                        elif not text.endswith((" ", "\xa0")) and not lt.startswith((" ", "\xa0")):
+                            text += " "
+                    text += lt
+                text = text.replace("\xa0", " ").replace("\u2011", "-").replace("\xad", "-").strip()
+                m = LEAD.match(text)
+                if len(text) >= 2:
+                    out.append(text[m.end():] if m else text)
+    finally:
+        doc.close()
+    return out
+
+
 def _page_jobs(page, d, engine, lock):
     """Every paragraph on the page that needs a correction, with how it should be re-set."""
     from .engine import Fix
