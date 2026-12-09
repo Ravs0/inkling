@@ -1,2 +1,4 @@
 .frames/
+.frames-pdf/
+.pdf-tmp/
 timeline.dry.json
