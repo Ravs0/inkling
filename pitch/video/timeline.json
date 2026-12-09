@@ -1,0 +1,184 @@
+{
+  "editor": "file:///home/user/Inkling/web/index.html",
+  "grammarEngine": "ready",
+  "duration": 87.59,
+  "frames": 3529,
+  "fps": 36.4,
+  "timeline": [
+    {
+      "t": 3.93,
+      "id": "a",
+      "what": "messy rent clause tidied as you type"
+    },
+    {
+      "t": 32.01,
+      "id": "b",
+      "what": "casual sentence left alone"
+    },
+    {
+      "t": 38.7,
+      "id": "c",
+      "what": "condition keeps will"
+    },
+    {
+      "t": 47.64,
+      "id": "d",
+      "what": "non-compete flagged under s.27"
+    },
+    {
+      "t": 62.25,
+      "id": "e",
+      "what": "Fixes panel and Ctrl+Z undo"
+    },
+    {
+      "t": 72.11,
+      "id": "e2",
+      "what": "Ctrl+Z"
+    },
+    {
+      "t": 83.55,
+      "id": "end",
+      "what": "closing card"
+    }
+  ],
+  "result": {
+    "doc": [
+      "Leave and licence agreement",
+      "This Agreement is made on 1 May 2026 between Asha Rao (the “Licensor”) and Vikram Shah (the “Licensee”).",
+      "The Licensee shall pay a monthly licence fee of INR 50,000 (Indian Rupees Fifty Thousand only) by the 5th of each month, and the Licensee shall give thirty (30) days’ notice before vacating the premises.",
+      "I will call you tomorrow about the draft.",
+      "If the Buyer will not pay, the Seller may cancel the order.",
+      "The Licensee shall not run any competing business for two (2) years after termination of this Agreement.",
+      "The Licensee shall pay the electricity bill within 7 days of receiving it."
+    ],
+    "fixes": [
+      {
+        "group": "numbers",
+        "before": "7 days",
+        "after": "seven (7) days",
+        "why": "Write numbers in words and figures",
+        "undone": true
+      },
+      {
+        "group": "terms",
+        "before": "this agreement",
+        "after": "this Agreement",
+        "why": "“Agreement” is a defined term",
+        "undone": false
+      },
+      {
+        "group": "numbers",
+        "before": "2 years",
+        "after": "two (2) years",
+        "why": "Write numbers in words and figures",
+        "undone": false
+      },
+      {
+        "group": "terms",
+        "before": "The licensee",
+        "after": "The Licensee",
+        "why": "“Licensee” is a defined term",
+        "undone": false
+      },
+      {
+        "group": "typography",
+        "before": "the",
+        "after": "The",
+        "why": "Capital letter to start a clause",
+        "undone": false
+      },
+      {
+        "group": "spelling",
+        "before": "premisses",
+        "after": "premises",
+        "why": "Spelling",
+        "undone": false
+      },
+      {
+        "group": "drafting",
+        "before": "days notice",
+        "after": "days’ notice",
+        "why": "Possessive: “days’ notice”",
+        "undone": false
+      },
+      {
+        "group": "numbers",
+        "before": "30 days",
+        "after": "thirty (30) days",
+        "why": "Write numbers in words and figures",
+        "undone": false
+      },
+      {
+        "group": "drafting",
+        "before": "must give",
+        "after": "shall give",
+        "why": "Use “shall” for a party’s obligation",
+        "undone": false
+      },
+      {
+        "group": "terms",
+        "before": "the licensee",
+        "after": "the Licensee",
+        "why": "“Licensee” is a defined term",
+        "undone": false
+      },
+      {
+        "group": "money",
+        "before": "Rs 50000",
+        "after": "INR 50,000 (Indian Rupees Fifty Thousand only)",
+        "why": "Indian amounts: INR, lakh grouping, and the sum in words",
+        "undone": false
+      },
+      {
+        "group": "terms",
+        "before": "The licensee",
+        "after": "The Licensee",
+        "why": "“Licensee” is a defined term",
+        "undone": false
+      },
+      {
+        "group": "drafting",
+        "before": "will pay",
+        "after": "shall pay",
+        "why": "Use “shall” for a party’s obligation",
+        "undone": false
+      },
+      {
+        "group": "typography",
+        "before": "the",
+        "after": "The",
+        "why": "Capital letter to start a clause",
+        "undone": false
+      },
+      {
+        "group": "dates",
+        "before": "01/05/2026",
+        "after": "1 May 2026",
+        "why": "Spelled-out date, read day first. Undo if you meant month/day",
+        "undone": false
+      },
+      {
+        "group": "terms",
+        "before": "This agreement",
+        "after": "This Agreement",
+        "why": "“Agreement” is a defined term",
+        "undone": false
+      },
+      {
+        "group": "typography",
+        "before": "leave",
+        "after": "Leave",
+        "why": "Capital letter to start a clause",
+        "undone": false
+      }
+    ],
+    "flags": [
+      {
+        "sev": "risk",
+        "title": "Non-compete after the contract ends",
+        "match": "The Licensee shall not run any competing business for two (2) years after termination of this Agreement"
+      }
+    ]
+  },
+  "log": []
+}
