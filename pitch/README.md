@@ -24,7 +24,7 @@ The demo video and stills (about 2 minutes; needs node with `playwright` and its
 pitch/video/make.sh
 ```
 
-It records `/home/user/Inkling/web/index.html` by default; set `INKLING_EDITOR=file:///…/web/index.html` to
+It records this repository's `web/index.html` by default; set `INKLING_EDITOR=file:///…/web/index.html` to
 record another copy. To also record the PDF clip, start the hosted app and pass its address:
 
 ```bash

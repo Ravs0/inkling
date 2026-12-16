@@ -18,21 +18,21 @@ A lawyer types a leave and licence agreement the way people actually type: lower
 defined term and capitalised everywhere. "Will pay" and "must give" become "shall", because the Licensee is
 being bound. Fifty thousand rupees is written the Indian way, in words and figures.
 
-**[0:32] Everyday sentence**
+**[0:30] Everyday sentence**
 "I will call you tomorrow" binds nobody, so nothing changes.
 
-**[0:39] Condition**
+**[0:37] Condition**
 "If the Buyer will not pay" is a condition, not a duty. "Will" stays.
 
-**[0:48] Non-compete**
+**[0:46] Non-compete**
 A non-compete that runs after the contract ends is generally void in India under section 27 of the Contract
 Act. Inkling says so, with the reason, under "To check".
 
-**[1:02] Fixes panel and undo**
+**[1:00] Fixes panel and undo**
 Every change is listed with what changed and why. And if she prefers her own wording, one Ctrl+Z puts it back,
 and Inkling will not make that change again.
 
-**[1:24] Closing card**
+**[1:23] Closing card**
 Inkling. It drafts the way a senior advocate would, while you type.
 
 ## 2. Storyboard
@@ -41,15 +41,15 @@ Inkling. It drafts the way a senior advocate would, while you type.
 |---|---|---|---|
 | 0:00–0:04 | Title card: "Inkling. A drafting assistant for Indian contracts." Note that this is a live recording. | — | "Inkling is a drafting assistant for Indian contracts. This is the real product, recorded as it was typed." |
 | 0:04–0:10 | Blank page. Typed: "leave and licence agreement" → centred title in capitals. Then "This agreement is made on 01/05/2026 between Asha Rao (the "Licensor") and Vikram Shah (the "Licensee")." | Type a rough draft. Inkling redrafts it as you type. | "A lawyer types a leave and licence agreement the way people actually type…" |
-| 0:10–0:17 | As it is typed: "01/05/2026" → "1 May 2026"; "This agreement" → "This Agreement"; straight quotes → curly; the defined terms shown in bold. | Dates read day-first · defined terms picked up and capitalised | "The date is read day-first. 'Licensee' is picked up as a defined term…" |
-| 0:17–0:32 | Typed: "the licensee will pay a monthly licence fee of Rs 50000 by the 5th of each month, and the licensee must give 30 days notice before vacating the premisses." Becomes: "The Licensee shall pay a monthly licence fee of INR 50,000 (Indian Rupees Fifty Thousand only) by the 5th of each month, and the Licensee shall give thirty (30) days' notice before vacating the premises." Each fix flashes green; the octopus shows the latest fix and its reason; the Fixes panel fills on the right. | "shall" for a party's duty · INR in words and figures · thirty (30) days | "'Will pay' and 'must give' become 'shall', because the Licensee is being bound. Fifty thousand rupees is written the Indian way, in words and figures." |
-| 0:32–0:39 | Typed: "I will call you tomorrow about the draft." Nothing changes. | An everyday sentence is not contract language. Nothing is changed. | "'I will call you tomorrow' binds nobody, so nothing changes." |
-| 0:39–0:48 | Typed: "If the Buyer will not pay, the Seller may cancel the order." Nothing changes. | A condition binds no one, so "will" stays. "Shall" is only for duties. | "'If the Buyer will not pay' is a condition, not a duty. 'Will' stays." |
-| 0:48–0:56 | Typed: "the licensee shall not run any competing business for 2 years after termination of this agreement." Fixed to "The Licensee … two (2) years … this Agreement". The sentence gets a red wavy underline and the octopus shows a red note: "Non-compete after the contract ends". | Now a non-compete that runs after the contract ends… | "A non-compete that runs after the contract ends is generally void in India under section 27 of the Contract Act." |
-| 0:56–1:02 | Pointer clicks "To check" (1). The card: RISK · Non-compete after the contract ends · the quoted clause · "Restraints that apply after the contract ends are generally void in India (s.27, Indian Contract Act, 1872). Limit the restriction to the term, and rely on confidentiality and non-solicitation afterwards." | …is generally void in India (s.27, Indian Contract Act). It goes to To check. | "Inkling says so, with the reason, under 'To check'." |
-| 1:02–1:12 | Pointer clicks "Fixes". Typed: "The Licensee shall pay the electricity bill within 7 days " → "seven (7) days"; the new card appears at the top of the Fixes panel. | Every change is listed with what changed and why. | "Every change is listed with what changed and why." |
-| 1:12–1:24 | Ctrl+Z: "seven (7) days" goes back to "7 days"; the octopus says "Undone. I won't change that again."; the card greys out with "Kept your original." Typing continues "of receiving it." and "7 days" is left alone. The Fixes panel scrolls through all 17 changes and back. | Prefer your wording? Ctrl+Z undoes a fix, and Inkling won't repeat it. | "And if she prefers her own wording, one Ctrl+Z puts it back, and Inkling will not make that change again." |
-| 1:24–1:28 | Closing card: drafts the way a senior Indian advocate would; tells a duty from a condition or a chat message; flags legal risk under Indian law; explains every change, every change can be undone. | — | "Inkling. It drafts the way a senior advocate would, while you type." |
+| 0:10–0:16 | As it is typed: "01/05/2026" → "1 May 2026"; "This agreement" → "This Agreement"; straight quotes → curly; the defined terms shown in bold. | Dates read day-first · defined terms picked up and capitalised | "The date is read day-first. 'Licensee' is picked up as a defined term…" |
+| 0:16–0:30 | Typed: "the licensee will pay a monthly licence fee of Rs 50000 by the 5th of each month, and the licensee must give 30 days notice before vacating the premisses." Becomes: "The Licensee shall pay a monthly licence fee of INR 50,000 (Indian Rupees Fifty Thousand only) by the 5th of each month, and the Licensee shall give thirty (30) days' notice before vacating the premises." Each fix flashes green; the octopus shows the latest fix and its reason; the Fixes panel fills on the right. | "shall" for a party's duty · INR in words and figures · thirty (30) days | "'Will pay' and 'must give' become 'shall', because the Licensee is being bound. Fifty thousand rupees is written the Indian way, in words and figures." |
+| 0:30–0:37 | Typed: "I will call you tomorrow about the draft." Nothing changes. | An everyday sentence is not contract language. Nothing is changed. | "'I will call you tomorrow' binds nobody, so nothing changes." |
+| 0:37–0:46 | Typed: "If the Buyer will not pay, the Seller may cancel the order." Nothing changes. | A condition binds no one, so "will" stays. "Shall" is only for duties. | "'If the Buyer will not pay' is a condition, not a duty. 'Will' stays." |
+| 0:46–0:54 | Typed: "the licensee shall not run any competing business for 2 years after termination of this agreement." Fixed to "The Licensee … two (2) years … this Agreement". The sentence gets a red wavy underline and the octopus shows a red note: "Non-compete after the contract ends". | Now a non-compete that runs after the contract ends… | "A non-compete that runs after the contract ends is generally void in India under section 27 of the Contract Act." |
+| 0:54–1:00 | Pointer clicks "To check" (1). The card: RISK · Non-compete after the contract ends · the quoted clause · "Restraints that apply after the contract ends are generally void in India (s.27, Indian Contract Act, 1872). Limit the restriction to the term, and rely on confidentiality and non-solicitation afterwards." | …is generally void in India (s.27, Indian Contract Act). It goes to To check. | "Inkling says so, with the reason, under 'To check'." |
+| 1:00–1:10 | Pointer clicks "Fixes". Typed: "The Licensee shall pay the electricity bill within 7 days " → "seven (7) days"; the new card appears at the top of the Fixes panel. | Every change is listed with what changed and why. | "Every change is listed with what changed and why." |
+| 1:10–1:23 | Ctrl+Z: "seven (7) days" goes back to "7 days"; the octopus says "Undone. I won't change that again."; the card greys out with "Kept your original." Typing continues "of receiving it." and "7 days" is left alone. The Fixes panel scrolls through all 17 changes and back. | Prefer your wording? Ctrl+Z undoes a fix, and Inkling won't repeat it. | "And if she prefers her own wording, one Ctrl+Z puts it back, and Inkling will not make that change again." |
+| 1:23–1:28 | Closing card: drafts the way a senior Indian advocate would; tells a duty from a condition or a chat message; flags legal risk under Indian law; explains every change, every change can be undone. | — | "Inkling. It drafts the way a senior advocate would, while you type." |
 
 Second clip (`video/inkling-pdf-demo.mp4`, 30 s, hosted version in development):
 

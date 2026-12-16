@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const EDITOR = process.env.INKLING_EDITOR || 'file:///home/user/Inkling/web/index.html';
+const EDITOR = process.env.INKLING_EDITOR || 'file:///home/user/inkling/web/index.html';
 const OUT = __dirname;
 const DRY = process.argv.includes('--dry');
 const W = 1920, H = 1080;
@@ -55,7 +55,9 @@ const { OVERLAY } = require('./overlay');
   const still = async name => { if (!DRY) await page.screenshot({ path: path.join(OUT, 'stills', name + '.png') }); };
   const timeline = [];
   const mark = (id, what) => { timeline.push({ t: now(), id, what }); };
-  const wait = ms => page.waitForTimeout(ms);
+  // PACE stretches every pause and keystroke gap, so the video keeps the voiceover's timing on a faster or slower machine
+  const PACE = +(process.env.PACE || 1.3);
+  const wait = ms => page.waitForTimeout(ms * PACE);
   const cap = html => page.evaluate(h => window.__cap(h), html);
 
   async function type(text, base = 62) {
