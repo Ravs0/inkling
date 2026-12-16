@@ -1,5 +1,7 @@
 # Inkling
 
+**Try it: https://ravs0-inkling.static.hf.space** (free, nothing to install; it runs in your browser and nothing you type leaves your computer)
+
 A contract-drafting assistant for Indian lawyers and in-house teams. As you type, Inkling tidies drafting the way a
 senior advocate would: "will/must" becomes "shall" only where a party is bound, "Rs 50000" becomes "INR 50,000
 (Indian Rupees Fifty Thousand only)", "30 days" becomes "thirty (30) days", defined terms are kept consistent. It
