@@ -242,6 +242,8 @@ function partyBefore(whole, off) {
   return ROLE_SET.has((w[w.length - 1] || '').toLowerCase());
 }
 rule('drafting', 'havetoshall', /\b(shall|will|must)\s+have\s+to\b/gi, m => matchCase(m, 'shall'), '“shall” already imposes the duty; “have to” repeats it');
+rule('drafting', 'knownas', /,?\s+(?:hereinafter\s+)?(?:known|described)\s+as\s+(?:the\s+)?["“]([A-Za-z][^"”]{0,40})["”]/g, (m, g) => ' (the “' + termCase(g[0].trim().replace(/^the\s+/i, '')) + '”)', 'Define a term in brackets: (the “Employer”)');
+rule('typography', 'andvs', /^\s*and\s*\/\s*vs\.?\s*$/i, 'AND', 'Between the parties: “AND”');
 rule('drafting', 'defnoquote', /\(\s*(?:[Hh]ereinafter|[Hh]ereafter|HEREINAFTER)\s+(?:to\s+be\s+)?(?:referred\s+to\s+as|called|known\s+as)\s+(?:the\s+)?([A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z]+){0,3})\s*\)/g, (m, g) => '(the “' + g[0] + '”)', 'Define a term in brackets and quotes: (the “First Party”)');
 rule('drafting', 'expression', /\bwhich expression,?\s+(?:shall,?\s+)?unless repugnant to the context(?: or meaning thereof)?,?\s+(?:shall\s+)?means?\s+and\s+includes?\b/gi, m => matchCase(m, 'which expression shall, unless repugnant to the context, mean and include'), '“which expression shall, unless repugnant to the context, mean and include”');
 rule('drafting', 'shri', /\b(Shri|Sri|SHRI)\.(?=\s)/g, '$1', '“Shri” is a title, not an abbreviation: no full stop');

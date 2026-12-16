@@ -18,9 +18,9 @@ const CASES = {
   'ap-govt-leave-licence.txt': {
     has: ['made at Hyderabad on 10 July 2026 between Mr. K. Ramesh (the “Licensor”) of one part and Ms. P. Lakshmi (the “Licensee”) of the other part',
       'Hyderabad (the “Licensed Premises”)', 'And whereas, the Licensor has sufficient', 'And whereas, the Licensee is desirous', 'for a period of eleven (11) months',
-      'The Licensor and Licensee agree that the Licensee shall use', 'as licence only', 'INR 60,000 (Indian Rupees Sixty Thousand only)',
+      'The Licensor and the Licensee agree that the Licensee shall use', 'as licence only', 'INR 60,000 (Indian Rupees Sixty Thousand only)',
       'licence fee of INR 20,000 (Indian Rupees Twenty Thousand only) per month', 'during the subsistence of this Agreement shall pay',
-      'acknowledges that Licensor has allowed Licensee to use', 'neighbouring premises', 'previous consent of the Licensor in writing'],
+      'acknowledges that the Licensor has allowed the Licensee to use', 'neighbouring premises', 'previous consent of the Licensor in writing'],
     not: ['hereinafter', 'referredhereto', 'Licenser', 'in words rupees', 'this present agreement', 'this 10th day', 'the licensee', 'the licensor'],
   },
   // Andhra Pradesh Law Department employment template (startupindia.gov.in), blanks filled with dummy details.
@@ -52,6 +52,13 @@ const CASES = {
       'under the agreements and conditions hereinbefore expressed', 'The Hirer shall bear and incur'],
     not: ['“The Owner”', 'The Owner of the', 'DURING THE CONTINUANCE', ' vide ', 'these presents', 'upto', 'installments', 'the Hirer shall.'],
     flags: ['This clause may be unfinished'],
+  },
+  // Andhra Pradesh Law Department basic hiring contract (startupindia.gov.in): loose wording, no governing law.
+  'ap-govt-hiring.txt': {
+    has: ['Kaveri Foods Private Limited (the “Employer”)', 'Anjali Reddy (the “Employee”)', 'conditions for the Employee’s employment',
+      'The Employee shall hold the position', 'The Employer shall pay the Employee salary of INR 45,000', 'The Employer shall provide the Employee with the following benefits:'],
+    not: ['known as', 'and/vs', 'Employer will', 'Employee will'],
+    flags: ['Vague: “a certain …”', 'No governing law'],
   },
   'service.txt': {
     has: ['Companies Act, 2013', 'on 15 June 2026 between', 'Mumbai (the “Company”) and', 'aged 34 years', 'The Consultant shall provide', 'to the Company in accordance with the scope',

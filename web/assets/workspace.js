@@ -33,7 +33,16 @@ function buildTerms() {
   if (key === state.termKey) return;
   state.termKey = key; state.terms = terms;
   const DET = '(this|the|such|each|either|both|other|neither|these|those|that)';
-  state.termRules = terms.flatMap(T => [termRule(T, DET)].concat(ROLE_SET.has(T.toLowerCase()) && !state.undefinedTerms.includes(T) ? [bareRoleRule(T)] : []));
+  state.termRules = terms.flatMap(T => [termRule(T, DET)].concat(ROLE_SET.has(T.toLowerCase()) && !state.undefinedTerms.includes(T) ? [bareRoleRule(T), articleRule(T)] : []));
+}
+// "Employer shall pay" -> "The Employer shall pay": a defined party takes "the"
+function articleRule(T) {
+  const re = new RegExp('(?<![“"‘\'\\w-])(?<!\\b(?:the|this|each|a|an|any|such|either|neither|both|said|other|every|no|our|its|The|This|Each|Any|Such|Either|Neither|Both|Every|No|Our|Its)\\s)(' + reEsc(T) + ')\\b(?![”"\'-]|’(?!s\\b))(?!\\s+(?:Agreement|Obligations|Policy|Policies|Handbook|Rules|Name|Signature|Code)\\b)', 'g');
+  return { group: 'terms', id: 'term-the-' + T, re, why: `“the ${T}”: a defined party takes “the”`, quiet: false, rep: (m, g, off, whole, ctx) => {
+    if (ctx && /^(h|t|sig)$/.test(ctx.kind || '')) return m;
+    const before = whole.slice(0, off).trimEnd();
+    return (!before || /[.:;(]$/.test(before) || /^\s*(?:\(?[A-Za-z0-9]{1,3}[.)])$/.test(before) ? 'The ' : 'the ') + T;
+  } };
 }
 function bareRoleRule(T) {
   const P = plural(T), forms = reEsc(T.toLowerCase());  // singular only: "current employees" is generic
