@@ -54,6 +54,10 @@ p{margin:0}
 .brand b{font:700 32px/1 var(--f-hand);color:#94E7D9}
 .hero h1{font-size:clamp(34px,5.2vw,58px);font-weight:700;letter-spacing:-.02em;max-width:18ch}
 .hero .lede{color:var(--hero-muted);font-size:19px}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:22px 0 0}
+.cta a.btn{display:inline-block;background:#94E7D9;color:#0B2226;font-weight:700;font-size:16px;text-decoration:none;padding:11px 20px;border-radius:10px}
+.cta a.btn:hover{background:#B6F1E8}
+.cta span{color:#D6E1E7;font-size:14px}
 .hero-facts{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 40px;padding:0;list-style:none}
 .hero-facts li{border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 14px;font-size:14px;color:#D6E1E7}
 .shot{border-radius:12px 12px 0 0;overflow:hidden;box-shadow:0 -10px 60px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-bottom:0}
@@ -143,6 +147,7 @@ footer{padding:36px 0 60px;border-top:1px solid var(--line);color:var(--muted);f
     <p class="kicker" style="color:#94E7D9">How it works · for investors</p>
     <h1>Contracts that read as if a senior advocate drafted them, while you type.</h1>
     <p class="lede">Inkling is a drafting assistant for Indian lawyers and in-house legal teams. It fixes contract language as it is written, tells a duty from a condition or a chat message, and flags clauses that Indian law will not enforce. The drafting and grammar engines run on the lawyer's own computer.</p>
+    <p class="cta"><a class="btn" href="https://ravs0-inkling.static.hf.space">Try Inkling free</a><span>Opens in your browser · nothing to install · nothing you type leaves your computer</span></p>
     <ul class="hero-facts">
       <li>“shall” only where a party is bound</li><li>INR in words and figures</li><li>s.27 · s.28 · s.74 · Perkins Eastman</li><li>Word, PDFs, web</li>
     </ul>
@@ -220,7 +225,7 @@ footer{padding:36px 0 60px;border-top:1px solid var(--line);color:var(--muted);f
     </div>
     <figure class="mt">
       <img src="{{IMG:08-pdf-before-after}}" alt="Before and after pages of a leave and licence agreement PDF. The corrected page keeps the layout, fonts, numbering and table." width="1440" height="810" style="border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow)">
-      <figcaption>PDF fixed in place: only the paragraphs that needed a fix are re-set, in the same font and alignment; clause numbers and the table stay; table amounts stay as figures; points to check are added as PDF comments (yellow). Rendered from the original test file and the file the hosted version (in development) returned. 13 fixes; about a second on our test machine.</figcaption>
+      <figcaption>PDF fixed in place: only the paragraphs that needed a fix are re-set, in the same font and alignment; clause numbers and the table stay; table amounts stay as figures; points to check are added as PDF comments (yellow). Rendered from the original test file and the file the server version (built, not online yet) returned. 13 fixes; about a second on our test machine.</figcaption>
     </figure>
   </div>
 </section>
@@ -275,8 +280,8 @@ footer{padding:36px 0 60px;border-top:1px solid var(--line);color:var(--muted);f
     <h2>Where lawyers already write.</h2>
     <div class="grid g3 mt">
       <div class="card"><h3>Windows app <span class="tag">built</span></h3><p>One-click installer. Fixes as you type in Word, Outlook, Notepad and Word or Google Docs in a browser; formats Word documents; fixes PDFs in place (Ctrl+Alt+F). Chats and personal apps are left alone by default.</p></div>
-      <div class="card"><h3>Web editor <span class="tag">built</span></h3><p>The editor in the demo video: fixes as you type, “To check”, a standard-clause checklist, export to .docx, drafting from a conversation and merging two drafts (the last two use Claude).</p></div>
-      <div class="card"><h3>Hosted version <span class="tag dev">in development</span></h3><p>The full desktop engine on a server behind the web editor: upload a Word file or PDF and download the corrected one; licence keys and a demo mode.</p></div>
+      <div class="card"><h3>Web editor <span class="tag">live · free</span></h3><p>The editor in the demo video, at <a href="https://ravs0-inkling.static.hf.space">ravs0-inkling.static.hf.space</a>: fixes as you type, grammar (Harper, running in the browser), “To check”, a standard-clause checklist and export to .docx. It runs in the visitor's browser; nothing typed is sent anywhere.</p></div>
+      <div class="card"><h3>Server version <span class="tag dev">built · not online yet</span></h3><p>The full desktop engine on a server behind the same editor: the neural grammar model, upload a Word file or PDF and download the corrected one, Claude redrafting, licence keys and a demo mode. Built and tested end to end; it goes online with paid hosting.</p></div>
     </div>
   </div>
 </section>
@@ -286,7 +291,7 @@ footer{padding:36px 0 60px;border-top:1px solid var(--line);color:var(--muted);f
     <p class="kicker">What's next</p>
     <h2>From working product to paying firms.</h2>
     <ul class="plain" style="font-size:16px;max-width:72ch">
-      <li>Ship the hosted version, so a firm can start with a link instead of an installer.</li>
+      <li>Put the server version online, so firms get Word and PDF upload, the neural grammar model and Claude redrafting from the same link.</li>
       <li>Grow the lesson library from 7 contract types to the 50 in the curriculum.</li>
       <li>Fix the issues found while making this demo (listed with the recording), and keep publishing the benchmark numbers with each release.</li>
       <li>Pilot with Indian law firms and in-house teams; licence keys are already issued and metered per customer.</li>

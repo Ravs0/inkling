@@ -1,42 +1,42 @@
 {
-  "editor": "file:///home/user/inkling/web/index.html",
+  "editor": "https://ravs0-inkling.static.hf.space/",
   "grammarEngine": "ready",
-  "duration": 88.05,
-  "frames": 5623,
-  "fps": 59.5,
+  "duration": 88.58,
+  "frames": 5647,
+  "fps": 59.1,
   "timeline": [
     {
-      "t": 4.17,
+      "t": 4.18,
       "id": "a",
       "what": "messy rent clause tidied as you type"
     },
     {
-      "t": 29.75,
+      "t": 29.94,
       "id": "b",
       "what": "casual sentence left alone"
     },
     {
-      "t": 36.68,
+      "t": 36.92,
       "id": "c",
       "what": "condition keeps will"
     },
     {
-      "t": 45.56,
+      "t": 45.81,
       "id": "d",
       "what": "non-compete flagged under s.27"
     },
     {
-      "t": 60.03,
+      "t": 60.44,
       "id": "e",
       "what": "Fixes panel and Ctrl+Z undo"
     },
     {
-      "t": 70.21,
+      "t": 70.66,
       "id": "e2",
       "what": "Ctrl+Z"
     },
     {
-      "t": 82.85,
+      "t": 83.38,
       "id": "end",
       "what": "closing card"
     }

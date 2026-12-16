@@ -166,6 +166,7 @@ time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 
 /* Views: Write · From a conversation · Merge two drafts */
 [hidden]{display:none !important}
+.no-ai .modes,.no-ai #tab-claude{display:none!important}
 .modes{display:flex;gap:2px;background:var(--rail);border:1px solid var(--line);border-radius:10px;padding:3px;max-width:100%;overflow-x:auto}
 .modes button{border:0;background:none;padding:7px 12px;border-radius:7px;font:600 13px/1 var(--f-ui);color:var(--muted);cursor:pointer;white-space:nowrap}
 .modes button[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
@@ -1788,7 +1789,13 @@ $('#exportBtn').addEventListener('click', async () => {
 });
 
 /* ---------- Claude ---------- */
-function claudeOff() { $('#claudeOff').hidden = false; $('#reviewBtn').disabled = true; $('#draftBtn').disabled = true; }
+function claudeOff() {
+  $('#claudeOff').hidden = false; $('#reviewBtn').disabled = true; $('#draftBtn').disabled = true;
+  // without Claude, the views and the tab that need it are hidden, so every control on the page does something
+  document.documentElement.classList.add('no-ai');
+  if (['talk', 'merge'].includes(location.hash.slice(1))) showView('write');
+  if ($('#tab-claude').getAttribute('aria-selected') === 'true') openTab('fixes');
+}
 function sampleErr(e, el) {
   const c = e && e.code;
   if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(c)) { claudeOff(); el.textContent = 'Claude isn’t available for this page.'; return; }

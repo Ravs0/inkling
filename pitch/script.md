@@ -33,7 +33,7 @@ Every change is listed with what changed and why. And if she prefers her own wor
 and Inkling will not make that change again.
 
 **[1:23] Closing card**
-Inkling. It drafts the way a senior advocate would, while you type.
+Inkling. It drafts the way a senior advocate would, while you type. Try it free at ravs0-inkling.static.hf.space.
 
 ## 2. Storyboard
 
@@ -49,9 +49,9 @@ Inkling. It drafts the way a senior advocate would, while you type.
 | 0:54–1:00 | Pointer clicks "To check" (1). The card: RISK · Non-compete after the contract ends · the quoted clause · "Restraints that apply after the contract ends are generally void in India (s.27, Indian Contract Act, 1872). Limit the restriction to the term, and rely on confidentiality and non-solicitation afterwards." | …is generally void in India (s.27, Indian Contract Act). It goes to To check. | "Inkling says so, with the reason, under 'To check'." |
 | 1:00–1:10 | Pointer clicks "Fixes". Typed: "The Licensee shall pay the electricity bill within 7 days " → "seven (7) days"; the new card appears at the top of the Fixes panel. | Every change is listed with what changed and why. | "Every change is listed with what changed and why." |
 | 1:10–1:23 | Ctrl+Z: "seven (7) days" goes back to "7 days"; the octopus says "Undone. I won't change that again."; the card greys out with "Kept your original." Typing continues "of receiving it." and "7 days" is left alone. The Fixes panel scrolls through all 17 changes and back. | Prefer your wording? Ctrl+Z undoes a fix, and Inkling won't repeat it. | "And if she prefers her own wording, one Ctrl+Z puts it back, and Inkling will not make that change again." |
-| 1:23–1:28 | Closing card: drafts the way a senior Indian advocate would; tells a duty from a condition or a chat message; flags legal risk under Indian law; explains every change, every change can be undone. | — | "Inkling. It drafts the way a senior advocate would, while you type." |
+| 1:23–1:28 | Closing card: drafts the way a senior Indian advocate would; tells a duty from a condition or a chat message; flags legal risk under Indian law; explains every change, every change can be undone; "Try it free: ravs0-inkling.static.hf.space". | — | "Inkling. It drafts the way a senior advocate would, while you type. Try it free at ravs0-inkling.static.hf.space." |
 
-Second clip (`video/inkling-pdf-demo.mp4`, 30 s, hosted version in development):
+Second clip (`video/inkling-pdf-demo.mp4`, 30 s, server version: built, not online yet):
 
 | Time | On screen | Caption on screen |
 |---|---|---|
@@ -101,8 +101,9 @@ for grammar correction, CoNLL-2014, its precision is 0.62. Nothing leaves the co
 for an AI redraft.
 
 **Where it runs, and the ask (2:55–3:10)**
-It works as a Windows app inside Word, Outlook and PDFs, and as a web editor; a hosted version that fixes
-uploaded Word files and PDFs is in development. Optional AI redrafting uses Claude through our own server, paid
+You can try it now at ravs0-inkling.static.hf.space: the web editor, free, in your browser. It also works as a
+Windows app inside Word, Outlook and PDFs; a server version that fixes uploaded Word files and PDFs is built and
+tested, and goes online next. Optional AI redrafting uses Claude through our own server, paid
 by licence key. [The ask: amount, use of funds, milestones — fill in.]
 
 ### Notes for the founder
@@ -110,5 +111,7 @@ by licence key. [The ask: amount, use of funds, milestones — fill in.]
 - Say "generally void" for s.27, as the product does; the courts allow restraints during the term and narrow
   exceptions (sale of goodwill).
 - Keep the numbers exactly as in `how-it-works.html`, with their caveats. Do not say "100% accurate": the 100% is
-  on the sentences the rules were tuned on; on unseen sentences we measured 58 of 60 (97%).
-- The hosted PDF clip is from a version still in development; say so if you show it.
+  on the sentences the rules were tuned on; on unseen sentences we measured 59 of 60 (98%).
+- The PDF clip is from the server version, which is built but not online yet; say so if you show it. The free
+  link (ravs0-inkling.static.hf.space) has everything in the main video, but not PDF or Word upload.
+- Share the free link with investors after the meeting: the editor opens with a sample contract already tidied.

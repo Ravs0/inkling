@@ -42,7 +42,7 @@ const { OVERLAY } = require('./overlay');
 
   await page.goto(EDITOR);
   await page.evaluate(OVERLAY);
-  await page.evaluate(() => window.__card('<h1>Inkling</h1><p>A drafting assistant for Indian contracts.</p><small>Live screen recording of the web editor. Every change you will see is made by the product while the text is typed.</small>'));
+  await page.evaluate(() => window.__card('<h1>Inkling</h1><p>A drafting assistant for Indian contracts.</p><small>Live screen recording of the free web version at ravs0-inkling.static.hf.space. Every change you will see is made by the product while the text is typed.</small>'));
   // Wait for the grammar engine (Harper) and the sample-draft animation to settle, behind the title card.
   await page.waitForFunction(() => document.documentElement.dataset.grammar, null, { timeout: 30000 });
   const grammar = await page.evaluate(() => document.documentElement.dataset.grammar);
@@ -160,7 +160,7 @@ const { OVERLAY } = require('./overlay');
   await wait(1600);
   await cap('');
   mark('end', 'closing card');
-  await page.evaluate(() => window.__card('<h1>Inkling</h1><ul><li>Drafts the way a senior Indian advocate would, as you type</li><li>Tells a duty from a condition or a chat message</li><li>Flags legal risk under Indian law</li><li>Explains every change; every change can be undone</li></ul><small>Offline drafting rules and grammar engines · web editor and Windows app (Word, PDFs) · optional Claude redrafting</small>'));
+  await page.evaluate(() => window.__card('<h1>Inkling</h1><ul><li>Drafts the way a senior Indian advocate would, as you type</li><li>Tells a duty from a condition or a chat message</li><li>Flags legal risk under Indian law</li><li>Explains every change; every change can be undone</li></ul><p><b>Try it free: ravs0-inkling.static.hf.space</b></p><small>Offline drafting rules and grammar engines · web editor and Windows app (Word, PDFs) · optional Claude redrafting</small>'));
   await wait(4000);
   const tEnd = now();
 
