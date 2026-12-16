@@ -160,6 +160,7 @@ class Octopus(QWidget):
         self.on_tick = None
         self.mood = "neutral"
         self.mood_until = 0.0
+        self.mood_start = 0.0
         self.speaking = False
         self.listening = False
         self.hearing = False
@@ -219,6 +220,7 @@ class Octopus(QWidget):
         laughing, sleepy, proud, focused or neutral."""
         self.mood = mood or "neutral"
         self.mood_until = self.t + seconds
+        self.mood_start = self.t
         if mood in ("excited", "surprised", "proud", "laughing") and self.mode != "drag":
             self.vy -= 2.5  # a little hop
 
@@ -563,8 +565,9 @@ class Octopus(QWidget):
                 bi, bo = (-3.5, -2.0) if side == 1 else (0.8, 0.8)
             self.stroke(p, [(ex - 7 * side, ey - 1.5 + bi * 0.6), (ex - 2 * side, ey - 7 + bi), (ex + 4 * side, ey - 6.5 + bo),
                             (ex + 8 * side, ey - 1 + bo * 0.5)], 1.25, ink, rng, 0.35)
-            if blink or mood == "laughing":
-                arc = [(ex - 5, ey + 0.8), (ex, ey - 2.6), (ex + 5, ey + 0.8)] if mood == "laughing" else [(ex - 5, ey), (ex, ey + 1.2), (ex + 5, ey)]
+            wink = mood == "proud" and side == 1 and 0.18 < self.t - self.mood_start < 0.65
+            if blink or wink or mood == "laughing":
+                arc = [(ex - 5, ey + 0.8), (ex, ey - 2.6), (ex + 5, ey + 0.8)] if wink or mood == "laughing" else [(ex - 5, ey), (ex, ey + 1.2), (ex + 5, ey)]
                 self.stroke(p, arc, 1.5, ink, rng, 0.2)
                 continue
             if mood == "happy":  # smiling eyes: lower lid pushed up into a crescent
@@ -590,7 +593,7 @@ class Octopus(QWidget):
             p.rotate(-math.degrees(self.theta))  # the pupil stays level with the horizon, like a real octopus
             k = 1.25 if wide else 0.85 if mood in ("sad", "sleepy") else 1.0
             p.setPen(QPen(self.ink(150), 0.5))
-            p.setBrush(QColor(196, 160, 92, 210))  # amber iris
+            p.setBrush(QColor(63, 184, 165, 235) if mood in ("happy", "excited", "proud") else QColor(196, 160, 92, 210))
             p.drawEllipse(QPointF(0, 0), 2.7 * k, 2.6 * k)
             bar = QPainterPath()
             bar.addRoundedRect(QRectF(-2.1 * k, -0.85 * k, 4.2 * k, 1.7 * k), 0.8 * k, 0.8 * k)
@@ -663,7 +666,12 @@ class Octopus(QWidget):
             p.setBrush(QColor(120, 160, 220, 140))
             p.drawPath(tear)
         elif mood == "concerned":
-            self.stroke(p, [(24, -60), (22, -55), (24, -52), (26, -55), (24, -60)], 0.8, QColor(60, 90, 160, 200), rng, 0.1, halo=False)
+            # A small, rising exclamation mark makes warnings readable at tray scale.
+            mark = QColor(203, 82, 51, 235)
+            self.stroke(p, [(31, -83 + f), (30, -73 + f)], 2.2, mark, rng, 0.1)
+            p.setPen(Qt.NoPen)
+            p.setBrush(mark)
+            p.drawEllipse(QPointF(30, -68 + f), 1.6, 1.6)
         elif mood == "sleepy":
             p.setFont(QFont("Ink Free", 9))
             p.setPen(self.ink(170))

@@ -1,14 +1,15 @@
 """Inkling desktop: the octopus, the typing hook, hotkeys and the tray icon."""
 from __future__ import annotations
 
+from pathlib import Path
 import logging
 import os
 import sys
 import threading
 import time
 
-from PySide6.QtCore import QMimeData, QObject, QPointF, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QAction, QColor, QCursor, QGuiApplication, QIcon, QPainter, QPainterPath, QPen, QPixmap
+from PySide6.QtCore import QUrl, QMimeData, QObject, QPointF, QRectF, Qt, QTimer, Signal
+from PySide6.QtGui import QDesktopServices, QAction, QColor, QCursor, QGuiApplication, QIcon, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
 from . import features
@@ -87,6 +88,7 @@ class Inkling(QObject):
         self.octo.clicked.connect(self.open_panel)
         self.octo.menu_requested.connect(lambda pt: self.menu.popup(pt))
         self.octo.moved_by_user.connect(self.on_moved)
+        self.panel.workspace_requested.connect(self.open_workspace)
         self.panel.paste_requested.connect(self.paste_back)
         self.panel.settings_changed.connect(self.save_soon)
         self.panel.forget_requested.connect(self.forget)
@@ -232,6 +234,10 @@ class Inkling(QObject):
         self.menu = QMenu()
         self.menu.addAction("Open Inkling", self.open_panel)
         self.menu.addAction("Review selected text   Ctrl+Alt+I", lambda: self.handle("hotkey", HK_REVIEW))
+        self.menu.addAction("Open local workspace", self.open_workspace)
+        self.menu.addAction("Redraft selection with AI   Ctrl+Alt+L", lambda: self.handle("hotkey", HK_LEGAL))
+        self.menu.addAction("Format document   Ctrl+Alt+F", lambda: self.handle("hotkey", HK_FORMAT))
+        self.menu.addSeparator()
         self.pause_action = QAction("Pause fixing as I type", self.menu, checkable=True, checked=self.cfg.paused)
         self.pause_action.toggled.connect(self.set_paused)
         self.menu.addAction(self.pause_action)
@@ -256,6 +262,7 @@ class Inkling(QObject):
 
     def set_paused(self, paused):
         self.cfg.paused = paused
+        self.octo.set_mood("sleepy" if paused else "happy", 3)
         self.tracker.reset()
         self.save_soon()
         self.note.say([("Paused." if paused else "Back on.", "")],
@@ -273,7 +280,17 @@ class Inkling(QObject):
         self.cfg.pos = [self.octo.px, self.octo.py]
         self.save_soon()
 
+    def open_workspace(self):
+        if getattr(sys, "frozen", False):
+            page = Path(sys._MEIPASS) / "workspace" / "index.html"
+        else:
+            page = Path(__file__).resolve().parents[2] / "build" / "inkling-extension" / "index.html"
+        if not page.is_file() or not QDesktopServices.openUrl(QUrl.fromLocalFile(str(page))):
+            self.note.say([("Workspace unavailable.", "")], "Check your installation and default browser.", "risk", 5)
+
     def open_panel(self):
+        if self.octo.mood == "neutral":
+            self.octo.set_mood("happy", 2)
         self.panel.show()
         self.panel.raise_()
         self.panel.activateWindow()
@@ -753,16 +770,22 @@ class Inkling(QObject):
             self.octo.set_mood("proud", 3)
         if flags:
             f = flags[0]
-            QTimer.singleShot(2600 if fixes else 0, lambda: self.note.say([(f["title"], "")], f["detail"], "risk", 7))
+            def explain_flag():
+                self.octo.set_mood("concerned" if f["sev"] == "risk" else "thinking", 5)
+                self.note.say([(f["title"], "")], f["detail"], "risk" if f["sev"] == "risk" else "info", 7)
+
+            QTimer.singleShot(2600 if fixes else 0, explain_flag)
 
     def on_flag(self, data):
         f = sorted(data["flags"], key=lambda x: x["sev"] != "risk")[0]
         log.info("raised %d warning(s) in %s", len(data["flags"]), data.get("app", ""))
         self.panel.add_fixes([], data.get("app", ""), data["flags"])
         self.octo.go_to_caret(to_logical(data.get("caret")) or self._mouse_caret())
+        self.octo.set_mood("concerned" if f["sev"] == "risk" else "thinking", 5)
         self.note.say([(f["title"], "")], f["detail"], "risk" if f["sev"] == "risk" else "info", 7)
 
     def on_reverted(self, data):
+        self.octo.set_mood("thinking", 2)
         self.note.say([("Kept yours.", "")], "I won’t change that again.", "info", 2.5)
         self.save_soon()
 
