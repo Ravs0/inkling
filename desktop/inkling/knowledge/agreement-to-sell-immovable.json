@@ -1,0 +1,664 @@
+{
+  "slug": "agreement-to-sell-immovable",
+  "name": "Agreement to Sell (immovable property)",
+  "aliases": [
+    "agreement to sell",
+    "agreement for sale",
+    "agreement of sale",
+    "agreement to sell immovable property",
+    "agreement for sale of immovable property",
+    "agreement to sell land",
+    "agreement for sale of flat",
+    "agreement for sale of apartment",
+    "builder buyer agreement",
+    "builder-buyer agreement",
+    "apartment buyer agreement",
+    "flat buyer agreement",
+    "bayana agreement",
+    "property sale agreement"
+  ],
+  "learned_on": "2026-12-02",
+  "what_it_is": "An agreement to sell is a contract under which the owner (Vendor) promises to sell, and the Purchaser promises to buy, identified immovable property on stated terms at a future date, when a registered sale deed will be executed. By s.54 of the Transfer of Property Act, 1882 a contract for sale does not, of itself, create any interest in or charge on the property: title passes only by a registered, duly stamped conveyance (Suraj Lamp, SC 2011; Ramesh Chand v Suresh Chand, SC 2025). What the agreement gives the Purchaser is a personal right to compel the sale through specific performance, a statutory charge on the property for price paid in advance (s.55(6)(b)), notice against later buyers, and, if possession is delivered under a registered agreement, a shield under s.53A. It fixes the property, price, earnest money, payment milestones, conditions precedent (title clearance, society/lender NOCs, permissions), completion date, who bears duty and tax, and what happens on either side's default.",
+  "when_used": "Used in almost every Indian property purchase between the token payment and the sale deed: resale flats and houses (typically with a 30-90 day completion window while the buyer arranges a home loan and the seller clears a mortgage or society NOC), land and plots (often with longer conditions for conversion, mutation or partition), under-construction apartments bought from a developer (where RERA calls it the 'agreement for sale', it must follow the State's prescribed model form and be registered before the promoter takes more than 10% of the cost), and commercial or industrial property. Banks usually need a registered or stamped agreement before sanctioning a home loan. It is also the document courts look at when a deal collapses: whether the buyer gets the property, a refund, or loses the earnest money depends on what it says and how each side behaved.",
+  "governing_law": [
+    {
+      "law": "Transfer of Property Act, 1882, s.54",
+      "point": "Sale is a transfer of ownership for a price; for tangible immovable property worth INR 100 or more it can be made only by a registered instrument. A contract for sale creates no interest in the property. Agreements, GPAs, affidavits and wills used as substitutes ('GPA sales') convey no title (Suraj Lamp, SC 2011; Ramesh Chand, SC 2025)."
+    },
+    {
+      "law": "Transfer of Property Act, 1882, s.55",
+      "point": "Default duties unless the contract says otherwise: the seller must disclose material defects in title or property, produce title documents for inspection, answer title requisitions, pay outgoings and keep the property safe until delivery, and execute a proper conveyance; the buyer must disclose facts that raise value and pay the price. Under s.55(6)(b) a buyer who has paid price in advance gets a charge on the property for that money (lost only by the buyer's improper refusal), so draft refunds with this in mind."
+    },
+    {
+      "law": "Transfer of Property Act, 1882, s.53A read with Registration Act, 1908, s.17(1A)",
+      "point": "Part performance protects a buyer who has taken possession under a written contract, paid or is willing to pay, from being dispossessed by the seller. Since 24 September 2001 the contract must be registered (s.17(1A)) for s.53A to apply; s.53A is only a shield and gives no title (Ramesh Chand, SC 2025)."
+    },
+    {
+      "law": "Registration Act, 1908, ss.17 and 49 (proviso)",
+      "point": "An agreement to sell without possession is not compulsorily registrable under the Central Act, but some States (e.g. Tamil Nadu) make it so. Even an unregistered registrable agreement can be received in evidence in a suit for specific performance under the s.49 proviso (S. Kaladevi, SC 2010; R. Hemalatha v Kashthuri, SC 2023); it cannot support s.53A."
+    },
+    {
+      "law": "Specific Relief Act, 1963 (as amended w.e.f. 1 October 2018), ss.10, 14, 16(c), 20-23",
+      "point": "Specific performance is now granted as a rule, not discretion, unless barred by ss.11(2), 14 or 16. The plaintiff must plead and prove continuous readiness and willingness (s.16(c); Pydi Ramana Ramulu, SC 2024). Possession and refund of earnest money must be specifically claimed (s.22). A named sum payable on breach does not by itself bar specific performance (s.23; Jaspal Singh v Ashwani Kumar, SC 2026). Substituted performance is available under s.20."
+    },
+    {
+      "law": "Indian Contract Act, 1872, ss.55 and 74",
+      "point": "Time is not presumed to be of the essence in a sale of immovable property; intention must be clear from express words and conduct (Chand Rani, SC Constitution Bench 1993), and accepting late payment can waive it. Earnest money may be forfeited on the buyer's default if the contract clearly says so and the amount is reasonable; true earnest money is not a penalty, but forfeiting a large part of the price is (Satish Batra, SC 2013; K.R. Suresh, SC 2025; Godrej Projects v Anil Karlekar, SC 2025, 20% cut to 10%)."
+    },
+    {
+      "law": "Real Estate (Regulation and Development) Act, 2016, ss.2(c), 13, 14, 18, 19 and State RERA Rules",
+      "point": "For registered projects, the promoter may not take more than 10% of the cost as advance or application fee without first executing a registered agreement for sale (s.13) in the State's prescribed form, priced on carpet area. Plans and specifications cannot be changed without the allottee's consent, and two-thirds of allottees for common areas (s.14). On delay the allottee may exit with refund and interest, or stay and get interest for every month of delay (s.18; Newtech Promoters, SC 2021). One-sided builder clauses are unfair trade practices and do not bind buyers (Pioneer Urban Land, SC 2019); see also 'unfair contract' in s.2(46) Consumer Protection Act, 2019."
+    },
+    {
+      "law": "State Stamp Acts (e.g. Maharashtra Stamp Act, 1958, Sch. I Art. 25 Explanation I; Indian Stamp Act, 1899 Art. 5 and State amendments)",
+      "point": "A bare agreement usually bears a modest duty, but in Maharashtra and several other States an agreement to sell under which possession is delivered or agreed to be delivered is stamped as a conveyance on market value (Ramesh Mishrimal Jain, SC 2025), with credit when the sale deed is executed. Unstamped or under-stamped agreements are inadmissible until duty and penalty are paid, but not void (In re Interplay, SC 7-judge bench 2023)."
+    },
+    {
+      "law": "Limitation Act, 1963, Sch. Art. 54",
+      "point": "A suit for specific performance must be filed within three years of the date fixed for performance or, if no date is fixed, from when the plaintiff has notice that performance is refused. Fix a completion date and send a written notice before suing."
+    },
+    {
+      "law": "Income-tax Act, 2025, s.393(1) (Table Sl. 3(i)) (formerly s.194-IA of the 1961 Act)",
+      "point": "From 1 April 2026 a buyer of non-agricultural immovable property (other than rural agricultural land) for INR 50 lakh or more must deduct 1% TDS on each payment, computed on the higher of consideration and stamp duty value, and file the challan-cum-statement (Form 141, replacing 26QB). Non-resident sellers attract the higher non-resident withholding rules instead."
+    },
+    {
+      "law": "Income-tax Act, 2025, ss.185, 186 and 188 (formerly ss.269SS, 269ST and 269T)",
+      "point": "An advance for transfer of immovable property of INR 20,000 or more cannot be accepted, or repaid, otherwise than by account-payee cheque, draft or electronic transfer, even if the sale falls through; receipts of INR 2 lakh or more in cash are separately barred. Breach invites a penalty equal to the amount. Stamp-duty-value deeming rules (old ss.50C and 56(2)(x)) are carried into the 2025 Act, so a price below the circle rate taxes both sides on the higher value."
+    },
+    {
+      "law": "FEMA, Foreign Exchange Management (Non-debt Instruments) Rules, 2019; Benami Transactions (Prohibition) Act, 1988; State land laws",
+      "point": "NRIs and OCIs may buy residential and commercial property but not agricultural land, plantations or farmhouses; payment must come through banking channels. Property must be bought in the name of the person who pays (Benami Act). Agricultural land is subject to State restrictions on who may buy and to conversion and ceiling laws, which must be conditions precedent."
+    },
+    {
+      "law": "Arbitration and Conciliation Act, 1996",
+      "point": "Disputes under an agreement to sell, including specific performance, can be referred to arbitration. A clause letting only one party appoint a sole arbitrator is invalid (CORE v ECI-SPIC-SMO-MCML, SC Constitution Bench 2024); RERA and consumer remedies of allottees cannot be ousted by an arbitration clause."
+    }
+  ],
+  "essential_variables": [
+    {
+      "item": "Parties and capacity",
+      "why": "Only the true owner(s) can convey; co-owners, minors, HUF karta, companies and estates have special rules.",
+      "look_for": "Every co-owner and legal heir joins; company sellers attach a board resolution; minor's share has court permission; PAN of all parties recorded."
+    },
+    {
+      "item": "Property description",
+      "why": "Specific performance and registration need a property identified beyond doubt.",
+      "look_for": "Survey/CTS/khasra or flat number, village, carpet area in sq m, boundaries, parking, a plan in the Schedule and the title chain."
+    },
+    {
+      "item": "Title and chain of documents",
+      "why": "The agreement gives no title; the buyer relies on the seller's warranty and its own search.",
+      "look_for": "Warranty of clear and marketable title, list of title deeds, 30-year search, a title-search window with a right to terminate and full refund if defects are not cured."
+    },
+    {
+      "item": "Encumbrances, charges and litigation",
+      "why": "A mortgage, attachment, lis pendens (s.52) or tenancy follows the property.",
+      "look_for": "Encumbrance certificate, lender's dues and release letter mechanics, disclosure of suits, tenants and acquisition notices, and an indemnity."
+    },
+    {
+      "item": "Sale consideration and stamp duty value",
+      "why": "Price below the circle rate creates income-tax deeming for both sides and duty on the higher value.",
+      "look_for": "Single all-in price, comparison to the ready reckoner value, GST only where applicable (under-construction units), no undisclosed component."
+    },
+    {
+      "item": "Earnest money and payment schedule",
+      "why": "Earnest money decides what is lost on default; mode of payment decides tax compliance.",
+      "look_for": "Earnest money of a modest percentage (commonly 5-10%), paid by bank, with balance tied to milestones (loan disbursal, NOCs, sale deed) and a receipt clause."
+    },
+    {
+      "item": "Completion date and time",
+      "why": "Time is not of the essence unless clearly made so; limitation runs from the date fixed.",
+      "look_for": "Fixed Completion Date, cure notice before termination, an express time-of-essence clause only where both sides mean it."
+    },
+    {
+      "item": "Conditions precedent",
+      "why": "Society NOC, lender release, conversion, mutation, permissions or income-tax clearances can block registration.",
+      "look_for": "Who obtains each, by when, and the consequence if not obtained (extension or termination with refund)."
+    },
+    {
+      "item": "Possession",
+      "why": "Possession before the sale deed may trigger conveyance-level stamp duty and needs a registered agreement for s.53A.",
+      "look_for": "Vacant possession on registration of the sale deed; any earlier possession only under a registered, fully stamped agreement."
+    },
+    {
+      "item": "Outgoings and apportionment",
+      "why": "Property tax, society charges, utility dues and sinking fund are often in arrears.",
+      "look_for": "Seller pays all outgoings up to completion, with no-dues certificates handed over."
+    },
+    {
+      "item": "Tax deduction and payment mode",
+      "why": "TDS failure makes the buyer an assessee in default; cash advances attract penalty.",
+      "look_for": "1% TDS under s.393 where price is INR 50 lakh or more (higher for non-resident sellers), PAN of every seller, all payments by bank."
+    },
+    {
+      "item": "Default and remedies",
+      "why": "Courts read the remedy clause closely; a refund clause does not by itself exclude specific performance.",
+      "look_for": "Mutual, proportionate remedies: buyer's default lets seller retain only reasonable earnest money after notice; seller's default lets buyer sue for specific performance or get refund with interest."
+    },
+    {
+      "item": "Stamp duty and registration",
+      "why": "An unstamped agreement is inadmissible until penalty is paid; some States require registration.",
+      "look_for": "Agreement stamped as the State requires and registered where possession passes or State law demands; who bears duty on the agreement and sale deed."
+    },
+    {
+      "item": "RERA compliance (developer sales)",
+      "why": "Developer agreements must follow the prescribed form and RERA rights cannot be contracted out.",
+      "look_for": "Project RERA number, carpet area pricing, possession date, s.18 interest, defect liability of five years, no unilateral plan changes."
+    },
+    {
+      "item": "Original documents and handover",
+      "why": "The buyer's bank and future buyers need the original chain.",
+      "look_for": "Delivery of all original title deeds, share certificate, society transfer forms and keys on completion."
+    },
+    {
+      "item": "Dispute resolution",
+      "why": "Specific performance suits take years; a neutral forum is critical.",
+      "look_for": "Courts where property is located or arbitration with a jointly appointed arbitrator; no clause ousting RERA or consumer remedies."
+    }
+  ],
+  "sides": {
+    "parties": [
+      {
+        "name": "Vendor (seller)",
+        "wants": [
+          "A substantial earnest money that can be retained if the buyer walks away",
+          "A firm completion date with time of the essence for the buyer's payments",
+          "Title warranty limited to the documents listed and to the seller's knowledge",
+          "Right to terminate on payment default after a short notice",
+          "No possession or keys until the full price is received",
+          "Buyer to bear stamp duty, registration fees and TDS compliance",
+          "Freedom to use part of the price to clear an existing mortgage",
+          "Short window for title objections"
+        ]
+      },
+      {
+        "name": "Purchaser (buyer)",
+        "wants": [
+          "A low earnest money paid against a clear title warranty and full disclosure",
+          "Time to complete title search and obtain a home loan, with termination and full refund on defects",
+          "Seller to obtain all NOCs, lender release and no-dues certificates before completion",
+          "Refund with interest and compensation, or specific performance, if the seller defaults",
+          "Vacant possession and original documents on registration",
+          "An indemnity for pre-completion dues, claims and defects in title",
+          "Registration of the agreement where it protects priority or possession",
+          "No forfeiture beyond reasonable earnest money"
+        ]
+      }
+    ]
+  },
+  "pros_cons": {
+    "pros": [
+      "Locks in the price and the property while title, finance and permissions are sorted out",
+      "Gives the buyer a specifically enforceable right and a statutory charge for advance paid",
+      "Puts later purchasers on notice, especially if registered",
+      "Lets banks sanction home loans and lets the seller clear an existing mortgage from the price",
+      "Records conditions precedent, apportionment of dues and remedies in one place"
+    ],
+    "cons": [
+      "Transfers no title; the buyer is exposed until the sale deed is registered",
+      "Specific performance suits are slow and need continuous readiness and willingness",
+      "Possession under an unregistered agreement gives no s.53A shield and may attract full conveyance duty",
+      "Badly drafted forfeiture or one-sided builder clauses are struck down or invite litigation",
+      "Duty and registration on the agreement add cost if the deal fails"
+    ]
+  },
+  "red_flags": [
+    {
+      "id": "title-passes-on-agreement",
+      "sev": "risk",
+      "title": "Agreement claims to pass title",
+      "detail": "A contract for sale creates no interest in the property; title passes only by a registered sale deed. Recast as an agreement to sell with a sale deed on completion.",
+      "law": "TPA s.54; Suraj Lamp (SC 2011); Ramesh Chand v Suresh Chand (SC 2025)",
+      "pattern": "\\b(?:title|ownership)\\s+(?:shall|will|stands?|is)\\s+(?:(?:stand|be|hereby)\\s+)?(?:pass|vest|transferred|be\\s+transferred)[^.]{0,60}\\b(?:on|upon|with)\\s+(?:the\\s+)?(?:signing|execution)\\s+of\\s+this\\s+agreement|\\bpurchaser\\s+(?:shall|will)\\s+become\\s+the\\s+(?:absolute\\s+)?owner[^.]{0,40}\\b(?:on|upon)\\s+(?:the\\s+)?(?:signing|execution)\\s+of\\s+this\\s+agreement",
+      "example": "Ownership shall stand transferred to the Purchaser upon execution of this Agreement."
+    },
+    {
+      "id": "gpa-will-sale",
+      "sev": "risk",
+      "title": "GPA / will used instead of a sale deed",
+      "detail": "Selling through an agreement plus a general power of attorney, affidavit or will conveys no title and can be refused registration and mutation. Provide for a registered sale deed.",
+      "law": "Suraj Lamp & Industries v State of Haryana (SC 2011); Ramesh Chand (SC 2025)",
+      "pattern": "(?:general\\s+power\\s+of\\s+attorney|\\bGPA\\b)[^.]{0,120}\\b(?:in\\s+lieu\\s+of|instead\\s+of)\\s+(?:a\\s+|the\\s+)?(?:registered\\s+)?(?:sale|conveyance)\\s+deed|\\bexecute[sd]?\\s+a\\s+will\\s+(?:bequeathing|in\\s+favou?r\\s+of\\s+the\\s+(?:purchaser|buyer|vendee))",
+      "example": "The Vendor shall execute an irrevocable General Power of Attorney in favour of the Purchaser in lieu of a sale deed."
+    },
+    {
+      "id": "cash-advance",
+      "sev": "risk",
+      "title": "Advance paid or refunded in cash",
+      "detail": "An advance for transfer of immovable property of INR 20,000 or more must move through banking channels, even if the deal fails; breach attracts a penalty equal to the amount and weakens proof of payment.",
+      "law": "Income-tax Act 2025 ss.185, 186, 188 (old ss.269SS, 269ST, 269T)",
+      "pattern": "\\b(?:paid|received|pay|payable|refund(?:ed)?|repaid)\\b[^.]{0,40}?\\b(?:in|by\\s+way\\s+of|through)\\s+cash\\b|\\bbalance\\s+in\\s+cash\\b|\\bcash\\s+component\\b",
+      "example": "The Purchaser has paid INR 5,00,000 in cash as token money."
+    },
+    {
+      "id": "excessive-forfeiture",
+      "sev": "risk",
+      "title": "Forfeiture of the whole or a large part of the price",
+      "detail": "Only reasonable earnest money may be forfeited on the buyer's default; forfeiting all amounts paid or a large percentage is a penalty under s.74 and courts cut it down (20% reduced to 10% in Godrej). Limit retention to a modest earnest money and refund the rest.",
+      "law": "Contract Act s.74; Satish Batra (SC 2013); Godrej Projects v Anil Karlekar (SC 2025); K.R. Suresh v R. Poornima (SC 2025)",
+      "pattern": "forfeit[^.]{0,80}\\b(?:entire|whole|all)\\s+(?:the\\s+)?(?:amounts?|sums?|consideration|price|monies|payments?)\\b|forfeit[^.]{0,60}\\b(?:[2-9]\\d|100)\\s*(?:%|per\\s*cent)",
+      "example": "On default the Vendor shall forfeit all amounts paid by the Purchaser."
+    },
+    {
+      "id": "seller-cancel-at-will",
+      "sev": "risk",
+      "title": "Seller or developer may cancel at will",
+      "detail": "A unilateral right to cancel without cause makes the buyer's promise illusory and, in developer agreements, is an unfair one-sided term. Termination should follow a material default and a cure notice.",
+      "law": "Pioneer Urban Land v Govindan Raghavan (SC 2019); Consumer Protection Act 2019 s.2(46); RERA s.11(5)",
+      "pattern": "\\b(?:vendor|seller|promoter|developer|builder)\\s+(?:may|shall\\s+be\\s+entitled\\s+to|reserves\\s+the\\s+right\\s+to)\\s+(?:cancel|terminate)\\s+this\\s+agreement\\s+(?:at\\s+(?:its|his|her|their)\\s+(?:sole\\s+|absolute\\s+)?discretion|at\\s+any\\s+time|without\\s+(?:assigning\\s+any\\s+)?(?:reason|cause))",
+      "example": "The Developer reserves the right to cancel this Agreement at its sole discretion."
+    },
+    {
+      "id": "no-specific-performance",
+      "sev": "check",
+      "title": "Buyer barred from specific performance / refund as sole remedy",
+      "detail": "A clause making refund the buyer's only remedy may be read as letting the seller pay money instead of selling; buyers should resist it. Note that a mere refund clause does not by itself bar specific performance.",
+      "law": "Specific Relief Act ss.10, 14, 23; Jaspal Singh v Ashwani Kumar (SC 2026)",
+      "pattern": "\\b(?:purchaser|buyer|vendee|allottee)\\s+shall\\s+not\\s+be\\s+entitled\\s+to\\s+(?:seek|claim|sue\\s+for|file\\s+(?:a\\s+)?suit\\s+for)[^.]{0,30}specific\\s+performance|\\b(?:sole|only|exclusive)\\s+remedy[^.]{0,80}\\brefund",
+      "example": "The Purchaser's sole remedy on the Vendor's default shall be a refund of the earnest money."
+    },
+    {
+      "id": "no-title-warranty",
+      "sev": "risk",
+      "title": "Sold 'as is' or without any title warranty",
+      "detail": "Excluding title warranties shifts title risk entirely to the buyer and cuts against s.55 duties. Require a warranty of clear and marketable title with an indemnity.",
+      "law": "TPA s.55(1) and (2)",
+      "pattern": "\\bas\\s+is,?\\s+where\\s+is\\b[^.]{0,80}\\btitle\\b|\\bwithout\\s+any\\s+(?:warranty|representation|guarantee)\\s+(?:as\\s+to|of|regarding)\\s+(?:the\\s+)?title\\b",
+      "example": "The Property is sold without any warranty as to title."
+    },
+    {
+      "id": "possession-on-signing",
+      "sev": "check",
+      "title": "Possession handed over on signing the agreement",
+      "detail": "Delivering possession under the agreement may make it dutiable as a conveyance (e.g. Maharashtra Art. 25 Expl. I) and needs a registered agreement for any s.53A protection. Pay the right duty and register, or defer possession to the sale deed.",
+      "law": "Maharashtra Stamp Act Art. 25 Expl. I; Ramesh Mishrimal Jain (SC 2025); TPA s.53A; Registration Act s.17(1A)",
+      "pattern": "\\b(?:vendor|seller)\\s+(?:has\\s+)?(?:handed|delivered|put)\\s+(?:over\\s+)?(?:the\\s+purchaser\\s+in\\s+)?(?:vacant\\s+|physical\\s+)?possession[^.]{0,80}\\b(?:on|upon|at\\s+the\\s+time\\s+of)\\s+(?:the\\s+)?(?:signing|execution)\\s+of\\s+this\\s+agreement",
+      "example": "The Vendor has handed over vacant possession of the Property to the Purchaser on the signing of this Agreement."
+    },
+    {
+      "id": "no-registration-developer",
+      "sev": "risk",
+      "title": "Agreement kept unregistered or only notarised",
+      "detail": "A developer cannot take more than 10% of the cost without a registered agreement for sale, and a notarised agreement gives the buyer no s.53A protection. Register it.",
+      "law": "RERA s.13; Registration Act ss.17(1A), 49",
+      "pattern": "\\bnotari[sz]ed\\b[^.]{0,80}\\b(?:in\\s+lieu\\s+of|instead\\s+of|without)\\s+registration\\b|\\b(?:shall|need|will)\\s+not\\s+be\\s+registered\\b|\\bagree[sd]?\\s+not\\s+to\\s+register\\b",
+      "example": "This agreement shall be notarised in lieu of registration."
+    },
+    {
+      "id": "under-valuation",
+      "sev": "risk",
+      "title": "Price split to under-state value",
+      "detail": "Showing a lower price in the sale deed than actually paid evades duty and tax, exposes both sides to income-tax deeming and penalty, and leaves the excess unprovable and unrecoverable.",
+      "law": "State Stamp Acts; Income-tax Act 2025 stamp-duty-value rules; Benami Act",
+      "pattern": "\\b(?:shown|stated|declared|mentioned)\\s+in\\s+the\\s+(?:sale|conveyance)\\s+deed\\s+(?:shall\\s+be|as|at)\\s+(?:the\\s+)?(?:circle\\s+rate|guidance\\s+value|ready\\s+reckoner|lower|less)|\\bon[-\\s]money\\b",
+      "example": "The consideration shown in the sale deed shall be the circle rate and the on-money shall be paid separately."
+    },
+    {
+      "id": "unilateral-plan-change",
+      "sev": "risk",
+      "title": "Developer may change plans without consent",
+      "detail": "RERA forbids changes to sanctioned plans and specifications without the allottee's consent (and two-thirds of allottees for common areas). Strike or limit to minor changes required by authorities.",
+      "law": "RERA s.14(2)",
+      "pattern": "\\b(?:promoter|developer|builder)\\s+(?:may|shall\\s+be\\s+entitled\\s+to|reserves\\s+the\\s+right\\s+to)\\s+(?:alter|change|modify|revise)\\s+(?:the\\s+)?(?:building\\s+)?(?:plans?|layout|specifications|carpet\\s+area|sanctioned\\s+plans?)[^.]{0,60}\\bwithout\\s+(?:the\\s+)?(?:consent|approval|reference)",
+      "example": "The Developer may alter the layout and specifications without the consent of the Allottee."
+    },
+    {
+      "id": "super-area-pricing",
+      "sev": "check",
+      "title": "Price based on super area",
+      "detail": "RERA requires the price of an apartment to be fixed on carpet area; super or saleable area pricing hides loading and inflates cost.",
+      "law": "RERA ss.2(k), 13 and State model agreements",
+      "pattern": "\\b(?:sale\\s+consideration|price|rate)\\b[^.]{0,80}\\bsuper\\s*(?:built[-\\s]?up\\s+)?area\\b|\\bsuper\\s*(?:built[-\\s]?up\\s+)?area\\b[^.]{0,40}\\bper\\s+(?:sq|square)",
+      "example": "The sale consideration is INR 9,000 per sq ft of super built-up area."
+    },
+    {
+      "id": "token-delay-compensation",
+      "sev": "check",
+      "title": "Token delay compensation per sq ft",
+      "detail": "Fixed delay compensation of a few rupees per sq ft per month was held one-sided; RERA gives interest at the prescribed rate (SBI MCLR + 2%) for every month of delay, which cannot be reduced by contract.",
+      "law": "RERA s.18; Pioneer Urban Land (SC 2019)",
+      "pattern": "\\bcompensation\\s+(?:@\\s*|at\\s+(?:the\\s+rate\\s+of\\s+)?)?(?:rs\\.?|inr|₹)\\s*\\d{1,2}(?:\\.\\d+)?\\s*(?:/-)?\\s*per\\s+(?:sq\\.?\\s*(?:ft|feet|foot|m)|square\\s+(?:feet|foot|metre|meter))\\b[^.]{0,20}\\bper\\s+month",
+      "example": "The Developer shall pay compensation at Rs. 5 per sq ft per month of delay."
+    }
+  ],
+  "required_clauses": [
+    {
+      "id": "agreement-to-sell",
+      "title": "Operative promise to sell and buy",
+      "detail": "The core mutual promise that makes the contract specifically enforceable.",
+      "pattern": "\\bagre(?:es|ed)\\s+to\\s+sell\\b",
+      "example": "The Vendor agrees to sell and the Purchaser agrees to purchase the Property."
+    },
+    {
+      "id": "property-identified",
+      "title": "Property identified",
+      "detail": "Survey, CTS, khasra, plot or flat number so the property can be decreed and registered.",
+      "pattern": "\\b(?:survey|khasra|khata|c\\.?t\\.?s\\.?|plot|flat|unit|apartment)\\s+no\\.?\\s*[\\w/-]*\\d",
+      "example": "Flat No. 1204 on CTS No. 482/7"
+    },
+    {
+      "id": "consideration",
+      "title": "Sale consideration",
+      "detail": "The total price; must be certain for specific performance.",
+      "pattern": "\\b(?:sale\\s+consideration|total\\s+consideration|purchase\\s+price)\\b",
+      "example": "for a total sale consideration of INR 1,20,00,000"
+    },
+    {
+      "id": "earnest-money",
+      "title": "Earnest money / advance",
+      "detail": "Records the advance, how it was paid and its character (earnest money or part payment).",
+      "pattern": "\\bearnest\\s+money\\b|\\b(?:advance|token)\\s+(?:amount|money)\\b",
+      "example": "INR 6,00,000 paid as earnest money"
+    },
+    {
+      "id": "title-warranty",
+      "title": "Warranty of marketable title",
+      "detail": "Seller's warranty of clear and marketable title, backing the buyer's reliance.",
+      "pattern": "\\bmarketable\\s+title\\b|\\b(?:represents|warrants)\\b[^.]{0,120}\\b(?:clear|absolute)\\s+title\\b",
+      "example": "The Vendor warrants clear and marketable title."
+    },
+    {
+      "id": "encumbrances",
+      "title": "Free from encumbrances",
+      "detail": "Seller confirms no mortgage, lien, attachment, tenancy or litigation, supported by an encumbrance certificate.",
+      "pattern": "\\bfree\\s+from\\s+(?:all\\s+)?encumbrances?\\b|\\bencumbrance\\s+certificate\\b",
+      "example": "free from encumbrances and charges"
+    },
+    {
+      "id": "completion-date",
+      "title": "Completion date",
+      "detail": "A fixed date for completion; limitation and readiness are measured from it.",
+      "pattern": "\\bcompletion\\s+date\\b|\\bon\\s+or\\s+before\\s+\\d",
+      "example": "on or before 31 March 2027 (the Completion Date)"
+    },
+    {
+      "id": "sale-deed-registration",
+      "title": "Execution and registration of the sale deed",
+      "detail": "Title passes only through a registered sale deed (s.54); the agreement must oblige the seller to execute and present it.",
+      "pattern": "\\b(?:execute|execution)\\b[^.]{0,60}\\b(?:sale|conveyance)\\s+deed\\b[^.]{0,80}\\bregist",
+      "example": "The Vendor shall execute and present the Sale Deed for registration."
+    },
+    {
+      "id": "possession",
+      "title": "Delivery of possession",
+      "detail": "When and in what condition possession passes.",
+      "pattern": "\\b(?:vacant|peaceful|physical)\\s+possession\\b",
+      "example": "hand over vacant and peaceful possession"
+    },
+    {
+      "id": "stamp-registration-costs",
+      "title": "Stamp duty and registration costs",
+      "detail": "Who bears duty and fees on the agreement and the sale deed.",
+      "pattern": "\\bstamp\\s+duty\\b[^.]{0,80}\\bregistration\\s+(?:charges|fees?)\\b",
+      "example": "Stamp duty and registration fees shall be borne by the Purchaser."
+    },
+    {
+      "id": "tds",
+      "title": "Tax deduction at source",
+      "detail": "Buyer's 1% TDS duty under s.393 of the Income-tax Act 2025 for property of INR 50 lakh or more.",
+      "pattern": "\\bTDS\\b|\\btax\\s+deducted\\s+at\\s+source\\b|\\bdeduct\\s+tax\\b",
+      "example": "The Purchaser shall deduct tax at source (TDS)."
+    },
+    {
+      "id": "outgoings",
+      "title": "Outgoings until completion",
+      "detail": "Seller pays property tax, society and utility dues up to completion.",
+      "pattern": "\\boutgoings\\b|\\bproperty\\s+tax(?:es)?\\b|\\bsociety\\s+(?:dues|charges)\\b|\\bmaintenance\\s+charges\\b",
+      "example": "The Vendor shall pay all property taxes and outgoings up to the Completion Date."
+    },
+    {
+      "id": "default-remedies",
+      "title": "Default and specific performance",
+      "detail": "Consequences of each side's default, preserving the buyer's specific performance right.",
+      "pattern": "\\bspecific\\s+performance\\b",
+      "example": "the Purchaser may sue for specific performance"
+    },
+    {
+      "id": "original-documents",
+      "title": "Original title documents",
+      "detail": "Inspection before and delivery on completion of the original title chain.",
+      "pattern": "\\boriginal\\s+title\\s+(?:deeds?|documents)\\b",
+      "example": "deliver the original title documents"
+    },
+    {
+      "id": "dispute-resolution",
+      "title": "Dispute resolution",
+      "detail": "Forum for disputes: courts where the property is situated or arbitration with a neutral appointment.",
+      "pattern": "\\barbitrat(?:ion|or)\\b|\\bexclusive\\s+jurisdiction\\b",
+      "example": "Disputes shall be referred to arbitration."
+    }
+  ],
+  "drafting_tips": [
+    "Call it an agreement to sell and provide expressly for a registered sale deed on completion; never say title or ownership passes on signing.",
+    "Name every owner and co-owner and require all of them, and their spouses or heirs where relevant, to sign; attach board resolutions for company sellers.",
+    "Describe the property by survey/CTS/flat number, carpet area in square metres, boundaries and a plan, and list the full title chain in a schedule.",
+    "Keep earnest money modest and define it as earnest money; say what portion is part payment and what may be retained on the buyer's default after a cure notice.",
+    "Make every payment by bank transfer or cheque and record UTR numbers; never accept or refund an advance of INR 20,000 or more in cash.",
+    "Give the buyer a title-search window and a right to terminate with full refund and interest if objections are not cured.",
+    "Tie the balance payment to the sale deed, and list conditions precedent (society NOC, lender release letter, mutation, permissions) with who obtains each and by when.",
+    "Fix a Completion Date and require written notice and a cure period before termination; add 'time is of the essence' only if both sides truly want it, and do not accept late payments without a reservation of rights.",
+    "Preserve the buyer's right to specific performance and claim refund of earnest money as an alternative; avoid 'sole remedy is refund' language if acting for the buyer.",
+    "If possession is given before the sale deed, register the agreement and pay conveyance-level duty where the State requires it.",
+    "Include TDS at 1% under s.393 of the Income-tax Act 2025 (higher rates if the seller is non-resident), collect every seller's PAN and show the price at no less than stamp duty value.",
+    "For developer sales, use the State RERA model agreement, price on carpet area, register before taking more than 10%, and do not cut down RERA delay interest or the five-year defect liability.",
+    "Collect KYC documents of the parties only for registration and keep them securely, consistent with the DPDP Act 2023.",
+    "Provide for arbitration with a jointly appointed arbitrator or the courts where the property is situated; never let one side appoint the sole arbitrator."
+  ],
+  "clean_example": "AGREEMENT TO SELL. 1. The Vendor, being the absolute owner of Flat No. 1204, Twelfth Floor, Lotus Heights, CTS No. 482/7, Village Malad, admeasuring 85 sq m carpet area, more particularly described in the Schedule (the Property), agrees to sell, and the Purchaser agrees to purchase, the Property for a total sale consideration of INR 1,20,00,000 (the Sale Consideration). 2. On execution of this Agreement the Purchaser has paid INR 6,00,000 by RTGS as earnest money, the receipt of which the Vendor acknowledges; the balance shall be paid by bank transfer simultaneously with the execution and registration of the Sale Deed on or before 31 March 2027 (the Completion Date). The Purchaser shall deduct tax at source (TDS) at one per cent under section 393 of the Income-tax Act, 2025 and furnish the certificate. 3. The Vendor represents and warrants that it has clear and marketable title to the Property, free from encumbrances, charges, tenancies, attachments and litigation, has produced the original title deeds and a 30-year encumbrance certificate for inspection, and shall obtain the society's no-objection certificate and the lender's release letter before the Completion Date. 4. The Purchaser may complete its title search within twenty-one (21) days; if a defect is reported and not cured within thirty (30) days of notice, the Purchaser may terminate and the Vendor shall refund the earnest money with interest at twelve per cent per annum within fifteen (15) days. 5. The Vendor shall pay all property taxes, society dues and other outgoings up to the Completion Date. 6. On receipt of the balance the Vendor shall execute and present the Sale Deed for registration, deliver the original title documents and hand over vacant and peaceful possession simultaneously. 7. Stamp duty and registration fees on this Agreement and the Sale Deed shall be borne by the Purchaser; this Agreement is duly stamped and registered. 8. If the Purchaser fails to pay the balance within thirty (30) days after written notice from the Vendor, the Vendor may terminate this Agreement, retain the earnest money (being five per cent of the Sale Consideration) as a genuine pre-estimate of its loss, and refund every other amount received within fifteen (15) days. If the Vendor fails to complete, the Purchaser may sue for specific performance under the Specific Relief Act, 1963 or claim refund of the earnest money with interest and compensation. 9. Disputes shall be referred to arbitration by a sole arbitrator appointed jointly by the parties, failing which under section 11 of the Arbitration and Conciliation Act, 1996; the seat shall be Mumbai.",
+  "cases": [
+    {
+      "name": "Suraj Lamp & Industries Pvt Ltd v State of Haryana",
+      "citation": "Supreme Court of India, 2011, (2012) 1 SCC 656",
+      "point": "Sales through an agreement to sell, general power of attorney and will do not convey title; immovable property passes only by a registered deed of conveyance, though such documents may support specific performance or a s.53A plea."
+    },
+    {
+      "name": "Ramesh Chand (D) thr LRs v Suresh Chand",
+      "citation": "Supreme Court of India, 1 September 2025, 2025 INSC 1059",
+      "point": "Reaffirmed that an agreement to sell, GPA, affidavit and receipt do not together operate as a conveyance under s.54; an agreement gives at most a right to sue for specific performance, and s.53A is a shield only for a party in possession."
+    },
+    {
+      "name": "R. Hemalatha v Kashthuri",
+      "citation": "Supreme Court of India, 10 April 2023, 2023 INSC 336",
+      "point": "An unregistered agreement to sell, even one made compulsorily registrable by a State amendment, can be received in evidence in a suit for specific performance under the proviso to s.49 of the Registration Act; s.17(1A) is the only carve-out."
+    },
+    {
+      "name": "Chand Rani v Kamal Rani",
+      "citation": "Supreme Court of India (Constitution Bench), 1993, (1993) 1 SCC 519",
+      "point": "In sales of immovable property time is not presumed to be of the essence; the intention to make it so must be unmistakable from express terms and surrounding circumstances."
+    },
+    {
+      "name": "Satish Batra v Sudhir Rawal",
+      "citation": "Supreme Court of India, 2012, (2013) 1 SCC 345",
+      "point": "Earnest money paid to guarantee performance can be forfeited when the buyer defaults if the agreement so provides, as distinct from part payment of price, which is refundable subject to proven loss."
+    },
+    {
+      "name": "K.R. Suresh v R. Poornima",
+      "citation": "Supreme Court of India, 2 May 2025, 2025 INSC 617",
+      "point": "Upheld forfeiture of the advance after the buyer failed to pay the balance, holding that forfeiting reasonable earnest money under a clear and explicit clause is not a penalty under s.74."
+    },
+    {
+      "name": "Godrej Projects Development Ltd v Anil Karlekar",
+      "citation": "Supreme Court of India, 3 February 2025, 2025 INSC 143",
+      "point": "Forfeiting 20% of the basic sale price under a one-sided developer agreement was excessive; reduced to 10%, a reasonable earnest money on the facts, with the balance refundable."
+    },
+    {
+      "name": "Jaspal Singh v Ashwani Kumar",
+      "citation": "Supreme Court of India, 14 July 2026, 2026 INSC 700",
+      "point": "A clause providing for refund of earnest money if the sale deed is not executed does not, by itself, defeat specific performance unless the contract shows the payment was meant as an alternative to the sale; decree restored."
+    },
+    {
+      "name": "Pydi Ramana Ramulu v Davarasety Manmadha Rao",
+      "citation": "Supreme Court of India, 2024, 2024 INSC 507",
+      "point": "Continuous readiness and willingness must be pleaded and proved throughout as a condition precedent to specific performance under s.16(c)."
+    },
+    {
+      "name": "Pioneer Urban Land & Infrastructure Ltd v Govindan Raghavan",
+      "citation": "Supreme Court of India, 2 April 2019, (2019) 5 SCC 725",
+      "point": "Wholly one-sided clauses in a builder-buyer agreement (e.g. 18% interest for the buyer's delay but 9% for the builder's) are an unfair trade practice and do not bind the flat purchaser, who had no real choice but to sign."
+    },
+    {
+      "name": "Ramesh Mishrimal Jain v Avinash Vishwanath Patne",
+      "citation": "Supreme Court of India, 14 February 2025, 2025 INSC 213, [2025] 2 SCR 670",
+      "point": "Under Explanation I to Art. 25 of the Maharashtra (Bombay) Stamp Act an agreement to sell under which possession is delivered or agreed to be delivered is chargeable as a conveyance, whether possession passes at signing or later; duty attaches to the instrument, not the transaction."
+    },
+    {
+      "name": "In re Interplay between Arbitration Agreements under the Arbitration Act 1996 and the Indian Stamp Act 1899",
+      "citation": "Supreme Court of India (7-judge bench), 2023",
+      "point": "Unstamped or insufficiently stamped instruments are inadmissible until duty is paid but are not void; the defect is curable."
+    },
+    {
+      "name": "Gaddipati Divija v Pathuri Samrajyam",
+      "citation": "Supreme Court of India, 2023, (2023) 1 SCC 355",
+      "point": "Under amended s.16(c) a plaintiff need prove readiness and willingness rather than perform; the 2018 amendments govern agreements after 1 October 2018."
+    }
+  ],
+  "reading": [
+    {
+      "title": "The Transfer of Property Act",
+      "author": "Mulla (LexisNexis, current edition)",
+      "why": "The standard section-wise commentary; its treatment of ss.53A, 54 and 55 is the base for every sale question.",
+      "key_ideas": [
+        "A contract for sale and a sale are different things: only the second moves ownership",
+        "s.55 sets default seller and buyer duties that the agreement can vary, so silence matters",
+        "Part performance protects possession, not title, and now depends on registration"
+      ]
+    },
+    {
+      "title": "The Indian Contract and Specific Relief Acts",
+      "author": "Pollock & Mulla (LexisNexis, 15th ed.; separate Specific Relief Act volume, 16th ed. 2024)",
+      "why": "Leading commentary on specific performance after the 2018 amendments and on earnest money, penalty and time-of-essence rules.",
+      "key_ideas": [
+        "After 2018 specific performance is the norm, so the defence moves to readiness, willingness and conduct",
+        "Earnest money and part payment are treated differently on default",
+        "A sum named for breach is a ceiling on compensation, not a licence to break the contract"
+      ]
+    },
+    {
+      "title": "D'Souza's Form and Precedents of Conveyancing",
+      "author": "Eastern Law House (current edition)",
+      "why": "The classic Indian precedent book for agreements for sale, sale deeds and title clauses, with drafting notes.",
+      "key_ideas": [
+        "Draft recitals that trace the title chain so later purchasers can rely on them",
+        "Separate the promise to sell from the conveyance and spell out conditions to completion",
+        "Use State-specific stamp and registration notes before finalising any form"
+      ]
+    },
+    {
+      "title": "Megarry & Wade: The Law of Real Property",
+      "author": "Harpum, Bridge and Dixon (Sweet & Maxwell)",
+      "why": "The leading English text on contracts for the sale of land; useful for doctrines Indian courts borrow, such as the vendor's duty to show good title and equitable interest debates.",
+      "key_ideas": [
+        "The vendor must deduce good title and the buyer may refuse a defective one",
+        "Equity treats a specifically enforceable contract seriously even before completion, but Indian s.54 rejects an equitable estate",
+        "Deposits are a guarantee of performance and are forfeitable within reason"
+      ]
+    }
+  ],
+  "discussion_notes": [
+    {
+      "source": "Housing.com: Can a seller back off from a property deal? What happens to the token money?",
+      "url": "https://housing.com/news/can-a-seller-back-off-from-a-property-deal-what-happens-to-the-token-money",
+      "insight": "Practitioners stress that a seller who walks away must return the token, and the buyer chooses between a money suit and specific performance; preserve receipts and bank proof from day one."
+    },
+    {
+      "source": "Sudhir Rao Insights: Can a buyer force a seller to complete a property sale after token?",
+      "url": "https://sudhirrao.com/insights/can-buyer-force-seller-to-complete-property-sale-after-token",
+      "insight": "A penalty or double-the-token clause is not a seller's exit ticket: the buyer can insist on the property instead, and should send a written demand and file within three years of the date fixed."
+    },
+    {
+      "source": "LawyersClubIndia forum: token advance amount not returned",
+      "url": "https://www.lawyersclubindia.com/forum/token-advance-amount-not-returned-222402.asp",
+      "insight": "Forum threads show the common mistake of paying token money on a bare receipt with no terms, leaving refund disputes to be proved through messages and bank entries."
+    },
+    {
+      "source": "Landeed: Sale agreement vs property registration in India",
+      "url": "https://www.landeed.com/post/sale-agreement-vs-property-registration-india",
+      "insight": "Buyers often assume a signed agreement makes them owners; until the sale deed is registered they cannot mortgage the property, and duty on the agreement varies with whether possession passes."
+    },
+    {
+      "source": "Bar & Bench (Obhan & Associates): Balancing the bargain - judicial scrutiny of unfair contract terms",
+      "url": "https://www.barandbench.com/law-firms/view-point/balancing-the-bargain-judicial-scrutiny-of-unfair-contract-terms",
+      "insight": "Courts now routinely strike down asymmetric builder terms on interest, forfeiture and cancellation; developers are advised to mirror obligations rather than rely on signatures."
+    },
+    {
+      "source": "Mondaq: Godrej case - the Supreme Court's ruling on earnest money forfeiture",
+      "url": "https://www.mondaq.com/india/real-estate/1580768/godrej-case-protecting-homebuyers-and-ensuring-fairnessthe-supreme-courts-ruling-on-earnest-money-forfeiture-in-real-estate-contracts",
+      "insight": "Commentators read Godrej as making about 10% of the basic price the safe ceiling for forfeiture in developer sales, while warning it is a fact-based outcome, not a statutory cap."
+    },
+    {
+      "source": "Mondaq: Unregistered agreement to sell is admissible in a suit for specific performance",
+      "url": "https://www.mondaq.com/india/real-estate/1323676/unregistered-agreement-to-sell-property-is-admissible-in-evidence-in-a-suit-for-specific-performance",
+      "insight": "Lawyers note the practical split after Hemalatha: an unregistered agreement still works as evidence for specific performance but not as a s.53A shield, so register when possession is involved."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A buyer pays the full price under a notarised agreement to sell, gets a GPA and possession, and later the seller's heir sues to evict. Is the buyer the owner?",
+      "a": "No. Under s.54 TPA only a registered sale deed conveys title; agreement-plus-GPA sales pass no title (Suraj Lamp 2011; Ramesh Chand 2025). Since the agreement was not registered, s.17(1A) also denies the s.53A shield; the buyer's remedy is specific performance, if within limitation."
+    },
+    {
+      "q": "The agreement says that if the seller fails to execute the sale deed he will refund the token money. Can the buyer still get specific performance?",
+      "a": "Yes, ordinarily. A refund or named-sum clause does not by itself bar specific performance (s.23 Specific Relief Act; Jaspal Singh v Ashwani Kumar, SC 2026) unless the contract shows the payment was intended as an alternative to the sale."
+    },
+    {
+      "q": "A developer's agreement lets it forfeit 20% of the basic price if the buyer cancels. Is that enforceable?",
+      "a": "Probably not in full. Reasonable earnest money may be forfeited, but 20% was held excessive and a penalty under s.74; the Supreme Court allowed 10% (Godrej Projects v Anil Karlekar, 2025), and one-sided builder terms are unfair trade practices (Pioneer, 2019)."
+    },
+    {
+      "q": "Completion was fixed for 30 June; the buyer tendered the balance on 15 July and the seller accepted part of it. Can the seller now terminate for delay?",
+      "a": "Unlikely. Time is not presumed to be of the essence in sales of immovable property (Chand Rani, 1993), and accepting payment after the date indicates waiver; the seller would need clear time-of-essence language and a notice before treating delay as repudiation."
+    },
+    {
+      "q": "A resale flat costs INR 80 lakh and the seller asks for INR 2 lakh token in cash. What are the problems?",
+      "a": "Accepting an advance of INR 20,000 or more for transfer of immovable property in cash breaches s.185 of the Income-tax Act 2025 (penalty equal to the amount), and the buyer must deduct 1% TDS under s.393 on every payment because the price exceeds INR 50 lakh. Pay by bank and record it in the agreement."
+    },
+    {
+      "q": "In Maharashtra, the parties sign an agreement to sell and the buyer moves in immediately. What duty applies?",
+      "a": "Under Article 25 Explanation I of the Maharashtra Stamp Act an agreement under which possession is delivered or agreed to be delivered is stamped as a conveyance (Ramesh Mishrimal Jain, SC 2025), with credit later against the sale deed; it should also be registered to support s.53A."
+    }
+  ],
+  "sources": [
+    "https://www.scconline.com/blog/post/2025/10/07/agreement-to-sell-power-of-attorney-and-will-supreme-court-reiterates-limits-on-transfer-of-title/",
+    "https://www.livelaw.in/supreme-court/agreement-to-sell-general-power-of-attorney-wont-confer-title-in-property-supreme-court-reiterates-302628",
+    "https://www.verdictum.in/court-updates/supreme-court/ramesh-chand-v-suresh-chand-2025-insc-1059-agreement-to-sell-power-of-attorney-will-suspicious-circumstances-valid-title-1589956",
+    "https://www.scobserver.in/cases/ownership-claims-based-on-gpa-and-will/",
+    "https://www.mondaq.com/india/real-estate/1689742/limits-on-title-transfer-supreme-court-clarifies-legal-effect-of-agreement-to-sell-general-power-of-attorney-and-will",
+    "https://api.sci.gov.in/supremecourt/2022/18251/18251_2022_4_1508_43314_Judgement_10-Apr-2023.pdf",
+    "https://www.livelaw.in/top-stories/supreme-court-judgment-unregistered-agreement-to-sell-admissible-evidence-suit-for-specific-performance-registration-act-226294",
+    "https://www.mondaq.com/india/real-estate/1323676/unregistered-agreement-to-sell-property-is-admissible-in-evidence-in-a-suit-for-specific-performance",
+    "https://www.livelaw.in/supreme-court/forfeiture-of-earnest-money-is-not-penal-in-ordinary-sense-so-as-to-apply-section-74-contract-act-supreme-court-291066",
+    "https://www.verdictum.in/app-lite/court-updates/supreme-court/section-74-contract-act-forfeiture-of-advance-money-allowed-2025-insc-617-kr-suresh-v-r-poornima-1576055",
+    "https://api.sci.gov.in/supremecourt/2023/1650/1650_2023_2_1501_59163_Judgement_03-Feb-2025.pdf",
+    "https://www.scconline.com/blog/post/2025/02/28/forfeiture-clauses-in-agreements-must-be-reasonable-reaffirms-the-supreme-court/",
+    "https://www.mondaq.com/india/real-estate/1580768/godrej-case-protecting-homebuyers-and-ensuring-fairnessthe-supreme-courts-ruling-on-earnest-money-forfeiture-in-real-estate-contracts",
+    "https://api.sci.gov.in/supremecourt/2019/32126/32126_2019_5_1501_71999_Judgement_14-Jul-2026.pdf",
+    "https://www.verdictum.in/supreme-court/jaspal-singh-v-ashwani-kumar-2026-insc-700-specific-performance-act-1617796",
+    "https://www.livelaw.in/supreme-court/supreme-court-specific-performance-agreement-to-sell-earnest-money-refund-default-clause-541546",
+    "https://ksandk.com/newsletter/specific-performance-section-23/",
+    "https://www.verdictum.in/amp/court-updates/supreme-court/pydi-ramana-ramulu-v-davarasety-manmadha-rao-2024-insc-507-continuous-readiness-willingness-condition-specific-performance-1543591",
+    "https://jsalaw.com/wp-content/uploads/2023/05/JSA-Prism-Dispute-Resolution-April-2023-Gaddipati.Final0813.pdf",
+    "https://www.legitquest.com/case/smt-chandranidead-by-lrs-v-smt-kamal-rani-dead-by-lrs/13D5",
+    "https://api.sci.gov.in/supremecourt/2018/46308/46308_2018_Judgement_02-Apr-2019.pdf",
+    "https://barandbench.com/news/one-sided-clauses-constitute-unfair-trade-practice-under-section-2r-of-consumer-protection-act-supreme-court",
+    "https://www.barandbench.com/law-firms/view-point/balancing-the-bargain-judicial-scrutiny-of-unfair-contract-terms",
+    "https://lddashboard.legislative.gov.in/sites/default/files/A2016-16_0.pdf",
+    "https://mohua.gov.in/upload/uploadfiles/files/FAQs-on-RERA(1).pdf",
+    "https://www.jsalaw.com/wp-content/uploads/2025/02/JSA-Prism-Real-Estate-February-2025-Maharashtra-Stamp-Act.Final_.pdf",
+    "https://www.casemine.com/commentary/in/agreement-to-sell-with-possession-deemed-a-conveyance-for-stamp-duty/view",
+    "https://www.verdictum.in/court-updates/supreme-court/acquisition-of-possessory-rights-requires-payment-of-stamp-duty-2025-insc-213-ramesh-mishrimal-jain-v-avinash-vishwanath-patne-1568267",
+    "https://www.barandbench.com/view-point/stamp-duty-payable-on-instrument-not-on-transaction-observes-supreme-court",
+    "https://www.latestlaws.com/bare-acts/central-acts-rules/section-53a-tpa-part-performance-/",
+    "https://www.taxmann.com/post/blog/section-393-income-tax-act-2025-tds",
+    "https://www.taxmann.com/post/blog/tds-on-purchase-of-property-form-141",
+    "https://www.incometaxindia.gov.in/w/section-185-77",
+    "https://www.incometaxindia.gov.in/w/mode-of-receipts-and-payments",
+    "https://www.amsshardul.com/wp-content/uploads/2026/05/Purchasing-and-Selling-Commercial-Real-Estate-Overview-India.pdf",
+    "https://housing.com/news/can-a-seller-back-off-from-a-property-deal-what-happens-to-the-token-money",
+    "https://sudhirrao.com/insights/can-buyer-force-seller-to-complete-property-sale-after-token",
+    "https://www.lawyersclubindia.com/forum/token-advance-amount-not-returned-222402.asp",
+    "https://www.landeed.com/post/sale-agreement-vs-property-registration-india",
+    "https://housing.com/news/agreement-sale-versus-sale-deed-main-differences/",
+    "https://wildy.com/isbn/9788131252291/pollock-and-mulla-the-indian-contract-and-specific-relief-acts-15th-ed-hardback-2-vols-lexisnexis-india",
+    "https://lawbookshop.net/pollock-mulla-specific-relief-act-1963-namit-saxena-sonali-chopra.html"
+  ]
+}

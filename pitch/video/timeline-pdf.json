@@ -1,0 +1,36 @@
+{
+  "app": "http://127.0.0.1:8791/",
+  "engines": {
+    "rules": true,
+    "spelling": true,
+    "parser": true,
+    "grammar": true,
+    "neural": true,
+    "ready": true
+  },
+  "duration": 30.04,
+  "frames": 1054,
+  "timeline": [
+    {
+      "t": 3.86,
+      "id": "upload",
+      "what": "upload the PDF"
+    },
+    {
+      "t": 7.79,
+      "id": "result",
+      "what": "what changed"
+    },
+    {
+      "t": 15.53,
+      "id": "compare",
+      "what": "before / after pages"
+    },
+    {
+      "t": 26.23,
+      "id": "end",
+      "what": "closing card"
+    }
+  ],
+  "log": []
+}

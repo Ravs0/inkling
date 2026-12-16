@@ -1,0 +1,597 @@
+{
+  "slug": "loan-agreement",
+  "name": "Loan Agreement",
+  "aliases": [
+    "loan agreement",
+    "term loan agreement",
+    "loan facility agreement",
+    "friendly loan agreement",
+    "inter-corporate loan agreement",
+    "intercorporate loan agreement",
+    "unsecured loan agreement",
+    "secured loan agreement",
+    "personal loan agreement",
+    "agreement for loan",
+    "deed of loan",
+    "loan deed"
+  ],
+  "learned_on": "2026-12-01",
+  "what_it_is": "A loan agreement records a contract under which a Lender advances a sum of money to a Borrower who promises to repay it, usually with interest, on agreed dates. Under Indian law it is a contract governed by the Indian Contract Act, 1872 (offer, acceptance, lawful consideration and object); interest is consideration for the use of money. It fixes the principal, disbursement, interest and how it is computed, the repayment schedule, prepayment, default charges, events of default and acceleration, representations and covenants, any security (which is usually created by a separate hypothecation, pledge, mortgage or guarantee document) and dispute resolution. Unlike a promissory note, which is a bare negotiable promise to pay, a loan agreement carries the whole bargain and the lender's remedies.",
+  "when_used": "Used for friendly and family loans between individuals, director and promoter loans to their companies, inter-corporate loans within groups, loans by NBFCs and banks (term loans, working capital and business loans, usually on the lender's standard form plus a Key Facts Statement), digital and fintech lending, vendor and employee loans and quasi-equity bridge funding. Private individuals use it to create proof of the debt for a recovery suit or s.138 cheque case; companies use it to meet Companies Act approvals and deposit rules; regulated lenders must also follow RBI fair-practice, KFS, penal-charges and digital-lending directions.",
+  "governing_law": [
+    {
+      "law": "Indian Contract Act, 1872, ss.2, 10, 23",
+      "point": "A loan is an ordinary contract: it needs free consent, competent parties and a lawful object. A loan for an unlawful purpose (for example funding a prohibited activity) is void under s.23 and cannot be recovered."
+    },
+    {
+      "law": "Indian Contract Act, 1872, ss.73-74",
+      "point": "Default interest, penal charges and fixed sums on breach are tested under s.74: the lender recovers only reasonable compensation up to the stated sum. The Supreme Court now also asks whether the stipulation protects a legitimate interest proportionately (BPL v Morgan Securities, SC 2025)."
+    },
+    {
+      "law": "Usurious Loans Act, 1918, s.3",
+      "point": "A court may reopen a transaction and relieve the debtor where interest is excessive and the transaction substantially unfair. State money-lending statutes add rate ceilings and licensing."
+    },
+    {
+      "law": "State Money-Lenders Acts (e.g. Maharashtra Money-Lending (Regulation) Act 2014, Bengal Money-Lenders Act 1940, Karnataka, Tamil Nadu and Gujarat Acts)",
+      "point": "A person in the business of money-lending needs a licence; some Acts bar a decree, or require dismissal of a suit, by an unlicensed lender, and many cap interest. Occasional friendly loans are usually outside the definition, but a lender who lends habitually is caught."
+    },
+    {
+      "law": "Indian Stamp Act, 1899 and State Stamp Acts",
+      "point": "A loan agreement, bond or promissory note must be stamped at the rate of the state of execution (duty varies widely). Unstamped instruments are inadmissible until duty and penalty are paid but are not void (In re Interplay between Arbitration Agreements and Stamp Act, SC 7-judge bench, 2023)."
+    },
+    {
+      "law": "Registration Act, 1908, s.17 and Transfer of Property Act, 1882, s.58-59",
+      "point": "The loan agreement itself need not be registered, but a mortgage securing it must be (except a mortgage by deposit of title deeds in notified towns). Keep security documents separate and properly executed."
+    },
+    {
+      "law": "Limitation Act, 1963, Articles 19, 21, 35 and ss.18-19",
+      "point": "A suit for money lent must usually be filed within three years (from the loan, or from the fixed repayment date where one is agreed); a written signed acknowledgment or a part payment evidenced in writing starts a fresh period."
+    },
+    {
+      "law": "Negotiable Instruments Act, 1881, ss.138-142",
+      "point": "Post-dated cheques for repayment give a criminal remedy if dishonoured, but only for a legally enforceable debt existing at presentation; part payments must be endorsed on the cheque before it is presented (Dashrathbhai Patel, SC 2022). Notice within 30 days of dishonour, complaint within one month after the 15-day payment window."
+    },
+    {
+      "law": "Companies Act, 2013, ss.73-76 and Companies (Acceptance of Deposits) Rules, 2014; ss.185-186",
+      "point": "Money received by a company from a director is not a deposit only if the director declares in writing it is not borrowed funds; loans from other persons may be deposits. A company lending to a director or a director-interested entity must satisfy s.185 (special resolution, use for principal business), and inter-corporate loans above 60% of capital plus free reserves or 100% of free reserves need a special resolution and interest at least the government security yield (s.186)."
+    },
+    {
+      "law": "Income-tax Act, 2025 (ss.185, 188; corresponding to ss.269SS/269T of the 1961 Act)",
+      "point": "Loans or deposits of INR 20,000 or more must be taken and repaid only by account-payee cheque, draft or electronic banking channel; breach attracts a penalty equal to the amount. Interest paid by companies and firms attracts TDS. Verify section numbers against the official text of the 2025 Act."
+    },
+    {
+      "law": "RBI directions for regulated lenders: Fair Lending Practice - Penal Charges (18 Aug 2023), Key Facts Statement (15 Apr 2024), Digital Lending Directions 2025 (8 May 2025)",
+      "point": "Banks and NBFCs must levy penalties as reasonable penal charges, not as penal interest added to the rate, never capitalise them, disclose them in the agreement and KFS, give an annual percentage rate in a standard KFS before signing, apply rate changes prospectively and, for digital loans, route funds directly between lender and borrower."
+    },
+    {
+      "law": "Insolvency and Bankruptcy Code, 2016, ss.5(8), 7; SARFAESI Act, 2002",
+      "point": "A loan disbursed against the time value of money is a financial debt; a financial creditor can start CIRP against a corporate borrower on default of INR 1 crore or more. Banks and notified NBFCs can enforce security without court under SARFAESI."
+    },
+    {
+      "law": "Digital Personal Data Protection Act, 2023 and DPDP Rules, 2025",
+      "point": "Borrower KYC, credit and contact data are personal data: collection needs a lawful purpose and notice, and lenders must not use borrower contacts or photos for recovery harassment."
+    }
+  ],
+  "essential_variables": [
+    {
+      "item": "Parties and capacity",
+      "why": "A minor's or unauthorised signatory's promise is unenforceable, and corporate borrowing needs board authority (and shareholder approval above s.180(1)(c) limits).",
+      "look_for": "Full legal names, PAN/CIN, addresses, and a board resolution or authority recited for any company or LLP party."
+    },
+    {
+      "item": "Principal amount and disbursement",
+      "why": "The lender must prove the money actually reached the borrower; disputes often turn on whether a tranche was paid.",
+      "look_for": "Amount in figures and words, tranches with dates, conditions precedent, and disbursement only by bank transfer to a named account with UTR references acknowledged."
+    },
+    {
+      "item": "Purpose and end-use",
+      "why": "Unlawful purposes void the loan; s.185 loans must fund the principal business; regulated lenders track end-use.",
+      "look_for": "A specific purpose, a covenant to use funds only for it and a right to ask for utilisation evidence."
+    },
+    {
+      "item": "Interest rate and computation",
+      "why": "Ambiguity about simple versus compound, day count or rests leads to recalculation fights; excessive rates invite Usurious Loans Act relief or state caps.",
+      "look_for": "A stated rate per annum, simple or compounded with the rest period, day-count basis, due dates, and for floating rates the benchmark and reset rule; stay within any state money-lending cap."
+    },
+    {
+      "item": "Repayment schedule",
+      "why": "Fixes when the debt falls due, which also starts limitation and defines default.",
+      "look_for": "An amortisation schedule or bullet date, EMI amount, appropriation order (charges, interest, principal) and treatment of holidays."
+    },
+    {
+      "item": "Prepayment",
+      "why": "Borrowers want to refinance; lenders want their yield. RBI bars foreclosure charges on floating-rate loans to individuals for non-business purposes.",
+      "look_for": "A right to prepay on short notice, any fee stated as a modest percentage, and no fee where regulation forbids it."
+    },
+    {
+      "item": "Default interest and penal charges",
+      "why": "The most litigated term: penalties above reasonable compensation are cut down under s.74, and regulated lenders may not compound penal charges.",
+      "look_for": "A modest additional rate on overdue amounts only, from the due date to payment, not capitalised, and disclosed up front."
+    },
+    {
+      "item": "Events of default",
+      "why": "They decide when the lender can accelerate and enforce; vague triggers give the lender a hair trigger.",
+      "look_for": "Non-payment after a short grace period, breach after a cure period, false representation, insolvency, cross-default above a threshold and an objective material adverse effect test."
+    },
+    {
+      "item": "Acceleration and remedies",
+      "why": "Without an express acceleration clause the lender can only sue for instalments already due.",
+      "look_for": "Written notice making the outstanding amount immediately due and payable, and a clear list of remedies including enforcement of security."
+    },
+    {
+      "item": "Security and guarantee",
+      "why": "An unsecured lender ranks behind secured creditors in insolvency; security needs its own perfected documents.",
+      "look_for": "Reference to separate hypothecation, pledge, mortgage or guarantee deeds, CERSAI and ROC filings (charge registration within 30 days for companies), and release on repayment."
+    },
+    {
+      "item": "Representations, warranties and covenants",
+      "why": "They give the lender information rights and early-warning defaults.",
+      "look_for": "Authority, no conflicting agreements, no litigation, financial statements, negative pledge and information covenants proportionate to the loan size."
+    },
+    {
+      "item": "Mode of payment and tax",
+      "why": "Cash loans of INR 20,000 or more breach the Income-tax Act and weaken proof; TDS on interest must be handled.",
+      "look_for": "Banking-channel-only disbursement and repayment, and a gross-up or TDS mechanism with certificates."
+    },
+    {
+      "item": "Stamp duty and execution",
+      "why": "Under-stamped agreements cannot be relied on in court until duty and penalty are paid.",
+      "look_for": "Correct state stamp duty paid (e-stamp), both parties signing every page, two witnesses, and a statement of who bears the duty."
+    },
+    {
+      "item": "Dispute resolution and jurisdiction",
+      "why": "One-sided arbitrator appointment clauses are invalid, and small borrowers may need a court forum.",
+      "look_for": "Arbitration with a neutral appointing mechanism (or an institution), seat stated, or a named court with jurisdiction; Indian governing law."
+    },
+    {
+      "item": "Regulatory compliance (if lender is a company or regulated entity)",
+      "why": "Companies Act and RBI breaches can make the transaction illegal or penal for officers.",
+      "look_for": "Ss.185/186 approvals, deposit-rule declaration by director-lenders, KFS and APR for retail loans, and Digital Lending Directions compliance where an app or LSP is used."
+    }
+  ],
+  "sides": {
+    "parties": [
+      {
+        "name": "Lender",
+        "wants": [
+          "A clear acknowledgment that the money was received",
+          "Interest and default interest that will survive a s.74 challenge",
+          "Wide events of default with cross-default and a MAE trigger",
+          "Acceleration and enforcement without long cure periods",
+          "Security and personal guarantees from promoters",
+          "Post-dated cheques and an ECS/NACH mandate",
+          "Information covenants and end-use checks",
+          "A fast forum: arbitration or a commercial court near the lender"
+        ]
+      },
+      {
+        "name": "Borrower",
+        "wants": [
+          "Low, simple interest with no hidden charges",
+          "Freedom to prepay without fee",
+          "Grace and cure periods before default",
+          "An objective, high-threshold material adverse effect test or none",
+          "No penal charges capitalised or compounded",
+          "Security released promptly on repayment and limited personal guarantees",
+          "Rate changes only prospectively and on notice",
+          "A neutral arbitrator and a convenient forum"
+        ]
+      }
+    ]
+  },
+  "pros_cons": {
+    "pros": [
+      "Creates documentary proof of the debt and its terms, defeating a later claim that the money was a gift or investment",
+      "Fixes interest, schedule and default triggers, reducing disputes",
+      "Supports summary suits (Order XXXVII CPC), s.138 cheque complaints, arbitration and IBC proceedings",
+      "Lets companies evidence compliance with deposit rules and ss.185/186",
+      "Keeps a clean audit and tax trail for interest income and expense"
+    ],
+    "cons": [
+      "Stamp duty is payable and varies by state; under-stamping blocks reliance in court",
+      "High rates or harsh penalties can be cut down by courts or regulators",
+      "State money-lending licensing can bar recovery by habitual private lenders",
+      "Security needs separate documents, registration and filings",
+      "Personal guarantees and wide default clauses can expose promoters heavily"
+    ]
+  },
+  "red_flags": [
+    {
+      "id": "penal-interest-compounded",
+      "sev": "risk",
+      "title": "Penal interest or charges compounded or capitalised",
+      "detail": "Penal interest cannot be capitalised (Central Bank of India v Ravindra, SC 2001) and RBI forbids interest on penal charges. State that penal charges are simple, on overdue amounts only, and never added to principal.",
+      "law": "Contract Act s.74; Central Bank of India v Ravindra (SC 2001); RBI Penal Charges circular 2023",
+      "pattern": "\\bpenal\\s+(?:interest|charges?)\\s+(?:shall|will|may)\\s+(?:also\\s+)?(?:be\\s+)?(?:compounded|capitali[sz]ed|added\\s+to\\s+the\\s+(?:principal|outstanding))",
+      "example": "Penal interest shall be compounded monthly until payment."
+    },
+    {
+      "id": "unilateral-rate-change",
+      "sev": "risk",
+      "title": "Lender may change interest rate without notice",
+      "detail": "A unilateral, unnotified rate increase is unfair; regulated lenders must apply changes prospectively with notice. Fix the rate, or tie floating rates to a named benchmark with written notice and an exit right.",
+      "law": "RBI Fair Practices Code; KFS circular 2024; Contract Act s.29 (uncertainty)",
+      "pattern": "\\b(?:lender|bank|company)\\s+may\\s+(?:at\\s+any\\s+time\\s+)?(?:revise|change|increase|vary|alter)\\s+the\\s+(?:rate\\s+of\\s+interest|interest\\s+rate)[^.]{0,80}\\bwithout\\s+(?:any\\s+)?(?:prior\\s+)?notice",
+      "example": "The Lender may revise the rate of interest at any time without notice to the Borrower."
+    },
+    {
+      "id": "cash-loan",
+      "sev": "risk",
+      "title": "Loan given or repaid in cash",
+      "detail": "Loans of INR 20,000 or more must move through banking channels (Income-tax Act 2025 ss.185/188, formerly ss.269SS/269T); cash also makes the disbursement hard to prove. Require bank transfer only.",
+      "law": "Income-tax Act, 2025, ss.185, 188 and penalty provisions",
+      "pattern": "\\b(?:disburs|advanc|repa|paid|given|lent)\\w*\\s+(?:the\\s+(?:said\\s+)?(?:loan|amount|principal|sum)\\s+)?(?:entirely\\s+|wholly\\s+)?in\\s+cash\\b",
+      "example": "The Loan shall be disbursed in cash on the date of signing."
+    },
+    {
+      "id": "blank-cheques",
+      "sev": "risk",
+      "title": "Blank or undated signed cheques as security",
+      "detail": "Blank cheques invite misuse and s.138 disputes over the amount actually due; part payments must be endorsed before presentation. Use dated post-dated cheques for each instalment or a NACH mandate.",
+      "law": "NI Act ss.20, 56, 138; Dashrathbhai Patel v Hitesh Patel (SC 2022)",
+      "pattern": "\\b(?:blank|undated)\\s+(?:signed\\s+)?cheques?\\b",
+      "example": "The Borrower shall hand over five blank signed cheques as security."
+    },
+    {
+      "id": "subjective-mac",
+      "sev": "check",
+      "title": "Material adverse change in the lender's sole opinion",
+      "detail": "A MAC/MAE defined by the lender's sole opinion lets it call a default at will. Use an objective test tied to ability to pay, with notice and a chance to respond.",
+      "law": "Contract Act ss.29, 73; market practice",
+      "pattern": "\\bmaterial\\s+adverse\\s+(?:change|effect)\\b[^.]{0,200}\\b(?:sole|absolute|exclusive)\\s+(?:opinion|discretion|judgment)",
+      "example": "Material Adverse Effect means any event which in the sole opinion of the Lender may affect the Borrower."
+    },
+    {
+      "id": "very-high-rate",
+      "sev": "check",
+      "title": "Very high interest rate",
+      "detail": "Rates of 40% a year or more (or 3% a month or more) risk relief under the Usurious Loans Act and state money-lending caps unless the lender is regulated and the commercial context justifies it (BPL v Morgan upheld 36% between commercial parties). Check the applicable state ceiling.",
+      "law": "Usurious Loans Act 1918 s.3; State Money-Lenders Acts; BPL v Morgan Securities (SC 2025)",
+      "pattern": "\\b(?:[4-9]\\d|\\d{3,})(?:\\.\\d+)?\\s*%\\s*(?:per\\s+annum|p\\.?\\s?a\\.?|a\\s+year)|\\b(?:[3-9]|\\d{2,})(?:\\.\\d+)?\\s*%\\s*(?:per\\s+month|p\\.?\\s?m\\.?|a\\s+month)",
+      "example": "The Borrower shall pay interest at 5% per month on the principal."
+    },
+    {
+      "id": "waiver-of-notice-defences",
+      "sev": "check",
+      "title": "Borrower waives all notice and defences",
+      "detail": "Blanket waivers of notice and defences are read narrowly and look oppressive; statutory notices (s.138 NI Act, SARFAESI s.13(2), RBI recovery norms) cannot be waived. Keep a written demand notice and cure period.",
+      "law": "Contract Act s.23; NI Act s.138(b); SARFAESI s.13(2)",
+      "pattern": "\\bborrower\\s+(?:hereby\\s+)?(?:irrevocably\\s+)?waives?\\s+(?:any\\s+and\\s+all\\s+|all\\s+|any\\s+|his\\s+|her\\s+|its\\s+)?(?:rights?\\s+to\\s+)?(?:notice|defen[cs]es?)",
+      "example": "The Borrower hereby waives all defences and any right to notice."
+    },
+    {
+      "id": "sale-as-security",
+      "sev": "risk",
+      "title": "Sale deed or agreement to sell taken as security",
+      "detail": "Taking an agreement to sell or sale deed as collateral for a loan is a disguised mortgage; courts treat it as a mortgage, restrict clogs on redemption, and it may also breach stamp and registration law. Create a proper registered mortgage instead.",
+      "law": "TPA ss.58(c), 60; Registration Act s.17",
+      "pattern": "\\b(?:sale\\s+deed|agreement\\s+(?:to|for)\\s+sale|agreement\\s+to\\s+sell)\\b[^.]{0,100}\\bas\\s+(?:security|collateral)\\b",
+      "example": "The Borrower shall execute an agreement to sell the flat as security for the Loan."
+    },
+    {
+      "id": "multiple-of-principal",
+      "sev": "risk",
+      "title": "Default sum fixed as a multiple of the loan",
+      "detail": "Paying double or twice the principal on default is a classic penalty: only reasonable compensation is recoverable under s.74. Use a modest default rate on overdue amounts.",
+      "law": "Contract Act s.74; Kailash Nath Associates v DDA (SC 2015)",
+      "pattern": "\\b(?:double|twice|two\\s+times|three\\s+times|treble)\\s+the\\s+(?:loan|principal)(?:\\s+amount)?\\b",
+      "example": "On default the Borrower shall pay double the loan amount as penalty."
+    },
+    {
+      "id": "lender-appoints-arbitrator",
+      "sev": "risk",
+      "title": "Lender alone appoints the sole arbitrator",
+      "detail": "A party interested in the outcome cannot unilaterally appoint a sole arbitrator (Perkins Eastman, SC 2019; CORE v ECI-SPIC, SC Constitution Bench 2024). Use an institution or mutual appointment with court fallback under s.11.",
+      "law": "Arbitration and Conciliation Act 1996 ss.11, 12(5) and Seventh Schedule",
+      "pattern": "\\b(?:sole\\s+)?arbitrator\\s+(?:shall\\s+be\\s+|to\\s+be\\s+)?(?:appointed|nominated)\\s+(?:solely\\s+|exclusively\\s+)?by\\s+the\\s+(?:lender|bank)\\b|\\b(?:lender|bank)\\s+(?:shall|may)\\s+(?:alone\\s+|solely\\s+)?(?:appoint|nominate)\\s+(?:a\\s+|the\\s+)?sole\\s+arbitrator",
+      "example": "Disputes shall be referred to a sole arbitrator appointed by the Lender."
+    },
+    {
+      "id": "no-cure-period",
+      "sev": "check",
+      "title": "Default without any grace or cure period",
+      "detail": "Instant default on any breach, however trivial, gives the lender a hair trigger to accelerate. Add a short grace period for payment and a cure period for other breaches.",
+      "law": "Market practice; Contract Act s.39",
+      "pattern": "\\bwithout\\s+(?:any\\s+)?(?:grace|cure)\\s+period\\b|\\bno\\s+(?:grace|cure)\\s+period\\s+shall\\b",
+      "example": "Any breach shall be an Event of Default without any grace period."
+    }
+  ],
+  "required_clauses": [
+    {
+      "id": "principal",
+      "title": "Loan amount",
+      "detail": "States the principal advanced, the core of the bargain.",
+      "pattern": "\\b(?:loan|principal|sum)\\s+(?:amount\\s+)?of\\s+(?:INR|Rs\\.?|₹)\\s?[\\d,]+",
+      "example": "The Lender agrees to advance a loan of INR 25,00,000 to the Borrower."
+    },
+    {
+      "id": "interest",
+      "title": "Interest rate",
+      "detail": "Fixes the rate and basis of interest; without it only statutory or court-awarded interest is available.",
+      "pattern": "\\binterest\\s+(?:at\\s+(?:the\\s+rate\\s+of\\s+|a\\s+(?:fixed\\s+)?rate\\s+of\\s+)?|@\\s*)\\d+(?:\\.\\d+)?\\s*%",
+      "example": "The Loan shall carry interest at 12% per annum."
+    },
+    {
+      "id": "repayment",
+      "title": "Repayment schedule",
+      "detail": "Sets due dates; drives default and limitation.",
+      "pattern": "\\brepa(?:y|id|yable|yment)\\b[^.]{0,150}\\b(?:instal+ments?|EMIs?|on\\s+or\\s+before|schedule)\\b",
+      "example": "The Borrower shall repay the Loan in 24 equal monthly instalments."
+    },
+    {
+      "id": "purpose",
+      "title": "Purpose and end-use",
+      "detail": "Shows a lawful object and supports end-use covenants and s.185 compliance.",
+      "pattern": "\\bpurpose\\s+of\\s+the\\s+loan\\b|\\b(?:use|utili[sz]e)\\s+the\\s+loan\\s+(?:only|solely|exclusively)\\b",
+      "example": "The Borrower shall use the Loan only for working capital."
+    },
+    {
+      "id": "prepayment",
+      "title": "Prepayment",
+      "detail": "Lets the borrower repay early on stated terms.",
+      "pattern": "\\bprepa(?:y|yment|id)\\b",
+      "example": "The Borrower may prepay the Loan on 15 days' notice."
+    },
+    {
+      "id": "events-of-default",
+      "title": "Events of default",
+      "detail": "Defines when the lender's remedies arise.",
+      "pattern": "\\bevents?\\s+of\\s+default\\b",
+      "example": "Each of the following is an Event of Default."
+    },
+    {
+      "id": "acceleration",
+      "title": "Acceleration",
+      "detail": "Without it the lender can sue only for instalments already due.",
+      "pattern": "\\baccelerat\\w+|\\bimmediately\\s+due\\s+and\\s+payable\\b",
+      "example": "The Lender may declare all amounts immediately due and payable."
+    },
+    {
+      "id": "default-charge",
+      "title": "Default interest or penal charge disclosed",
+      "detail": "Penalties must be stated up front and kept reasonable.",
+      "pattern": "\\b(?:default|penal|additional)\\s+(?:interest|charges?)\\b",
+      "example": "Overdue amounts carry default interest of 2% per annum."
+    },
+    {
+      "id": "banking-channel",
+      "title": "Payment through banking channels",
+      "detail": "Proves disbursement and repayment and complies with the Income-tax Act cash-loan bar.",
+      "pattern": "\\b(?:bank\\s+transfer|NEFT|RTGS|IMPS|account\\s+payee\\s+cheque|banking\\s+channels?)\\b",
+      "example": "All payments shall be made by bank transfer (NEFT/RTGS)."
+    },
+    {
+      "id": "representations",
+      "title": "Representations and warranties",
+      "detail": "Gives the lender a default trigger if the borrower's statements were untrue.",
+      "pattern": "\\brepresents?\\s+and\\s+warrants?\\b",
+      "example": "The Borrower represents and warrants that it has full authority."
+    },
+    {
+      "id": "dispute-resolution",
+      "title": "Governing law and dispute resolution",
+      "detail": "Chooses Indian law and a neutral forum.",
+      "pattern": "\\b(?:arbitration|exclusive\\s+jurisdiction|jurisdiction\\s+of\\s+the\\s+courts?)\\b",
+      "example": "Disputes shall be settled by arbitration seated in Mumbai."
+    },
+    {
+      "id": "stamp-duty",
+      "title": "Stamp duty",
+      "detail": "Allocates and evidences stamp duty so the agreement is admissible.",
+      "pattern": "\\bstamp\\s+duty\\b",
+      "example": "The Borrower shall bear the stamp duty on this Agreement."
+    },
+    {
+      "id": "notices",
+      "title": "Notices",
+      "detail": "Fixes how demand and default notices are served; needed for acceleration and s.138 proof.",
+      "pattern": "\\bnotices?\\b[^.]{0,100}\\b(?:in\\s+writing|e-?mail|registered\\s+post|address)\\b",
+      "example": "Notices shall be in writing and sent by email and registered post."
+    }
+  ],
+  "drafting_tips": [
+    "Disburse only by bank transfer to a named borrower account and have the borrower acknowledge receipt with the UTR number in the agreement or a schedule.",
+    "State the interest rate per annum, whether simple or compound, the rest period and the day-count basis; never leave interest 'as agreed'.",
+    "Keep default interest modest (typically 1-2% per annum above the contract rate) on overdue amounts only, from due date to payment, and say expressly it will not be capitalised.",
+    "For a concessional rate, draft it as a discount that is lost on default rather than as a penalty added on default; BPL v Morgan (SC 2025) upheld that structure between commercial parties.",
+    "Give a short payment grace period (3-7 days) and a 15-30 day cure period for curable non-payment breaches before an Event of Default arises.",
+    "Define material adverse effect objectively by reference to the borrower's ability to pay, not the lender's opinion, and set a monetary threshold for cross-default.",
+    "Create security by separate, properly stamped and registered documents, file charges with the ROC within 30 days and with CERSAI, and promise release within a fixed time after repayment.",
+    "Take dated post-dated cheques per instalment or a NACH mandate, never blank cheques, and record any part payment on the cheque before presenting it.",
+    "For companies, recite the board resolution and any ss.180, 185 or 186 special resolution, and take the director's written declaration that funds are not borrowed (Deposit Rules).",
+    "Use institutional or mutually appointed arbitration with a stated seat; never let the lender alone appoint the sole arbitrator.",
+    "Pay the correct state stamp duty on execution (e-stamp) and record who bears it; check the state money-lending Act if the lender lends regularly.",
+    "For regulated lenders, attach the Key Facts Statement with the APR, list all charges, and state that rate or charge changes apply prospectively after notice.",
+    "Add an acknowledgment-of-debt clause in each annual statement or confirmation to keep limitation running under s.18 of the Limitation Act."
+  ],
+  "clean_example": "LOAN AGREEMENT. This Agreement is made at Mumbai on 1 December 2026 between ABC Capital Private Limited (the Lender) and XYZ Foods Private Limited (the Borrower). 1. Loan. The Lender agrees to advance a loan of INR 25,00,000 to the Borrower by bank transfer (NEFT/RTGS) to the Borrower's current account, and the Borrower acknowledges receipt on the date recorded in Schedule 1. 2. Purpose of the Loan. The Borrower shall use the Loan only for working capital of its food processing business. 3. Interest. The Loan shall carry simple interest at 12% per annum, computed on the daily outstanding balance on a 365-day basis and payable monthly. 4. Repayment. The Borrower shall repay the Loan in 24 equal monthly instalments on or before the 5th day of each month as set out in Schedule 2. All payments shall be made through banking channels. 5. Prepayment. The Borrower may prepay the Loan in whole or in part on 15 days' written notice without any fee. 6. Default interest. Any amount not paid within 5 days of its due date shall carry default interest of 2% per annum above the contract rate from the due date until payment; default interest is simple and shall not be capitalised. 7. Representations. The Borrower represents and warrants that it is duly incorporated, that its board has approved this borrowing, and that no litigation threatens its ability to repay. 8. Events of Default. Each of the following is an Event of Default: (a) non-payment of any amount within 5 days of its due date; (b) breach of any other obligation not remedied within 30 days of written notice; (c) any representation proving materially untrue; (d) the admission of insolvency proceedings against the Borrower. 9. Remedies. On an Event of Default that is continuing, the Lender may by written notice declare the outstanding Loan, accrued interest and other amounts immediately due and payable and enforce the security under the Deed of Hypothecation of even date. 10. Stamp duty. The Borrower shall bear the stamp duty payable on this Agreement and the security documents. 11. Notices. All notices shall be in writing and sent by email and registered post to the addresses in Schedule 3. 12. Governing law and disputes. This Agreement is governed by the laws of India. Disputes shall be settled by arbitration seated in Mumbai before a sole arbitrator appointed by mutual agreement of the Parties, failing which under section 11 of the Arbitration and Conciliation Act, 1996.",
+  "cases": [
+    {
+      "name": "Central Bank of India v Ravindra",
+      "citation": "Supreme Court (Constitution Bench), 2001, (2002) 1 SCC 367",
+      "point": "Interest capitalised on periodic rests as agreed or as per banking practice becomes part of the principal, so compound interest is valid where contracted; penal interest cannot be capitalised. Pendente lite and post-decree interest under s.34 CPC is in the court's discretion regardless of the contract."
+    },
+    {
+      "name": "BPL Ltd v Morgan Securities and Credits Pvt Ltd",
+      "citation": "Supreme Court, 4 December 2025, 2025 INSC 1380",
+      "point": "Upheld an arbitral award applying a 36% contractual rate with monthly rests where a 22.5% concessional rate was lost on default; withdrawal of a concession is a commercial incentive, not a penalty, and a commercial borrower who agreed the rate cannot later call it unconscionable. The Court drew on the legitimate interest and proportionality test for penalty clauses."
+    },
+    {
+      "name": "Small Scale Industrial Manufacturers Association v Union of India (loan moratorium case)",
+      "citation": "Supreme Court, 23 March 2021",
+      "point": "No interest on interest, compound or penal interest could be charged for the RBI COVID moratorium period because non-payment then was not wilful; amounts collected had to be refunded or adjusted. Penal interest presupposes a culpable default."
+    },
+    {
+      "name": "Dashrathbhai Trikambhai Patel v Hitesh Mahendrabhai Patel",
+      "citation": "Supreme Court, 11 October 2022",
+      "point": "Where the borrower part-paid after issuing a security cheque, the cheque had to be endorsed with the part payment before presentation; presenting it for the full sum made the notice omnibus and no s.138 offence arose, because the sum was not a legally enforceable debt on presentation."
+    },
+    {
+      "name": "In re Interplay between Arbitration Agreements under the Arbitration Act 1996 and the Indian Stamp Act 1899",
+      "citation": "Supreme Court (7-judge bench), 13 December 2023, 2023 INSC 1066",
+      "point": "An unstamped or under-stamped agreement is not void; it is inadmissible in evidence until the defect is cured by paying duty and penalty, and an arbitration clause in it can still be acted upon."
+    },
+    {
+      "name": "Swiss Ribbons Pvt Ltd v Union of India",
+      "citation": "Supreme Court, 2019, (2019) 4 SCC 17",
+      "point": "Upheld the IBC's distinction between financial and operational creditors; a lender of money against the time value of money is a financial creditor who can trigger insolvency on proof of default."
+    },
+    {
+      "name": "Central Organisation for Railway Electrification v ECI-SPIC-SMO-MCML (JV)",
+      "citation": "Supreme Court (Constitution Bench), 8 November 2024",
+      "point": "A clause allowing one party unilaterally to appoint a sole arbitrator, or to control a panel, breaches equal treatment and is invalid; relevant to lender-drafted arbitration clauses."
+    }
+  ],
+  "reading": [
+    {
+      "title": "International Loans, Bonds, Guarantees, Legal Opinions (Law and Practice of International Finance series)",
+      "author": "Philip R. Wood",
+      "why": "The standard practitioner treatment of loan-agreement clauses, explaining the commercial reason behind each term and how markets negotiate them.",
+      "key_ideas": [
+        "Every loan clause either protects the lender's money, its return or its exit; read the document by asking which",
+        "Events of default are early-warning tools as much as enforcement rights, so cross-default and MAC triggers need thresholds",
+        "Representations are snapshots and covenants are continuing promises; both feed into default"
+      ]
+    },
+    {
+      "title": "The Law of Loan Agreements and Syndicated Lending",
+      "author": "Andrew McKnight and Rafal Zakrzewski",
+      "why": "An accessible clause-by-clause guide to English-law loan agreements (the model for most Indian bank forms) and the case law on interpretation.",
+      "key_ideas": [
+        "Conditions precedent, representations, covenants and default work together as a credit-control system",
+        "Penalty doctrine now asks whether a term protects a legitimate interest proportionately",
+        "Waiver and election issues arise when a lender keeps lending after knowing of a default"
+      ]
+    },
+    {
+      "title": "How to Negotiate Eurocurrency Loan Agreements",
+      "author": "Lee C. Buchheit",
+      "why": "A short, witty classic on the negotiating dynamics of loan terms from both sides of the table.",
+      "key_ideas": [
+        "Borrowers should negotiate thresholds, grace periods and materiality qualifiers rather than delete clauses outright",
+        "Lender boilerplate often protects against risks that do not apply to the particular deal",
+        "Clarity on mechanics (payments, interest periods, notices) prevents more disputes than clever drafting"
+      ]
+    },
+    {
+      "title": "Tannan's Banking Law and Practice in India",
+      "author": "M.L. Tannan (revised by C.R. Datta and S.K. Kataria)",
+      "why": "The leading Indian reference on lending practice, securities, guarantees, RBI regulation and recovery law.",
+      "key_ideas": [
+        "Indian lending combines Contract Act principles with RBI directions and special recovery statutes",
+        "Security must be created and perfected correctly (hypothecation, pledge, mortgage, charge filing) to be worth anything",
+        "Documentation lapses and limitation are common reasons banks lose recovery cases"
+      ]
+    },
+    {
+      "title": "Pollock and Mulla: The Indian Contract and Specific Relief Acts",
+      "author": "Pollock and Mulla (LexisNexis, current edition)",
+      "why": "The authoritative commentary on ss.23, 73-74 and consideration, which govern enforceability of interest, default and penalty clauses.",
+      "key_ideas": [
+        "Section 74 caps recovery at reasonable compensation up to the stipulated sum, without proof of exact loss",
+        "A stipulation for increased interest from the date of default may be a penalty",
+        "Unlawful object or consideration voids the whole loan, not just the offending clause"
+      ]
+    }
+  ],
+  "discussion_notes": [
+    {
+      "source": "LawRato: How to recover money or a friendly loan from a friend",
+      "url": "https://lawrato.com/indian-kanoon/recovery-law/how-to-recover-money-or-friendly-loan-from-a-friend-2770",
+      "insight": "Practitioners advise a written loan agreement over a bare promissory note, banking-channel transfers, and the sequence of legal notice followed by a recovery suit or s.138 complaint; lack of paper is the most common reason friendly loans are hard to recover."
+    },
+    {
+      "source": "LawyersClubIndia forum: Money borrowed as loan not repaid by my friend",
+      "url": "https://www.lawyersclubindia.com/forum/money-borrowed-as-loan-not-repaid-by-my-friend-224041.asp",
+      "insight": "Forum answers stress that UPI and chat records help but limitation (three years) runs fast; lenders should obtain written acknowledgments to restart the period."
+    },
+    {
+      "source": "Mondaq / IndiaLaw: 36% rate survives and arbitration triumphs in BPL v Morgan Securities",
+      "url": "https://www.mondaq.com/india/trials-appeals-compensation/1719320/36-rate-survives-and-arbitration-triumphs-in-bpl-v-morgan-securities",
+      "insight": "Commentators see the ruling as moving Indian penalty law towards the legitimate-interest test and warn borrowers that agreed commercial rates will rarely be reopened in arbitration."
+    },
+    {
+      "source": "JSA Prism: BPL Limited v Morgan Securities and Credits",
+      "url": "https://www.jsalaw.com/wp-content/uploads/2025/12/JSA-Prism-Dispute-resolution-BPL-Limited-v.-Morgan-Securities-and-Credits-Private-Limited.pdf",
+      "insight": "The firm highlights that structuring higher pricing as a lost concession rather than a default surcharge is more defensible, and that contra proferentem has little room in negotiated commercial loans."
+    },
+    {
+      "source": "Casemine column: The unlicensed lender's conundrum",
+      "url": "https://www.casemine.com/in/column/the-unlicensed-lender's-conundrum:-enforceability-of-debts-in-india/view",
+      "insight": "Whether an unlicensed private lender can recover depends on the state Act: some require dismissal of the suit, others only bar a decree; evidence of habitual lending (including tax returns) can make an individual a money-lender."
+    },
+    {
+      "source": "TaxGuru: Group companies unintentionally violate sections 185/186",
+      "url": "https://taxguru.in/company-law/group-companies-unintentionally-violate-sections-185-186-companies-act-2013.html",
+      "insight": "Inter-corporate loans routed through group entities can be treated as indirect loans to directors; boards often miss the s.186 interest floor and approval thresholds."
+    },
+    {
+      "source": "SCC Online Blog: Dashrathbhai Patel v Hitesh Patel (s.138, part payment)",
+      "url": "https://www.scconline.com/blog/post/2022/10/12/dishonour-cheques-section-138-ni-act-legally-enforceable-debt-encashment-supreme-court-legal-research-updates-news/",
+      "insight": "Lenders holding security cheques must endorse part payments and demand only the balance in the statutory notice, or the criminal complaint fails."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A friend lends INR 3 lakh in cash and takes a signed blank cheque. What is wrong?",
+      "a": "Taking a loan of INR 20,000 or more in cash breaches the Income-tax Act cash-loan bar (ss.185/188 of the 2025 Act, formerly 269SS/269T) and exposes the borrower to a penalty equal to the amount; cash also makes the advance hard to prove. A blank cheque invites disputes over the amount, and if any part is repaid it must be endorsed on the cheque before presentation or the s.138 complaint fails (Dashrathbhai Patel, SC 2022). Use bank transfer and dated post-dated cheques or NACH."
+    },
+    {
+      "q": "A loan agreement says penal interest of 24% shall be compounded monthly on overdue sums. Is it enforceable?",
+      "a": "Largely not. Penal interest cannot be capitalised (Central Bank of India v Ravindra, SC 2001); for banks and NBFCs RBI's 2023 directions require penalties as reasonable penal charges with no interest on them. Under s.74 the lender recovers only reasonable compensation. Redraft as modest simple default interest on overdue amounts."
+    },
+    {
+      "q": "A commercial lender charges 36% but gives 22.5% if paid on time. The borrower defaults and argues 36% is a penalty. Who wins?",
+      "a": "Likely the lender, between commercial parties: in BPL v Morgan Securities (SC 2025) withdrawal of a concessional rate on default was held a commercial incentive, not a penalty, and an agreed rate could not later be attacked as unconscionable. A private money-lender, however, must still respect any state statutory cap and the Usurious Loans Act."
+    },
+    {
+      "q": "A company director lends INR 50 lakh to the company. What documents are needed besides the loan agreement?",
+      "a": "A written declaration from the director that the money is not borrowed or received from others, so it is exempt from the deposit rules (Companies (Acceptance of Deposits) Rules 2014), disclosure in the board report/financial statements, a board resolution approving the borrowing (and s.180(1)(c) approval if limits are exceeded), and payment through banking channels."
+    },
+    {
+      "q": "The loan agreement was signed in 2022 with repayment due on 31 March 2023. No payment or acknowledgment since. Can the lender sue in 2027?",
+      "a": "No. A suit for money lent with a fixed repayment date must be filed within three years of that date (Limitation Act), i.e. by 31 March 2026, unless a written signed acknowledgment (s.18) or part payment evidenced in writing (s.19) extended it. An annual balance confirmation clause helps lenders avoid this."
+    },
+    {
+      "q": "The agreement is executed on plain paper without stamp duty. Is it void?",
+      "a": "No. Under the 7-judge bench ruling of December 2023, an unstamped instrument is not void but inadmissible in evidence until the duty and penalty are paid; the lender can cure the defect, at the cost of the penalty, before relying on it."
+    }
+  ],
+  "sources": [
+    "https://lawsikho.com/blog/loan-agreement-promissory-note-india",
+    "https://www.godrejcapital.com/media-blog/knowledge-centre/stamp-duty-on-loan-agreement",
+    "https://www.icsi.edu/media/webmodules/Guidance_Note_12.pdf",
+    "https://cleartax.in/s/inter-corporate-loans-section-186",
+    "https://cleartax.in/s/loans-to-directors",
+    "https://taxguru.in/company-law/group-companies-unintentionally-violate-sections-185-186-companies-act-2013.html",
+    "https://www.barandbench.com/amp/story/law-firms/view-point/section-186-companies-act-intent-and-impact",
+    "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12527",
+    "https://www.rbi.org.in/Scripts/FAQView.aspx?Id=162",
+    "https://website.rbi.org.in/documents/87730/39710850/Final+Circular+-+Penal+Charges+in+Loan+Accounts+-+Extension+-+29122023.pdf",
+    "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848",
+    "https://www.mondaq.com/india/financial-services/1629916/rbi-digital-lending-directions-2025-an-overview",
+    "https://www.taxclue.in/blog/section-269ss-269st-income-tax-act-2025-mapping/",
+    "https://www.incometaxindia.gov.in/en/income-tax-act-2025",
+    "https://api.sci.gov.in/supremecourt/2024/56596/56596_2024_7_1502_66465_Judgement_04-Dec-2025.pdf",
+    "https://www.livelaw.in/top-stories/supreme-court-ruling-arbitral-award-and-contractual-interest-312240",
+    "https://www.scconline.com/blog/post/2025/12/06/sc-parties-cannot-challenge-agreed-interest-rate-36-interest-in-bpl-morgan-securities/",
+    "https://www.mondaq.com/india/trials-appeals-compensation/1719320/36-rate-survives-and-arbitration-triumphs-in-bpl-v-morgan-securities",
+    "https://www.jsalaw.com/wp-content/uploads/2025/12/JSA-Prism-Dispute-resolution-BPL-Limited-v.-Morgan-Securities-and-Credits-Private-Limited.pdf",
+    "https://www.livelaw.in/top-stories/compound-interest-penal-interest-no-justification-for-charging-during-rbi-loan-moratorium-sc-171594",
+    "https://www.mondaq.com/india/trials-appeals-compensation/1632874/charging-of-compound-interest-in-nature-of-penal-interest-for-loan-moratorium-period-not-justified-supreme-court",
+    "https://www.rbi.org.in/Scripts/PublicationsView.aspx?id=4217",
+    "https://digiscr.sci.gov.in/admin/judgement_file/judgement_pdf/2001/Supp. (4)/Part I/S_2001_323-365_1702453455.pdf",
+    "https://api.sci.gov.in/supremecourt/2022/12508/12508_2022_2_1501_38899_Judgement_11-Oct-2022.pdf",
+    "https://www.scconline.com/blog/post/2022/10/12/dishonour-cheques-section-138-ni-act-legally-enforceable-debt-encashment-supreme-court-legal-research-updates-news/",
+    "https://www.livelaw.in/articles/part-payment-cheque-amount-scope-complaint-balance-amount-295448",
+    "https://supremetoday.ai/issue/limitation-act-article-19-loan-recovery-period",
+    "https://www.casemine.com/in/column/the-unlicensed-lender's-conundrum:-enforceability-of-debts-in-india/view",
+    "https://www.latestlaws.com/judgements/calcutta-high-court/2026/may/2026-latest-caselaw-4096-cal-2",
+    "https://lawrato.com/indian-kanoon/recovery-law/how-to-recover-money-or-friendly-loan-from-a-friend-2770",
+    "https://www.lawyersclubindia.com/forum/money-borrowed-as-loan-not-repaid-by-my-friend-224041.asp",
+    "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/loans/BBG-Term-Loan-Agreement.pdf",
+    "https://www.southindianbank.com/UserFiles/file/general_terms_and_conditions_v2.pdf",
+    "https://sweetandmaxwell.co.uk/woodseries2007/volume3.html",
+    "https://theportobellobookshop.com/9780198799955"
+  ]
+}

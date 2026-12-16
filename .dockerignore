@@ -1,0 +1,13 @@
+.git
+**/__pycache__
+**/*.pyc
+web
+desktop/build
+desktop/tests
+desktop/native/harper_py/target
+desktop/inkling/models
+desktop/*.png
+desktop/*.md
+server/licences.db
+server/tests
+cloud/tests

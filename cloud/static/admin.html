@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inkling licences</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#E3E9ED;--paper:#fff;--ink:#1B2530;--muted:#5A6875;--line:#D1D9DF;--accent:#0C7C84;--accent-ink:#fff;--risk:#C53A3A;--ok:#2A8754;--rail:#F3F6F7}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0E151A;--paper:#182128;--ink:#E4ECF1;--muted:#93A2AF;--line:#29353F;--accent:#4FCFC3;--accent-ink:#0B2226;--risk:#FF7272;--ok:#5DCB8B;--rail:#131B21;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E151A;--paper:#182128;--ink:#E4ECF1;--muted:#93A2AF;--line:#29353F;--accent:#4FCFC3;--accent-ink:#0B2226;--risk:#FF7272;--ok:#5DCB8B;--rail:#131B21;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,'Segoe UI',sans-serif;padding:24px 16px}
+main{max-width:860px;margin:0 auto;display:grid;gap:16px}
+h1{margin:0;font-size:22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+label{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--muted);flex:1;min-width:160px}
+input{font:inherit;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--rail);color:var(--ink)}
+button{font:600 13px/1 system-ui,sans-serif;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.key{font:700 18px ui-monospace,Menlo,monospace;background:var(--rail);border:1px dashed var(--accent);border-radius:8px;padding:12px;word-break:break-all}
+.muted{color:var(--muted);margin:0}
+.err{color:var(--risk);margin:0;min-height:1.2em}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px}
+.off{color:var(--muted);text-decoration:line-through}
+.scroll{overflow-x:auto}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Inkling licence keys</h1>
+  <form class="card" id="login">
+    <p class="muted">Enter the admin password (the ADMIN_PASSWORD setting on your server).</p>
+    <div class="row"><label>Admin password<input type="password" id="pw" autocomplete="current-password"></label><button class="primary">Open</button></div>
+    <p class="err" id="loginErr"></p>
+  </form>
+  <section id="panel" hidden>
+    <form class="card" id="add">
+      <b>New licence key</b>
+      <div class="row">
+        <label>Customer (name, firm or order number)<input id="name" required maxlength="120" placeholder="Priya Nair, Nair &amp; Associates"></label>
+        <label style="max-width:180px">AI requests a day<input id="daily" type="number" min="1" value="300"></label>
+        <button class="primary">Create key</button>
+      </div>
+      <div id="newKey" hidden><p class="muted">Send this key to the customer. It is shown only once; Inkling stores only a fingerprint of it.</p><div class="key" id="keyText"></div></div>
+      <p class="err" id="addErr"></p>
+    </form>
+    <div class="card">
+      <b>Licences</b>
+      <div class="scroll"><table><thead><tr><th>Customer</th><th>Created</th><th>AI today</th><th>Tokens today</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+  </section>
+</main>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let pw = '';
+async function call(path, body) {
+  const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: Object.assign({ 'X-Admin-Password': pw }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'That didn’t work.');
+  return d;
+}
+async function load() {
+  const d = await call('/api/admin/licences');
+  $('#rows').innerHTML = d.licences.map(l => `<tr><td class="${l.active ? '' : 'off'}">${esc(l.name)}</td><td>${esc(l.created)}</td><td>${l.used_today} / ${l.daily}</td><td>${l.tokens_today.toLocaleString('en-IN')}</td><td>${l.active ? `<button data-revoke="${esc(l.id)}">Revoke</button>` : 'Revoked'}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No licences yet.</td></tr>';
+}
+$('#login').addEventListener('submit', async e => {
+  e.preventDefault(); pw = $('#pw').value;
+  try { await load(); $('#login').hidden = true; $('#panel').hidden = false; } catch (x) { $('#loginErr').textContent = x.message; }
+});
+$('#add').addEventListener('submit', async e => {
+  e.preventDefault(); $('#addErr').textContent = '';
+  try {
+    const d = await call('/api/admin/licences', { name: $('#name').value.trim(), daily: +$('#daily').value || 300 });
+    $('#keyText').textContent = d.key; $('#newKey').hidden = false; $('#name').value = ''; await load();
+  } catch (x) { $('#addErr').textContent = x.message; }
+});
+$('#rows').addEventListener('click', async e => {
+  const id = e.target.dataset.revoke; if (!id) return;
+  if (!confirm('Revoke this licence? The customer will be signed out and can no longer use Inkling.')) return;
+  try { await call(`/api/admin/licences/${id}/revoke`, {}); await load(); } catch (x) { alert(x.message); }
+});
+</script>
+</body>
+</html>

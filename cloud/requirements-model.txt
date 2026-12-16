@@ -1,0 +1,9 @@
+# Build stage only: download Unbabel/gec-t5_small and convert it to CTranslate2 int8 (torch is not in the final image).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+transformers==4.57.1
+huggingface_hub==0.36.2
+ctranslate2==4.6.0
+sentencepiece==0.2.0
+protobuf==7.36.1
+numpy==2.5.3

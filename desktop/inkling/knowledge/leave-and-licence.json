@@ -1,0 +1,581 @@
+{
+  "slug": "leave-and-licence",
+  "name": "Leave and Licence Agreement",
+  "aliases": [
+    "leave and licence agreement",
+    "leave and license agreement",
+    "leave and licence",
+    "leave and license",
+    "leave & licence",
+    "leave & license",
+    "leave and licence deed",
+    "leave and license deed"
+  ],
+  "learned_on": "2026-11-29",
+  "what_it_is": "A contract under which the owner (Licensor) permits another person (Licensee) to use and occupy premises for a fixed period and purpose, for a licence fee, without transferring any interest in the property. It is a personal, permissive right under s.52 of the Indian Easements Act, 1882, not a lease under s.105 of the Transfer of Property Act, 1882: legal possession stays with the Licensor. Courts decide the nature of the document from its substance and the parties' real intention, not from its title, so a document called a licence that in truth grants exclusive possession and an interest in the premises can be held to be a tenancy.",
+  "when_used": "The standard form for residential and many commercial lettings in Maharashtra (Mumbai, Pune), where the Maharashtra Rent Control Act, 1999 gives licensors a fast summary eviction route (s.24) and requires every licence to be registered (s.55); it is also used across India for flats, PG accommodation, co-working seats, shop-in-shop counters, kiosks, guest houses and company-leased staff housing. Owners prefer it because a licence ends on expiry or revocation and does not create rent-control tenancy; occupiers accept it for flexibility and shorter commitments (typically 11 months, renewable up to 60 months on the Maharashtra e-registration system).",
+  "governing_law": [
+    {
+      "law": "Indian Easements Act, 1882, ss.52-64",
+      "point": "s.52 defines a licence as a permission that makes lawful what would otherwise be trespass, without creating an easement or interest; s.56 bars transfer of a licence; s.59 a buyer of the property is not bound by it; s.60 a licence becomes irrevocable if coupled with a transfer of property or if the licensee, acting on it, builds works of a permanent character at its own expense; s.62 it is deemed revoked when its period expires or purpose ends; s.63 the licensee gets reasonable time to leave and remove goods; s.64 a licensee for consideration evicted without fault may claim compensation."
+    },
+    {
+      "law": "Transfer of Property Act, 1882, ss.105-106",
+      "point": "A lease transfers a right to enjoy the property (an interest); a licence does not. If the document is in substance a lease, s.106 notice and tenancy protection apply. The Bombay High Court has held no s.106 notice is needed to end a licence that has expired."
+    },
+    {
+      "law": "Maharashtra Rent Control Act, 1999, s.24",
+      "point": "On expiry of a licence the licensee must hand over possession; the Competent Authority can order summary eviction, and a licensee who stays on is liable to damages at double the licence fee. Under Explanation (b), a written residential licence is conclusive of the facts stated in it, so the licensee cannot lead contrary evidence (Ram Shankar Sinha v Ritesh Patel, Bom HC 2025)."
+    },
+    {
+      "law": "Maharashtra Rent Control Act, 1999, s.55",
+      "point": "Every leave and licence (and tenancy) agreement entered after the Act must be in writing and registered, whatever its length; the duty to register is on the landlord/licensor, and if there is no registered agreement the occupier's version of the terms is likely to prevail."
+    },
+    {
+      "law": "Registration Act, 1908, ss.17(1)(d) and 49",
+      "point": "Outside Maharashtra, leases from year to year or for more than one year are compulsorily registrable, which is why 11-month licences are common; an unregistered compulsorily registrable document cannot affect the property or be received as evidence of the transaction (only for collateral purposes)."
+    },
+    {
+      "law": "Maharashtra Stamp Act, 1958, Art. 36A (and other State Stamp Acts)",
+      "point": "In Maharashtra duty on a leave and licence is a small percentage (about 0.25%) of the total licence fee for the term plus notional interest on the deposit; other States charge duty under their lease or agreement articles. Unstamped instruments are inadmissible until duty and penalty are paid, but are not void (In re Interplay, SC 7 judges, 2023)."
+    },
+    {
+      "law": "State rent laws and Model Tenancy Act, 2021",
+      "point": "Licences generally fall outside rent-control protection, but some State laws (e.g. Maharashtra) cover licences expressly, and States adopting Model Tenancy Act-style laws (e.g. Tamil Nadu 2017, Uttar Pradesh 2021) require written agreements and intimation to a Rent Authority; check the State statute before relying on the 'licence' label."
+    },
+    {
+      "law": "Income-tax Act, 2025, s.393(1) (Table, Sl. 2)",
+      "point": "From 1 April 2026 TDS on rent (which includes licence fees for use of premises) replaces old ss.194-I and 194-IB: individuals/HUFs not under audit deduct 2% where rent exceeds INR 50,000 a month; other payers deduct 10% for land and buildings above the threshold. Build TDS mechanics and PAN of the licensor into the fee clause."
+    },
+    {
+      "law": "GST: Notifications on renting of immovable property",
+      "point": "Residential dwellings let for residence are exempt, but renting a residential dwelling to a GST-registered person is under reverse charge (from 18 July 2022); commercial premises attract 18% GST, and since 10 October 2024 a registered licensee pays it under reverse charge where the licensor is unregistered. State who bears GST."
+    },
+    {
+      "law": "Digital Personal Data Protection Act, 2023 and DPDP Rules, 2025",
+      "point": "Licensors and brokers collect Aadhaar, PAN, photographs and family details for registration and police intimation; collect only what is needed, use it only for those purposes, keep it secure and erase it after the relationship and any legal retention period."
+    },
+    {
+      "law": "Police intimation orders (e.g. Mumbai/Pune Commissioner orders under BNSS s.163, formerly CrPC s.144)",
+      "point": "In many cities owners must report licensee/tenant details to the local police; failure is an offence separate from registration."
+    }
+  ],
+  "essential_variables": [
+    {
+      "item": "Nature of grant: licence, not lease",
+      "why": "Decides whether rent-control protection, s.106 notice and tenancy rights arise",
+      "look_for": "Express statement that no tenancy, lease or interest is created; legal possession and control remain with the Licensor; Licensor keeps a key/inspection right; no 'demise', 'let' or 'rent' language."
+    },
+    {
+      "item": "Parties and title",
+      "why": "Only the owner or someone authorised can grant a licence (s.53 Easements Act), and a buyer is not bound (s.59)",
+      "look_for": "Owner's name matching the title/society share certificate, co-owners joining, PoA holder's authority attached, licensee's ID and family members named."
+    },
+    {
+      "item": "Premises and fixtures",
+      "why": "Disputes on handover centre on what was given",
+      "look_for": "Full address, carpet area, parking, a schedule of furniture, fixtures and meter readings, and photographs at handover."
+    },
+    {
+      "item": "Purpose of use",
+      "why": "Residential vs commercial changes the law (s.24 presumption applies to residential licences), GST and society rules",
+      "look_for": "Specific purpose (residence of named persons, or a named business), no illegal or hazardous use, compliance with society bye-laws."
+    },
+    {
+      "item": "Licence period and commencement",
+      "why": "Expiry triggers revocation and summary eviction",
+      "look_for": "Fixed start and end dates in words and figures; in Maharashtra not more than 60 months on e-registration; no automatic renewal."
+    },
+    {
+      "item": "Licence fee, escalation and taxes",
+      "why": "Core commercial term and tax compliance",
+      "look_for": "Monthly fee, due date, mode (bank transfer), escalation on renewal (commonly 5-10%), TDS under s.393 Income-tax Act 2025, GST responsibility, late-payment interest at a reasonable rate."
+    },
+    {
+      "item": "Security deposit",
+      "why": "The most litigated item between licensors and licensees",
+      "look_for": "Amount (residential commonly 2-6 months' fee, higher in Bengaluru/Mumbai markets), interest-free and refundable, refund within a fixed short period on handover, only listed deductions with itemised statement, licensor's interest for delay."
+    },
+    {
+      "item": "Lock-in and termination",
+      "why": "Sets the real commitment of each side",
+      "look_for": "Mutual lock-in (commonly 3-12 months), termination by notice (one month residential, longer commercial), immediate termination for non-payment or breach after a cure period, and what happens to the fee during notice."
+    },
+    {
+      "item": "Maintenance, utilities and repairs",
+      "why": "Day-to-day costs and condition of premises",
+      "look_for": "Society maintenance and property tax on Licensor; electricity, gas, internet on Licensee; minor repairs on Licensee, structural and major repairs on Licensor; normal wear and tear excluded."
+    },
+    {
+      "item": "Restrictions: no transfer, sub-licence or alterations",
+      "why": "Protects the licence character and the Licensor's control; permanent works can make a licence irrevocable (s.60(b))",
+      "look_for": "No assignment, sub-licence or parting with possession; no structural alterations or permanent works without written consent; additions removable at Licensee's cost."
+    },
+    {
+      "item": "Access and inspection",
+      "why": "Shows the Licensor kept control, and allows repairs",
+      "look_for": "Inspection at reasonable times on prior notice; access for urgent repairs."
+    },
+    {
+      "item": "Handover on expiry",
+      "why": "Possession is the whole point of the licence form",
+      "look_for": "Obligation to vacate and hand over vacant, peaceful possession with fixtures; double licence fee or agreed compensation for overstay (s.24(2) in Maharashtra); joint inspection."
+    },
+    {
+      "item": "Registration, stamp duty and police intimation",
+      "why": "Admissibility and statutory compliance",
+      "look_for": "Stamped and, in Maharashtra, registered (online e-registration with biometrics) regardless of length; who pays the costs; police intimation by the Licensor; society NOC/intimation."
+    },
+    {
+      "item": "Dispute resolution and governing law",
+      "why": "Licence disputes over possession usually go to Competent Authority or Small Causes Court",
+      "look_for": "Indian law, courts where the premises are located; arbitration is possible for money claims but cannot oust the statutory eviction forum."
+    }
+  ],
+  "sides": {
+    "parties": [
+      {
+        "name": "Licensor (owner)",
+        "wants": [
+          "clear licence character: no tenancy, no exclusive possession, legal possession retained",
+          "fee in advance with escalation on renewal",
+          "a deposit large enough to cover unpaid fees and damage",
+          "a lock-in binding the licensee, but freedom to terminate for breach",
+          "no sub-licensing, alterations or change of use",
+          "inspection rights",
+          "summary eviction route and double licence fee for overstay",
+          "licensee to bear stamp duty, registration and utilities"
+        ]
+      },
+      {
+        "name": "Licensee (occupier)",
+        "wants": [
+          "a refund of the deposit within days of handover, with only listed deductions",
+          "a mutual lock-in or none, and a short notice period",
+          "no liability for the balance term if leaving early",
+          "licensor to bear society charges, property tax and structural repairs",
+          "notice before inspections and respect for privacy",
+          "a fixed escalation cap on renewal",
+          "quiet enjoyment and protection if the property is sold (s.59 risk)",
+          "costs of stamp duty and registration shared"
+        ]
+      }
+    ]
+  },
+  "pros_cons": {
+    "pros": [
+      "Licensor keeps legal possession and can recover premises quickly, in Maharashtra through the s.24 Competent Authority procedure",
+      "No rent-control tenancy or 'standard rent' if correctly drafted and operated",
+      "Short, renewable terms suit both sides and keep stamp duty low",
+      "A written registered licence in Maharashtra is conclusive evidence of its terms in eviction proceedings"
+    ],
+    "cons": [
+      "The label is not decisive: courts look at substance, so a sham licence can be held a tenancy (C.M. Beena, SC 2004)",
+      "Licensee has no interest in the property and is not protected if the owner sells (s.59)",
+      "Frequent renewals mean repeated stamp duty, registration and paperwork",
+      "Deposit disputes are common and slow to resolve",
+      "Outside Maharashtra there is no summary procedure, so eviction needs a civil suit"
+    ]
+  },
+  "red_flags": [
+    {
+      "id": "tenancy-language",
+      "sev": "risk",
+      "title": "Tenancy words in a licence",
+      "detail": "Calling the parties landlord/tenant or the payment 'rent' points towards a lease and undermines the licence; use Licensor, Licensee and licence fee throughout.",
+      "law": "Associated Hotels v R.N. Kapoor (SC 1959); C.M. Beena v P.N. Ramachandra Rao (SC 2004)",
+      "pattern": "\\b(?:the\\s+)?(?:tenant|lessee)\\s+shall\\b|\\bmonthly\\s+rent\\b|\\brent\\s+(?:of|shall|payable|is)\\b",
+      "example": "The Tenant shall pay a monthly rent of INR 30,000."
+    },
+    {
+      "id": "demise-wording",
+      "sev": "risk",
+      "title": "Words of demise",
+      "detail": "'Hereby lets' or 'demised premises' are words that transfer an interest; they belong in a lease, not a licence.",
+      "law": "Transfer of Property Act s.105; Indian Easements Act s.52",
+      "pattern": "\\bhereby\\s+(?:let|lets|demise|demises|lease|leases)\\b|\\bdemised\\s+premises\\b",
+      "example": "The Licensor hereby lets the Premises to the Licensee."
+    },
+    {
+      "id": "exclusive-possession",
+      "sev": "risk",
+      "title": "Grant of exclusive possession",
+      "detail": "Exclusive possession is a strong (though rebuttable) sign of a lease; keep legal possession and control with the Licensor and give only permission to use.",
+      "law": "Associated Hotels v R.N. Kapoor (SC 1959); Street v Mountford [1985] AC 809 (HL, persuasive)",
+      "pattern": "(?:shall\\s+have|is\\s+granted|grants?|entitled\\s+to|enjoy)\\s+(?:the\\s+)?(?:sole\\s+and\\s+)?exclusive\\s+possession",
+      "example": "The Licensee shall have exclusive possession of the Premises."
+    },
+    {
+      "id": "assignment-allowed",
+      "sev": "risk",
+      "title": "Licensee may assign or sub-license",
+      "detail": "A licence is personal and not transferable (s.56); a right to sub-let or assign suggests a lease and loses the Licensor's control.",
+      "law": "Indian Easements Act s.56",
+      "pattern": "licen[cs]ee\\s+(?:may|shall\\s+be\\s+(?:entitled|free|permitted))\\s+(?:to\\s+)?(?:assign|sub-?licen[cs]e|sub-?let|part\\s+with)",
+      "example": "The Licensee may sub-let or assign the Premises to any person."
+    },
+    {
+      "id": "irrevocable-licence",
+      "sev": "risk",
+      "title": "Irrevocable licence",
+      "detail": "An irrevocable licence behaves like an interest in land and frustrates recovery of possession; keep it revocable on expiry and termination.",
+      "law": "Indian Easements Act s.60",
+      "pattern": "\\birrevocabl[ey]\\b[^.]{0,40}licen[cs]e|licen[cs]e[^.]{0,40}\\birrevocabl[ey]\\b",
+      "example": "This licence is irrevocable for the entire term."
+    },
+    {
+      "id": "permanent-works",
+      "sev": "check",
+      "title": "Licensee may build permanent works",
+      "detail": "If the licensee, acting on the licence, executes works of a permanent character at its own cost, the licence can become irrevocable (s.60(b)); require written consent and removal on exit.",
+      "law": "Indian Easements Act s.60(b)",
+      "pattern": "licen[cs]ee\\s+(?:may|shall\\s+be\\s+(?:entitled|permitted|free))\\s+to\\s+(?:carry\\s+out|make|construct|erect|build)[^.]{0,60}(?:structural|permanent|construction|mezzanine)",
+      "example": "The Licensee shall be entitled to construct a permanent mezzanine floor at its cost."
+    },
+    {
+      "id": "automatic-renewal",
+      "sev": "check",
+      "title": "Automatic renewal",
+      "detail": "A licence that renews itself blurs expiry (which triggers s.24 eviction) and avoids fresh stamp duty and registration; require a fresh written, stamped and registered agreement.",
+      "law": "Maharashtra Rent Control Act ss.24, 55; Maharashtra Stamp Act Art. 36A",
+      "pattern": "automatic(?:ally)?\\s+renew|renew(?:ed|s)?\\s+automatically|deemed\\s+(?:to\\s+(?:have\\s+been|be)\\s+)?renewed|stand\\s+renewed",
+      "example": "On expiry this Agreement shall be automatically renewed for a further eleven months."
+    },
+    {
+      "id": "no-registration",
+      "sev": "risk",
+      "title": "Agreement says registration is not needed",
+      "detail": "In Maharashtra every leave and licence must be registered regardless of term, the duty is on the licensor, and without it the licensee's version may prevail; elsewhere register any term over one year.",
+      "law": "Maharashtra Rent Control Act s.55; Registration Act ss.17, 49",
+      "pattern": "(?:need\\s+not|shall\\s+not|will\\s+not|is\\s+not\\s+required\\s+to)\\s+be\\s+registered|(?:no|without)\\s+(?:need|requirement)\\s+(?:for|of)\\s+registration",
+      "example": "This Agreement need not be registered as it is for eleven months."
+    },
+    {
+      "id": "deposit-forfeiture",
+      "sev": "check",
+      "title": "Deposit forfeited",
+      "detail": "Wholesale forfeiture of the deposit is recoverable only as reasonable compensation for proved or likely loss; limit deductions to unpaid dues and actual damage.",
+      "law": "Indian Contract Act s.74; Kailash Nath Associates v DDA (SC 2015)",
+      "pattern": "deposit[^.]{0,80}(?:shall|will)\\s+(?:stand\\s+|be\\s+)?forfeit",
+      "example": "If the Licensee leaves before eleven months, the security deposit shall stand forfeited."
+    },
+    {
+      "id": "deposit-on-relicensing",
+      "sev": "check",
+      "title": "Deposit refunded only when a new licensee is found",
+      "detail": "Tying the refund to re-licensing lets the licensor hold the deposit indefinitely; fix a refund date running from handover.",
+      "law": "Contract practice; s.74 Indian Contract Act",
+      "pattern": "deposit[^.]{0,120}(?:after|upon|on|only\\s+when)\\s+(?:the\\s+)?(?:re-?licen[cs]ing|finding\\s+(?:a|another)\\s+(?:new\\s+)?(?:licensee|licencee|tenant)|(?:a\\s+)?new\\s+(?:licensee|licencee|tenant)\\s+(?:is\\s+found|occupies|pays))",
+      "example": "The deposit shall be refunded only when a new licensee is found for the Premises."
+    },
+    {
+      "id": "balance-term-liability",
+      "sev": "check",
+      "title": "Licensee pays for the whole unexpired term",
+      "detail": "Charging the licence fee for the balance term on early exit is a disguised penalty; use a mutual lock-in with a reasonable payment in lieu of notice.",
+      "law": "Indian Contract Act s.74",
+      "pattern": "licen[cs]ee\\s+shall\\s+(?:pay|be\\s+liable\\s+(?:to\\s+pay|for))[^.]{0,80}(?:remaining|balance|unexpired|entire)[^.]{0,40}(?:lock-?in|term|period)",
+      "example": "If the Licensee vacates early, the Licensee shall pay the licence fee for the entire unexpired term."
+    },
+    {
+      "id": "self-help-eviction",
+      "sev": "risk",
+      "title": "Licensor may cut supplies or evict by force",
+      "detail": "Cutting off water or electricity or breaking locks is unlawful self-help; recover possession through the Competent Authority or court.",
+      "law": "Maharashtra Rent Control Act s.29 (essential supplies) and s.24; Specific Relief Act s.6",
+      "pattern": "licensor[^.]{0,30}(?:may|entitled\\s+to)[^.]{0,20}(?:forcibl|use\\s+(?:of\\s+)?force|disconnect|cut\\s+off|lock\\s+out|break\\s+open)",
+      "example": "The Licensor may disconnect the electricity and water supply if the fee is unpaid."
+    },
+    {
+      "id": "any-purpose",
+      "sev": "check",
+      "title": "Use for any purpose",
+      "detail": "An open purpose risks illegal or commercial use, society objections and loss of the residential s.24 presumption; name the purpose.",
+      "law": "Maharashtra Rent Control Act s.24 Explanation; society bye-laws",
+      "pattern": "(?:use|used|occupy)\\s+(?:the\\s+premises\\s+)?for\\s+any\\s+(?:lawful\\s+)?purpose(?:\\s+whatsoever)?",
+      "example": "The Licensee may use the premises for any purpose whatsoever."
+    }
+  ],
+  "required_clauses": [
+    {
+      "id": "grant-of-licence",
+      "title": "Grant of leave and licence",
+      "detail": "The operative words must grant leave and licence, not a lease.",
+      "pattern": "leave\\s+(?:and|&)\\s+licen[cs]e",
+      "example": "The Licensor grants the Licensee leave and licence to use the Premises."
+    },
+    {
+      "id": "no-tenancy",
+      "title": "No tenancy or interest created",
+      "detail": "Records the intention that legal possession stays with the Licensor.",
+      "pattern": "(?:not|nothing)[^.]{0,60}(?:tenancy|lease|interest\\s+in\\s+the\\s+premises)",
+      "example": "Nothing in this Agreement creates a tenancy or any interest in the Premises."
+    },
+    {
+      "id": "licence-period",
+      "title": "Licence period",
+      "detail": "A fixed period, after which the licence is deemed revoked (s.62).",
+      "pattern": "(?:period|term)[^.]{0,80}\\(\\d+\\)\\s*(?:months?|years?)",
+      "example": "for a period of eleven (11) months commencing 1 January 2027"
+    },
+    {
+      "id": "licence-fee",
+      "title": "Licence fee",
+      "detail": "Amount, due date and mode of payment.",
+      "pattern": "licen[cs]e\\s+fee",
+      "example": "a licence fee of INR 40,000 per month"
+    },
+    {
+      "id": "deposit-refund",
+      "title": "Refundable security deposit",
+      "detail": "Amount, refund timeline and permitted deductions.",
+      "pattern": "(?:security|refundable)\\s+deposit[^.]{0,250}refund",
+      "example": "The security deposit shall be refunded within seven (7) days of handover."
+    },
+    {
+      "id": "termination",
+      "title": "Termination and notice",
+      "detail": "How and when either side can end the licence.",
+      "pattern": "terminat\\w*[^.]{0,120}(?:notice|\\(\\d+\\)\\s*(?:days|months?))",
+      "example": "either party may terminate this Agreement by giving one (1) month's written notice"
+    },
+    {
+      "id": "no-assignment",
+      "title": "No assignment or sub-licence",
+      "detail": "A licence is personal (s.56).",
+      "pattern": "shall\\s+not[^.]{0,40}(?:assign|sub-?licen[cs]e|sub-?let|part\\s+with)",
+      "example": "The Licensee shall not assign, sub-license or part with possession of the Premises."
+    },
+    {
+      "id": "handover",
+      "title": "Handover of possession on expiry",
+      "detail": "The licensee must vacate and hand back vacant possession.",
+      "pattern": "(?:vacate|hand\\s+over|deliver)[^.]{0,80}possession",
+      "example": "the Licensee shall vacate and hand over vacant possession"
+    },
+    {
+      "id": "inspection",
+      "title": "Licensor's access and inspection",
+      "detail": "Shows retained control and permits repairs.",
+      "pattern": "(?:inspect|enter)[^.]{0,60}premises",
+      "example": "The Licensor may inspect the Premises on notice."
+    },
+    {
+      "id": "registration",
+      "title": "Stamp duty and registration",
+      "detail": "Mandatory registration in Maharashtra; stamping everywhere.",
+      "pattern": "regist\\w*[^.]{0,80}(?:Registration\\s+Act|Sub-?Registrar|section\\s+55)",
+      "example": "registered under the Registration Act, 1908"
+    },
+    {
+      "id": "governing-law",
+      "title": "Governing law and jurisdiction",
+      "detail": "Indian law; courts where the premises are situated.",
+      "pattern": "governed\\s+by[^.]{0,40}laws?\\s+of\\s+India",
+      "example": "This Agreement is governed by the laws of India."
+    }
+  ],
+  "drafting_tips": [
+    "Use Licensor, Licensee, licence fee and Licence Period consistently; never 'landlord', 'tenant', 'rent', 'let' or 'demise'.",
+    "State that no tenancy, lease or interest is created and that legal possession remains with the Licensor, and make the operation match the words (Licensor keeps inspection rights and a duplicate key where practical).",
+    "Fix the term with exact start and end dates; in Maharashtra keep it within 60 months and register it online, and require a fresh registered agreement for any renewal instead of automatic renewal.",
+    "Make the deposit interest-free and refundable within a fixed number of days of handover, list the only permitted deductions, require an itemised statement, and add interest if the Licensor delays.",
+    "Make any lock-in mutual and short, and replace 'fee for the unexpired term' with a payment in lieu of notice.",
+    "Allocate society maintenance and property tax to the Licensor and utilities to the Licensee, and attach an inventory with meter readings and photographs.",
+    "Prohibit assignment, sub-licensing, structural alterations and permanent works without written consent, to keep the licence revocable under s.60.",
+    "Add an overstay clause referring to s.24(2) (double licence fee) for Maharashtra premises, and keep eviction to the Competent Authority or court, never self-help.",
+    "Write in TDS under s.393 of the Income-tax Act, 2025 where the fee exceeds INR 50,000 a month, the Licensor's PAN, and who bears GST for commercial premises.",
+    "Name the occupants and purpose, require police intimation and society NOC, and handle ID documents under the DPDP Act (collect the minimum, use only for registration and verification).",
+    "If the property may be sold, add a covenant that the Licensor will make the buyer honour the licence or refund the deposit, because s.59 does not bind the buyer."
+  ],
+  "clean_example": "LEAVE AND LICENCE AGREEMENT. 1. The Licensor grants the Licensee leave and licence to use Flat No. 501 (the Premises) for residence of the Licensee and the Licensee's family only, for a period of eleven (11) months commencing 1 January 2027 (the Licence Period). 2. Nothing in this Agreement creates a tenancy, lease or any interest in the Premises in favour of the Licensee; legal possession remains with the Licensor and the Licensee's occupation is permissive only. 3. The Licensee shall pay a licence fee of INR 40,000 per month in advance by the 5th day of each month by bank transfer, after deduction of tax at source where applicable. 4. The Licensee has paid an interest-free refundable security deposit of INR 1,20,000, which the Licensor shall refund within seven (7) days of the Licensee vacating the Premises, after deducting only unpaid licence fee, utility dues and the cost of repairing damage beyond normal wear and tear, with written details of each deduction. 5. Neither party may end this Agreement during the first three (3) months except for material breach; after that either party may terminate this Agreement by giving one (1) month's written notice. 6. The Licensee shall not assign, sub-license or part with possession of the Premises, nor make any structural alteration. 7. The Licensor may inspect the Premises at reasonable times on twenty-four (24) hours' notice. 8. On expiry or earlier termination the Licensee shall vacate and hand over quiet, vacant and peaceful possession of the Premises with the fixtures listed in the Schedule. 9. Any renewal requires a fresh written, stamped and registered agreement. 10. This Agreement shall be stamped under the Maharashtra Stamp Act, 1958 and registered under the Registration Act, 1908 read with section 55 of the Maharashtra Rent Control Act, 1999. 11. This Agreement is governed by the laws of India, and the courts at Mumbai have exclusive jurisdiction.",
+  "cases": [
+    {
+      "name": "Associated Hotels of India Ltd v R.N. Kapoor",
+      "citation": "Supreme Court, 1959, AIR 1959 SC 1262",
+      "point": "The foundational test: substance, not form, decides; a lease transfers an interest, a licence gives only permission; exclusive possession suggests a lease but can be rebutted by circumstances showing no intention to create one."
+    },
+    {
+      "name": "Sant Lal Jain v Avtar Singh",
+      "citation": "Supreme Court, 1985, (1985) 2 SCC 332",
+      "point": "On termination of a licence the licensee must hand back possession to the licensor and cannot set up a hostile title or claim to stay on."
+    },
+    {
+      "name": "Delta International Ltd v Shyam Sundar Ganeriwalla",
+      "citation": "Supreme Court, 1999, (1999) 4 SCC 545",
+      "point": "Read the document as a whole and the surrounding circumstances to find the real intention; labels and isolated clauses do not decide whether it is a lease or a licence."
+    },
+    {
+      "name": "C.M. Beena v P.N. Ramachandra Rao",
+      "citation": "Supreme Court, 2004, (2004) 3 SCC 595",
+      "point": "A shop 'licence' was held to be a tenancy: the real intention gathered from the whole document governs, and courts will look through a licence used as camouflage to avoid rent-control law."
+    },
+    {
+      "name": "Maria Margarida Sequeira Fernandes v Erasmo Jack de Sequeira",
+      "citation": "Supreme Court, 2012, (2012) 5 SCC 370",
+      "point": "Permissive occupation (caretaker, servant, licensee) gives no right to possession however long it lasts; courts should award realistic mesne profits to discourage false claims to stay."
+    },
+    {
+      "name": "Samarpan Varishtha Jan Parisar v Rajendra Prasad Agarwal",
+      "citation": "Supreme Court, 2022, 2022 LiveLaw (SC) 460",
+      "point": "Licensees have only permissive possession, legal possession stays with the owner, and a licensee cannot obtain an injunction against the licensor to stay on after the licence ends."
+    },
+    {
+      "name": "Ram Shankar Sinha v Ritesh V. Patel",
+      "citation": "Bombay High Court, 2025 (Writ Petition 3767 of 2025)",
+      "point": "Under Explanation (b) to s.24 of the Maharashtra Rent Control Act a written residential leave and licence agreement is conclusive of its terms, even if unregistered, and the licensee cannot lead contrary evidence before the Competent Authority; only a prima facie genuine fraud defence is examined."
+    },
+    {
+      "name": "Mohammed Arbaaz Aziz Farooqui v Hiroo Hiranand Ragoowansi",
+      "citation": "Bombay High Court, 2026, 2026 LiveLaw (Bom) 237",
+      "point": "In the s.24 summary inquiry the Competent Authority looks only at the leave and licence agreement and whether its term has expired; a side MoU and the licensee's renovation spend gave no right to stay."
+    },
+    {
+      "name": "In re Interplay between Arbitration Agreements and the Indian Stamp Act",
+      "citation": "Supreme Court (7 judges), 2023",
+      "point": "An unstamped or insufficiently stamped instrument is inadmissible until duty and penalty are paid, but is not void; the defect is curable."
+    },
+    {
+      "name": "Street v Mountford",
+      "citation": "House of Lords, 1985, [1985] AC 809 (persuasive)",
+      "point": "Exclusive possession for a term at a periodic payment is a tenancy whatever the parties call it; courts watch for sham licence devices. Indian courts give more weight to intention but cite it on the sham point."
+    }
+  ],
+  "reading": [
+    {
+      "title": "Law of Easements and Licences",
+      "author": "B.B. Katiyar (revised by S.K. Sarvaria and Apoorv Sarvaria), LexisNexis",
+      "why": "The leading Indian commentary on Chapter VI of the Easements Act, the statutory home of the licence.",
+      "key_ideas": [
+        "A licence is a bare personal permission: it cannot be transferred and does not bind a buyer of the land",
+        "Revocability is the rule; the two exceptions (licence coupled with a transfer, and permanent works executed on the strength of the licence) are where disputes arise",
+        "The licensee's statutory protections are limited to reasonable time to leave and compensation if evicted early without fault"
+      ]
+    },
+    {
+      "title": "The Transfer of Property Act",
+      "author": "Mulla (LexisNexis)",
+      "why": "The standard work on leases under ss.105-117, with extensive treatment of the lease-licence boundary.",
+      "key_ideas": [
+        "A lease is a transfer of a right of enjoyment, so it creates an interest in land; a licence does not",
+        "Courts look at the whole transaction, the nature of possession and the real intention, not the name used",
+        "Notice to quit under s.106 and the statutory incidents of leases do not apply to a true licence"
+      ]
+    },
+    {
+      "title": "The Maharashtra Rent Control Act, 1999 (annotated commentaries)",
+      "author": "Annotated practitioner editions (several publishers; choose a current edition)",
+      "why": "Practical guide to ss.24 and 55 and the Competent Authority procedure that makes the licence form attractive in Maharashtra.",
+      "key_ideas": [
+        "The Act brings licences within its scheme but gives licensors a summary eviction route on expiry",
+        "Written residential licences are conclusive of their terms before the Competent Authority",
+        "Registration is compulsory and its absence shifts the evidential balance to the occupier"
+      ]
+    },
+    {
+      "title": "Megarry & Wade: The Law of Real Property",
+      "author": "Charles Harpum, Stuart Bridge and Martin Dixon (Sweet & Maxwell)",
+      "why": "The classic English treatise; its chapters on leases and licences explain the exclusive-possession test and sham devices that Indian courts often discuss.",
+      "key_ideas": [
+        "Exclusive possession for a term is the hallmark of a tenancy in English law",
+        "Service occupancy, lodging and family arrangements are recognised licence categories",
+        "Contractual licences may be protected by estoppel or constructive trust in limited cases"
+      ]
+    },
+    {
+      "title": "Woodfall: Landlord and Tenant",
+      "author": "Sweet & Maxwell (looseleaf)",
+      "why": "Comprehensive international reference on drafting occupation agreements, deposits, repair, access and termination.",
+      "key_ideas": [
+        "Allocation of repair and outgoings should be express and match the length and nature of occupation",
+        "Deposit clauses should define permitted deductions and timing of return",
+        "Access and re-entry rights must be exercised lawfully, not by self-help"
+      ]
+    }
+  ],
+  "discussion_notes": [
+    {
+      "source": "Mondaq / Legal 500 (Mansukhlal Hiralal & Company): How to execute a leave and licence agreement in Mumbai",
+      "url": "https://www.legal500.com/intelligence/india/real-estate-and-construction/how-to-execute-a-leave-%26-licence-agreement-in-mumbai-legal-requirements-%26-common-mistakes",
+      "insight": "Common mistakes practitioners see: copied templates, tenancy-style wording, informal or unregistered agreements, vague deposit and escalation terms, and failing to tell the housing society; renewal needs a fresh registered agreement."
+    },
+    {
+      "source": "LiveLaw: Bombay HC on Competent Authority's limited inquiry (Farooqui, 2026)",
+      "url": "https://www.livelaw.in/high-court/bombay-high-court/bombay-high-court-competent-authority-leave-and-license-agreement-533340",
+      "insight": "Licensees who spend on renovation or sign side MoUs cannot use them to resist s.24 eviction; owners should keep every term inside the registered agreement."
+    },
+    {
+      "source": "LiveLaw: Delhi HC holds PG accommodation is a licence (2026)",
+      "url": "https://www.livelaw.in/high-court/delhi-high-court/pg-accommodation-more-in-nature-of-licence-than-lease-delhi-rent-control-act-not-applicable-high-court-559540",
+      "insight": "Shared, serviced occupation such as PG rooms is treated as a licence outside the Delhi Rent Control Act, and plain-paper 'agreements to purchase' give an occupier no right to stay."
+    },
+    {
+      "source": "DNA India: haven't registered leave and licence agreement? Expect no police clearance",
+      "url": "https://www.dnaindia.com/india/report-haven-t-registered-leave-and-licence-agreement-expect-no-police-clearance-2158309",
+      "insight": "Owners often assume registration alone is enough; police intimation is a separate obligation and authorities tie the two together in practice."
+    },
+    {
+      "source": "Housing.com: stamp duty and registration for rentals in Maharashtra",
+      "url": "https://housing.com/news/stamp-duty-registration-laws-rentals-maharashtra",
+      "insight": "Consumer guidance stresses that the 11-month habit is about other States' Registration Act threshold; in Maharashtra even short licences must be registered, and parties argue over who bears duty and fees."
+    },
+    {
+      "source": "Forum discussions (Kaanoon, LawyersClubIndia threads on leave and licence)",
+      "url": "https://www.kaanoon.com/69744/registration-and-police-verification-of-rental-property",
+      "insight": "Recurring questions are deposit refunds withheld until a new occupier arrives, whether an unregistered licence can be enforced, and early exit during a lock-in; no Reddit threads of substance were found in this research."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "A document titled 'Leave and Licence Agreement' calls the payment 'rent', gives the occupier exclusive possession for five years and lets them sub-let. Is it a licence?",
+      "a": "Probably not. Courts decide by substance and real intention (Associated Hotels, C.M. Beena): exclusive possession, a long term and a right to sub-let point to a lease, so tenancy protection may apply despite the title."
+    },
+    {
+      "q": "In Maharashtra, does an 11-month leave and licence agreement need registration?",
+      "a": "Yes. Section 55 of the Maharashtra Rent Control Act requires every leave and licence agreement to be registered regardless of term, and the duty is on the licensor; the 11-month practice comes from s.17 of the Registration Act in other States."
+    },
+    {
+      "q": "The licence has expired and the licensee refuses to leave a Mumbai flat. What is the fastest lawful route, and what can the licensor claim?",
+      "a": "An application to the Competent Authority under s.24 of the Maharashtra Rent Control Act for summary eviction; the licensee is liable to damages at double the licence fee from expiry. Cutting off supplies or forcible eviction is unlawful."
+    },
+    {
+      "q": "Can a licensee resist eviction by pointing to renovation money spent and a side MoU treating it as extra deposit?",
+      "a": "Not before the Competent Authority: the inquiry is limited to the agreement and whether the term expired (Farooqui v Ragoowansi, Bom HC 2026). Separately, if the licensee had built permanent works on the strength of the licence, s.60(b) of the Easements Act could make it irrevocable, which is why drafting bars such works without consent."
+    },
+    {
+      "q": "The owner sells the flat mid-term. Is the buyer bound by the licence?",
+      "a": "No. Under s.59 of the Easements Act the grantor's transferee is not bound; the licensee's remedy is against the original licensor (and s.64 compensation if evicted without fault), so licensees should negotiate a covenant on sale."
+    },
+    {
+      "q": "Licence fee is INR 60,000 a month paid by a salaried individual. Is TDS due?",
+      "a": "Yes. Under s.393(1) of the Income-tax Act, 2025 (Table Sl. 2(i), replacing s.194-IB) an individual paying rent above INR 50,000 a month deducts tax at 2%."
+    }
+  ],
+  "sources": [
+    "https://www.indiacode.nic.in/bitstream/123456789/15817/1/the_maharashtra_rent_control_act_1999.pdf",
+    "https://www.advocatekhoj.com/library/bareacts/maharashtrarentcontrol/24.php",
+    "https://courtbook.in/maharashtra-rent-control-act-1999/section-55",
+    "https://bcasonline.org/Referencer2018-19/part5/leave-and-licence.html",
+    "https://housing.com/news/stamp-duty-registration-laws-rentals-maharashtra",
+    "https://housing.com/news/leave-and-license-agreement-e-registration-steps-to-follow/",
+    "https://web.landeed.com/products/maharashtra/leave-and-licence-registration",
+    "https://www.legal500.com/intelligence/india/real-estate-and-construction/how-to-execute-a-leave-%26-licence-agreement-in-mumbai-legal-requirements-%26-common-mistakes",
+    "https://www.mondaq.com/india/landlord-tenant-leases/1149210/lease-or-leave-and-license-dynamics-for-commercial-decisions",
+    "https://www.livelaw.in/high-court/bombay-high-court/bombay-high-court-competent-authority-leave-and-license-agreement-533340",
+    "https://www.livelaw.in/high-court/bombay-high-court/bombay-high-court-ruling-section-24-maharashtra-rent-control-act-applicability-292812",
+    "https://www.livelaw.in/high-court/delhi-high-court/pg-accommodation-more-in-nature-of-licence-than-lease-delhi-rent-control-act-not-applicable-high-court-559540",
+    "https://www.livelaw.in/top-stories/supreme-court-old-age-home-licensees-possession-samarpan-varishtha-jan-parisar-vs-rajendra-prasad-agarwal-2022-livelaw-sc-460-198739",
+    "https://www.caseon.in/case/cm-beena-and-anr-vs-pn-ramachandra-rao",
+    "https://www.legalauthority.in/judgement/associated-hotels-of-india-ltd-vs-r-n-kapoor-2250",
+    "https://en.wikipedia.org/wiki/Street_v_Mountford",
+    "https://www.taxmann.com/post/blog/tds-on-rent-income-tax-act-2025",
+    "https://www.incometaxindia.gov.in/documents/d/guest/faqs-on-tds-on-rent",
+    "https://www.taxmann.com/post/blog/govt-introduces-rcm-on-renting-of-commercial-property-by-unregistered-to-registered-person-notification",
+    "https://taxguru.in/goods-and-service-tax/rcm-residential-property-commercial-property-gst.html",
+    "https://www.dnaindia.com/india/report-haven-t-registered-leave-and-licence-agreement-expect-no-police-clearance-2158309",
+    "https://www.kaanoon.com/69744/registration-and-police-verification-of-rental-property",
+    "https://lawsikho.com/blog/how-to-draft-a-leave-and-license-agreement/",
+    "https://blog.ipleaders.in/essential-clauses-leave-license-agreement/",
+    "https://lawbookshop.net/law-easements-licences-b-b-katiyar.html"
+  ]
+}
