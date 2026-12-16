@@ -717,7 +717,7 @@ partner partners trustee trustees beneficiary beneficiaries consignor consignee 
 const LEGAL_MARK = /\b(this (agreement|deed|lease|contract|licence|license|mou|memorandum)|hereby|herein|hereof|hereto|thereof|therein|pursuant|notwithstanding|indemnif\w*|arbitrat\w*|clause \d|sub-clause|schedule [a-z0-9]|in witness whereof|whereas|shall|per annum|inr \d|governed by)\b/i;
 const LEGAL_WORDS_RE = /\b(agreement|contract|deed|lease|licen[cs]e|clause|premises|rent|deposit|indemnit\w*|liabilit\w*|liable|arbitrat\w*|breach\w*|terminat\w*|void|voidable|consideration|covenant\w*|warrant\w*|obligation\w*|executed|stamp duty|registration|jurisdiction|dispute\w*|default|invoice\w*|instalment\w*|lock-in|notice period|force majeure|confidential\w*|non-compete|signed)\b/gi;
 const AMOUNT = /(\b(rs\.?|inr|usd)\s?\d|₹\s?\d|\bwithin \d+ (business |working )?(days|months|weeks)\b|\d+ ?%)/i;
-const CASUAL = /\b(i|i'm|i’m|me|my|we|we're|we’re|us|our|you|your|you're|you’re|thanks|thank you|pls|please|lol|hi|hey|hello|cheers|regards|kindly|asap|btw|ok|okay|tomorrow|tonight|today)\b|[!?]|:\)|:\(/gi;
+const CASUAL = /\b(i|i'm|i’m|me|my|we|we're|we’re|us|our|you|your|you're|you’re|thanks|thank you|pls|please|lol|hi|hey|hello|cheers|regards|kindly|asap|btw|ok|okay|tomorrow|tonight|today|says|told|mentioned)\b|[!?]|:\)|:\(/gi;
 const NOT_DUTIES = new Set('be accrue terminate expire apply continue survive remain lapse prevail govern constitute mean include become occur happen cease commence begin end vest rank bind benefit operate need like love want see know think feel seem'.split(' '));
 const CONDITION = /\b(if|unless|where|when|whenever|until|before|after|once|provided|in case|whether)\b/i;
 const DRAFT_GROUPS = new Set(['drafting', 'numbers', 'money', 'terms']);
@@ -730,7 +730,7 @@ function sentenceKind(s) {
   if (AMOUNT.test(s)) score += 1;
   if (state.terms.some(t => t.length > 2 && new RegExp('\\b' + reEsc(t) + '\\b').test(s))) score += 2;
   score -= 2 * (s.match(CASUAL) || []).length;
-  return score >= 2 ? 'contract' : 'casual';
+  return score >= (state.docContract ? 1 : 2) ? 'contract' : 'casual';
 }
 function sentenceAt(whole, off) {
   let a = 0; const re = /(?<=[.!?;])[”’")]?\s+(?=[A-Z“"(0-9])/g; let m;
@@ -923,6 +923,10 @@ function buildTerms() {
   const first = blocks().find(b => textOf(b).trim());
   if (first && /\bagreement\b/i.test(textOf(first)) || /\bthis Agreement\b/.test(full)) set.add('Agreement');
   const terms = [...set].filter(t => t.length > 2);
+  // Whole-document context (brain.py's context="contract"): inside an agreement, a short sentence such as
+  // "The buyer must pay." is contract language even though it carries few legal words of its own.
+  state.docContract = !!(first && looksTitle(textOf(first).trim())) || set.has('Agreement')
+    || (full.match(new RegExp(LEGAL_MARK.source, 'gi')) || []).length >= 3;
   const key = terms.slice().sort().join('|');
   if (key === state.termKey) return;
   state.termKey = key; state.terms = terms;
@@ -1257,8 +1261,9 @@ const scheduleDocCheck = (() => { let t, last = ''; return () => { clearTimeout(
   try { const r = await api('/api/check', { text }); state.srvDoc = r.flags || []; analyse(true); } catch (e) {}
 }, 1600); }; })();
 /** For tests: the full correction of one piece of text, the way the editor would leave it. */
-window.__inklingProofread = async (text, keepTerms) => {
+window.__inklingProofread = async (text, keepTerms, docContract) => {
   if (!keepTerms) { state.terms = []; state.termRules = []; state.termKey = '__test__'; }
+  state.docContract = !!docContract;
   const fixes = [];
   const t = applyRules(text, fixes, { typing: false });
   return (await api('/api/proofread', { text: t })).text;
