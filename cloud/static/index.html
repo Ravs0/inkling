@@ -870,6 +870,13 @@ function partyBefore(whole, off) {
   return ROLE_SET.has((w[w.length - 1] || '').toLowerCase());
 }
 rule('drafting', 'havetoshall', /\b(shall|will|must)\s+have\s+to\b/gi, m => matchCase(m, 'shall'), '“shall” already imposes the duty; “have to” repeats it');
+rule('drafting', 'defnoquote', /\(\s*(?:[Hh]ereinafter|[Hh]ereafter|HEREINAFTER)\s+(?:to\s+be\s+)?(?:referred\s+to\s+as|called|known\s+as)\s+(?:the\s+)?([A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z]+){0,3})\s*\)/g, (m, g) => '(the “' + g[0] + '”)', 'Define a term in brackets and quotes: (the “First Party”)');
+rule('drafting', 'expression', /\bwhich expression,?\s+(?:shall,?\s+)?unless repugnant to the context(?: or meaning thereof)?,?\s+(?:shall\s+)?means?\s+and\s+includes?\b/gi, m => matchCase(m, 'which expression shall, unless repugnant to the context, mean and include'), '“which expression shall, unless repugnant to the context, mean and include”');
+rule('drafting', 'shri', /\b(Shri|Sri|SHRI)\.(?=\s)/g, '$1', '“Shri” is a title, not an abbreviation: no full stop');
+rule('drafting', 'asondated', /\bas on dated\b/gi, 'as on', '“as on 31 March 2026”');
+rule('drafting', 'dayofmonth', /\b(on|by|before|till|until|from)\s+(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)\s+day\s+of\s+(January|February|March|April|May|June|July|August|September|October|November|December)\b(?!,?\s+\d{4})/g, (m, g) => `${g[0]} ${+g[1]} ${g[2]}`, '“on 31 March”');
+const ACT_YEARS = { 'Indian Partnership Act': 1932, 'Indian Contract Act': 1872, 'Transfer of Property Act': 1882, 'Registration Act': 1908, 'Indian Stamp Act': 1899, 'Specific Relief Act': 1963, 'Arbitration and Conciliation Act': 1996, 'Negotiable Instruments Act': 1881, 'Limitation Act': 1963, 'Information Technology Act': 2000, 'Consumer Protection Act': 2019, 'Indian Easements Act': 1882, 'Sale of Goods Act': 1930, 'Limited Liability Partnership Act': 2008, 'Payment of Gratuity Act': 1972, 'Industrial Disputes Act': 1947, 'Code of Civil Procedure': 1908, 'Digital Personal Data Protection Act': 2023, 'Copyright Act': 1957, 'Trade Marks Act': 1999, 'Patents Act': 1970 };
+rule('drafting', 'actyear', new RegExp('\\b(' + Object.keys(ACT_YEARS).join('|') + ')\\b(?!,?\\s*\\d{4})(?!\\s*\\()(?!\\s*(?:s|ss|sec)\\.|\\s+sections?\\b|\\s+threshold)', 'g'), (m, g, off, whole) => /\bthe\s+$/i.test(whole.slice(Math.max(0, off - 5), off)) ? `${g[0]}, ${ACT_YEARS[g[0]]}` : m, 'Cite the Act with its year');
 rule('drafting', 'hasto', /\b(?:has|have|is|are)\s+(?:to|bound\s+to|obliged\s+to|obligated\s+to)\s+(?!be\b)(?=[a-z])/gi, (m, g, off, whole) => partyBefore(whole, off) ? 'shall ' : m, 'Use “shall” for a party’s obligation');
 rule('drafting', 'asper', /\bas per\b/gi, m => matchCase(m, 'in accordance with'), '“as per” is informal; “in accordance with” or “under”');
 rule('drafting', 'lawsof', /\b(governed by|construed in accordance with|construed under|subject to)\s+laws\s+of\b/gi, (m, g) => g[0] + ' the laws of', '“the laws of India”');
@@ -881,7 +888,7 @@ const RESP = { paying: 'pay', bearing: 'bear', maintaining: 'maintain', providin
 rule('drafting', 'respfor', new RegExp('\\bshall\\s+be\\s+(?:responsible|liable)\\s+(?:for|to)\\s+(' + Object.keys(RESP).concat(Object.values(RESP)).join('|') + ')\\b', 'gi'), (m, g) => 'shall ' + (RESP[g[0].toLowerCase()] || g[0].toLowerCase()), 'Say the duty directly: “shall pay”');
 const SMALLW = new Set(['of', 'and', 'the', 'for', 'in', 'to', 'on', 'at', 'by']);
 const termCase = t => t.split(/\s+/).map((w, i) => i && SMALLW.has(w.toLowerCase()) ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1)).join(' ');
-rule('drafting', 'hereinafter', /,?\s*\(?\s*(?:(?:hereinafter|hereafter)\s+)?(?:referred\s*(?:hereto\s*|hereinafter\s*)?(?:to\s+)?as|called)\s+(?:the\s+)?(["“'‘])([A-Za-z][^"”'’]{0,40})["”'’](?:\s*\))?/gi, (m, g) => ' (the “' + termCase(g[1].trim()) + '”)', 'Define a term in brackets: (the “Licensor”)');
+rule('drafting', 'hereinafter', /,?\s*\(?\s*(?:(?:hereinafter|hereafter)\s+)?(?:referred\s*(?:hereto\s*|hereinafter\s*)?(?:to\s+)?as|(?:to\s+be\s+)?called)\s+(?:the\s+)?(["“'‘])([A-Za-z][^"”'’]{0,40})["”'’](?:\s*\))?/gi, (m, g) => ' (the “' + termCase(g[1].trim()) + '”)', 'Define a term in brackets: (the “Licensor”)');
 rule('drafting', 'incase', /\b(in case|in the event)\s+(?!of\b)(?=(?:the|a|an|any|either|such|it|there|he|she|they|we|you)\b)/gi, (m, g) => matchCase(g[0], 'if') + ' ', 'Plain English: “if”');
 rule('drafting', 'ifthen', /\b(If|if|Where|Unless|unless)\b([^.;:]{8,}?)(,?)\s+then\s+(?=(?:the|a|an|either|each|any|such)\b)/g, (m, g) => g[0] + g[1] + ', ', 'No “then” after an “if” clause');
 rule('drafting', 'splice', /,\s+(?=(?:the|each|either|neither)\s+([A-Za-z]+)\s+(?:shall|will|must|may)\b)/gi, (m, g, off, whole) => {
@@ -890,9 +897,10 @@ rule('drafting', 'splice', /,\s+(?=(?:the|each|either|neither)\s+([A-Za-z]+)\s+(
   if (!/\b(?:shall|will|must|may)\b/i.test(before) || /^\s*(?:\d+[.)]?\s*)?(?:if|where|when|unless|provided|subject|in case|in the event|notwithstanding|on|upon|after|before|until|once)\b/i.test(before) || /\b(?:and|or|but)\s*$/i.test(before)) return m;
   return '; ';
 }, 'Two complete clauses: join them with a semicolon');
-rule('drafting', 'hereto', /\b(parties|party|Parties|Party)\s+here\s+to\b/g, '$1 hereto', '“hereto” is one word');
+rule('drafting', 'hereto', /\b(parties|party|Parties|Party|partners|Partners|signatories)\s+here\s+to\b/g, '$1 hereto', '“hereto” is one word');
 rule('drafting', 'agreesthat', /\b(?:hereby\s+)?(?:agrees|undertakes|covenants)\s+that\s+(?:he|she|it|they)\s+(?:will|shall)\b/gi, (m, g, off, whole) => partyBefore(whole, off) ? 'shall' : m, 'Use “shall” for a party’s obligation');
 rule('drafting', 'saidx', /\b(and|that|which|then|where|if|of|to|in|by|for|with|from|on|at|such) said (?=(?:appraisal|article|part|amount|premises|property|agreement|deed|clause|period|sum|party|notice|payment|land|flat|goods|vehicle|loan|deposit|shares?|documents?|order|account|employee|employer|salary|services?)\b)/g, '$1 the ', '“Said” as an adjective is archaic; “the” is enough');
+rule('drafting', 'thatopen', /^(\s*)That\s+(?=(?:the|all|each|every|any|no|if|in|on|with|notwithstanding|interest|subject|such|neither|either)\b)(\w)/, (m, g) => g[0] + g[1].toUpperCase(), 'A clause states the term directly; the opening “That” is a leftover from old deeds');
 rule('drafting', 'bothparties', /\bboth\s+the\s+(parties)\b/gi, (m, g) => 'both ' + g[0], '“both parties”');
 rule('drafting', 'thisday', /\b(?:(on|from|of|until|till|before|after|by|dated|w\.e\.f\.|with effect from)\s+)?(?:this|the)\s+(\d{1,2})(?:st|nd|rd|th)?\s+day\s+of\s+(January|February|March|April|May|June|July|August|September|October|November|December),?\s+(\d{4})\b/gi, (m, g) => `${g[0] || 'on'} ${+g[1]} ${g[2]} ${g[3]}`, 'Date: “on 1 August 2026”');
 rule('drafting', 'periodof', /\b(for|of) a (period|term) (?=\d{1,3}\s+(?:days?|weeks?|months?|years?)\b)/gi, (m, g) => `${g[0]} a ${g[1]} of `, '“a period of 11 months”');
@@ -2395,7 +2403,7 @@ const SAMPLE = [
 function loadLines(lines) {
   docEl.innerHTML = '';
   for (const l of lines) { const p = document.createElement('p'); p.dataset.id = nid(); p.textContent = l; docEl.appendChild(p); }
-  state.fixes = []; state.flags = []; state.flagSig = ''; state.seenRisk.clear(); state.review = []; state.termKey = '';
+  state.fixes = []; state.flags = []; state.flagSig = ''; state.seenRisk.clear(); state.review = []; state.termKey = '__reset__'; state.terms = []; state.termRules = []; state.undefinedTerms = [];
   renderFixes(); renderReview(); classify(); renderAll(); updateBlank();
 }
 async function sweep() {
@@ -2446,7 +2454,7 @@ function loadBlocks(list) {
   docEl.innerHTML = '';
   for (const x of list) { const p = document.createElement('p'); p.dataset.id = nid(); if (x.set) p.dataset.set = x.set; p.textContent = x.text; docEl.appendChild(p); }
   if (!docEl.firstElementChild) docEl.innerHTML = `<p data-id="${nid()}"><br></p>`;
-  state.fixes = []; state.flags = []; state.flagSig = ''; state.seenRisk.clear(); state.review = []; state.termKey = '';
+  state.fixes = []; state.flags = []; state.flagSig = ''; state.seenRisk.clear(); state.review = []; state.termKey = '__reset__'; state.terms = []; state.termRules = []; state.undefinedTerms = [];
   renderFixes(); renderReview(); classify(); renderAll(); updateBlank();
 }
 function openInEditor(list, message) {

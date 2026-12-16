@@ -33,6 +33,16 @@ const CASES = {
     not: ['may vacations', '(1) It is', '(2) It is', 'instead of notice', 'agrees that he will', 'said appraisal', 'here to hereby', '1st day of August', 'current Employees'],
     flags: ['“Employee” is never defined'],
   },
+  // Andhra Pradesh Law Department partnership deed (startupindia.gov.in), blanks filled with dummy details.
+  // Runs after the Sample is loaded, so it also checks that New clears the last document's defined terms.
+  'ap-govt-partnership.txt': {
+    sample: true,
+    has: ['made at Vijayawada on 5 September 2026 between: Shri A. Srinivas', 'Vijayawada (the “First Party”)', '(the “Second Party”) which expression shall, unless repugnant to the context, mean and include',
+      '(the “Third Party”)', 'the parties to this deed have been carrying on', 'The partnership business has been', 'as on 31 March 2026', 'twelve per cent (12%) per annum',
+      'decided by the partners hereto mutually', 'closed on 31 March each year', 'Indian Partnership Act, 1932', 'Arbitration and Conciliation Act, 1996 then in force'],
+    not: ['Hereinafter', 'Shri.', 'as on dated', 'here to mutually', '31st day of March', 'That the', 'the Parties', 'mean and includes'],
+    flags: ['No seat of arbitration', '“and/or” is ambiguous'],
+  },
   'service.txt': {
     has: ['Companies Act, 2013', 'on 15 June 2026 between', 'Mumbai (the “Company”) and', 'aged 34 years', 'The Consultant shall provide', 'to the Company in accordance with the scope',
       'The Company shall pay the Consultant a fee of INR 1,20,000', 'The Consultant shall submit the invoice by the 3rd day of each month', 'within fifteen (15) days',
@@ -48,12 +58,13 @@ const CASES = {
     const p = await b.newPage({ viewport: { width: 1366, height: 900 } }); const errs = [];
     p.on('pageerror', e => errs.push(e.message));
     await p.goto(EDITOR); await p.waitForTimeout(3000);
+    if (want.sample) { await p.getByRole('button', { name: 'Sample' }).click(); await p.waitForTimeout(1500); }
     await p.getByRole('button', { name: 'New' }).click(); await p.waitForTimeout(500);
     await (await p.$('[contenteditable="true"]')).click({ force: true });
     await p.evaluate(t => { const dt = new DataTransfer(); dt.setData('text/plain', t); document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); },
       fs.readFileSync(path.join(__dirname, 'drafts', file), 'utf8'));
     await p.waitForTimeout(3000);
-    await p.locator('summary', { hasText: 'Rules' }).click(); await p.getByText('Tidy the whole document now').click(); await p.waitForTimeout(3000);
+    await p.locator('summary', { hasText: 'Rules' }).click(); await p.getByText('Tidy the whole document now').click(); await p.waitForTimeout(6000);
     const out = await p.evaluate(() => document.querySelector('[contenteditable="true"]').innerText);
     const titles = await p.evaluate(() => state.flags.map(f => f.title));
     const miss = want.has.filter(s => !out.includes(s)).concat((want.flags || []).filter(t => !titles.includes(t)).map(t => 'flag: ' + t)), wrong = want.not.filter(s => out.includes(s));
