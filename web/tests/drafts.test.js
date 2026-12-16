@@ -14,6 +14,15 @@ const CASES = {
       'borne by both parties equally', 'The Licensee shall allow', 'exclusive jurisdiction of the courts at Pune.'],
     not: ['months’ notice', 'THIS Agreement', 'refunded back', 'w.e.f.', 'hereinafter', 'shall have to', 'is not allowed', 'then the'],
   },
+  // Andhra Pradesh Law Department template (published on startupindia.gov.in), blanks filled with dummy details.
+  'ap-govt-leave-licence.txt': {
+    has: ['made at Hyderabad on 10 July 2026 between Mr. K. Ramesh (the “Licensor”) of one part and Ms. P. Lakshmi (the “Licensee”) of the other part',
+      'Hyderabad (the “Licensed Premises”)', 'And whereas, the Licensor has sufficient', 'And whereas, the Licensee is desirous', 'for a period of eleven (11) months',
+      'The Licensor and Licensee agree that the Licensee shall use', 'as licence only', 'INR 60,000 (Indian Rupees Sixty Thousand only)',
+      'licence fee of INR 20,000 (Indian Rupees Twenty Thousand only) per month', 'during the subsistence of this Agreement shall pay',
+      'acknowledges that Licensor has allowed Licensee to use', 'neighbouring premises', 'previous consent of the Licensor in writing'],
+    not: ['hereinafter', 'referredhereto', 'Licenser', 'in words rupees', 'this present agreement', 'this 10th day', 'the licensee', 'the licensor'],
+  },
   'service.txt': {
     has: ['Companies Act, 2013', 'on 15 June 2026 between', 'Mumbai (the “Company”) and', 'aged 34 years', 'The Consultant shall provide', 'to the Company in accordance with the scope',
       'The Company shall pay the Consultant a fee of INR 1,20,000', 'The Consultant shall submit the invoice by the 3rd day of each month', 'within fifteen (15) days',
