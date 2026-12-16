@@ -1,0 +1,13 @@
+SERVICE AGREEMENT
+This service agreement is entered into on 15/06/2026 by and between ABC Technologies Private Limited, a company registered under the Companies Act 2013 having its registered office at Andheri East, Mumbai hereinafter called the "Company" and Mr. Rohan Mehta, aged 34 years, residing at Thane hereinafter called the "Consultant".
+1. The consultant will provide software development services to the company as per the scope mentioned in Annexure A.
+2. The company agrees to pay the consultant a fees of Rs 1,20,000 per month plus GST as applicable.
+3. The consultant has to submit the invoice by 3rd of every month and the company will make the payment within 15 days of receiving the invoice.
+4. The consultant is not permitted to disclose any confidential information of the company to any third party during the term and after termination of this agreement.
+5. All intellectual property created by the consultant during the term of this agreement will belong to the company.
+6. The consultant shall be responsible for paying all his taxes, the company shall deduct TDS as per law.
+7. In case the consultant commits any breach of this agreement then the company can terminate this agreement immediately without any notice.
+8. Either party can terminate this agreement by giving 30 days notice to the other party.
+9. The consultant will not work for any competitor of the company for 2 years after the termination of this agreement.
+10. The company will reimburse the travel expenses incurred by the consultant for the purpose of the services, subject to prior approval of the same.
+11. This agreement shall be governed by laws of India and the courts at Mumbai shall have exclusive jurisdiction.

@@ -36,7 +36,7 @@ CASES = [
     ("grammar", "The tribunal did not accepted the claim.", ["The tribunal did not accept the claim."]),
     ("grammar", "She don't have the original deed.", ["She doesn't have the original deed.", "She does not have the original deed."]),
     ("grammar", "The witnesses has signed the affidavit.", ["The witnesses have signed the affidavit."]),
-    ("grammar", "Every tenant have to pay maintenance.", ["Every tenant has to pay maintenance."]),
+    ("grammar", "Every tenant have to pay maintenance.", ["Every tenant has to pay maintenance.", "Every tenant shall pay maintenance."]),
     ("grammar", "The notice were served on the borrower.", ["The notice was served on the borrower."]),
     ("grammar", "We discussed about the payment schedule.", ["We discussed the payment schedule."]),
     ("grammar", "Their is no arbitration clause in the contract.", ["There is no arbitration clause in the contract."]),

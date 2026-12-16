@@ -717,7 +717,7 @@ partner partners trustee trustees beneficiary beneficiaries consignor consignee 
 const LEGAL_MARK = /\b(this (agreement|deed|lease|contract|licence|license|mou|memorandum)|hereby|herein|hereof|hereto|thereof|therein|pursuant|notwithstanding|indemnif\w*|arbitrat\w*|clause \d|sub-clause|schedule [a-z0-9]|in witness whereof|whereas|shall|per annum|inr \d|governed by)\b/i;
 const LEGAL_WORDS_RE = /\b(agreement|contract|deed|lease|licen[cs]e|clause|premises|rent|deposit|indemnit\w*|liabilit\w*|liable|arbitrat\w*|breach\w*|terminat\w*|void|voidable|consideration|covenant\w*|warrant\w*|obligation\w*|executed|stamp duty|registration|jurisdiction|dispute\w*|default|invoice\w*|instalment\w*|lock-in|notice period|force majeure|confidential\w*|non-compete|signed)\b/gi;
 const AMOUNT = /(\b(rs\.?|inr|usd)\s?\d|₹\s?\d|\bwithin \d+ (business |working )?(days|months|weeks)\b|\d+ ?%)/i;
-const CASUAL = /\b(i|i'm|i’m|me|my|we|we're|we’re|us|our|you|your|you're|you’re|thanks|thank you|pls|please|lol|hi|hey|hello|cheers|regards|kindly|asap|btw|ok|okay|tomorrow|tonight|today|says|told|mentioned)\b|[!?]|:\)|:\(/gi;
+const CASUAL = /\b(i|i'm|i’m|me|my|we|we're|we’re|us|our|you|your|you're|you’re|thanks|thank you|pls|please|lol|hi|hey|hello|cheers|regards|kindly|asap|btw|ok|okay|tomorrow|tonight|today|says|told)\b|[!?]|:\)|:\(/gi;
 const NOT_DUTIES = new Set('be accrue terminate expire apply continue survive remain lapse prevail govern constitute mean include become occur happen cease commence begin end vest rank bind benefit operate need like love want see know think feel seem'.split(' '));
 const CONDITION = /\b(if|unless|where|when|whenever|until|before|after|once|provided|in case|whether)\b/i;
 const DRAFT_GROUPS = new Set(['drafting', 'numbers', 'money', 'terms']);
@@ -749,6 +749,10 @@ function isDuty(whole, off, verb) {
   const words = clause.match(/[A-Za-z][A-Za-z’'-]*/g) || [];
   const head = words[words.length - 1] || '', low = head.toLowerCase();
   if (!head || ['i', 'we', 'you', 'it', 'they', 'he', 'she', 'that', 'which', 'who'].includes(low)) return false;
+  if ((low === 'and' || low === 'or') && /\b(?:shall|will|must)\b/i.test(clause)) {
+    const s = (clause.match(/([A-Za-z][A-Za-z’'-]*)\s+(?:shall|will|must)\b/i) || [])[1];
+    return !!s && ROLE_SET.has(s.toLowerCase());
+  }
   return ROLE_SET.has(low);  // a party ("the Tenant", "Each Party"), not the Agreement, a clause or the Goods
 }
 
@@ -779,6 +783,11 @@ rule('grammar', 'modal-s', /\b(shall|will|may|must|can|should|would|could|might)
   return m;
 }, 'After “shall”, “may” and the like, the verb takes its plain form');
 rule('grammar', 'i-cap', /(?<![\w(’'.-])i(?=\s|[’'](?:m|ve|ll|d)\b)/g, 'I', '“I” is always a capital');
+rule('grammar', 'afees', /\b([Aa]) fees\b/g, '$1 fee', '“a fee” (one fee)');
+rule('grammar', 'back', /\b(refund(?:ed|s)?|return(?:ed|s)?|revert(?:ed|s)?|repa(?:y|id|ys))\s+back\b/gi, (m, g) => g[0], '“back” repeats the verb');
+rule('grammar', 'ifany', /([a-z)])\s+if any(?=[.;)]|,|$)/g, '$1, if any', 'Commas around “if any”');
+rule('grammar', 'hyph', /\b(interest|rent|cost|duty|tax|royalty|debt|risk)\s+free\b(?!\s+(?:of|from)\b)/gi, (m, g) => g[0] + '-free', 'Compound adjective: “interest-free”');
+rule('spelling', 'licence', /\b(leave and|a|the|this|such|any|said|exclusive|non-exclusive|revocable|irrevocable|limited)\s+(license)\b(?!\s+(?:to|the|any|it|its|and|or)\b)|\b(license)(?=\s+(?:fees?|period|term|deed|agreement|basis)\b)/gi, (m, g) => g[1] ? g[0] + ' ' + matchCase(g[1], 'licence') : matchCase(g[2], 'licence'), 'Indian and British spelling: “licence” (the noun); “license” is the verb');
 rule('grammar', 'accord-to', /\bin accordance to\b/gi, m => matchCase(m, 'in accordance with'), '“in accordance with”');
 rule('grammar', 'pursuant-with', /\bpursuant with\b/gi, m => matchCase(m, 'pursuant to'), '“pursuant to”');
 rule('grammar', 'regards-to', /\bwith regards to\b/gi, m => matchCase(m, 'with regard to'), '“with regard to”');
@@ -832,7 +841,7 @@ rule('grammar', 'your', /\byou['’]re\s+(?=(?:email|e-mail|letter|message|reply
 rule('grammar', 'whos', /\b([Ww])hose\s+(?=(?:going|been|gone|got|not|coming|doing|responsible)\b)/g, (m, g) => g[0] + 'ho’s ', '“who’s” = who is');
 
 // drafting
-const DOUBLETS = [['null and void','void'],['each and every','each'],['any and all','all'],['by and between','between'],['unless and until','until'],['made and entered into','made'],['true and correct','accurate'],['save and except','except'],['first and foremost','first'],['over and above','in addition to'],['authorize and empower','authorise'],['aid and abet','help']];
+const DOUBLETS = [['null and void','void'],['each and every','each'],['any and all','all'],['by and between','between'],['unless and until','until'],['made and entered into','made'],['true and correct','accurate'],['save and except','except'],['first and foremost','first'],['over and above','in addition to'],['authorize and empower','authorise'],['aid and abet','help'],['made and executed','made'],['signed and executed','signed'],['entered into and executed','made']];
 for (const [a, b] of DOUBLETS) rule('drafting', 'dbl-' + b, new RegExp('\\b' + a + '\\b', 'gi'), m => matchCase(m, b), `Legal doublet: “${b}” says it once`);
 rule('drafting', 'said', /\b(the|this|that) said\b/gi, '$1', '“Said” as an adjective is archaic; “the” is enough');
 const VERBS = 'pay|provide|deliver|indemnify|keep|maintain|perform|ensure|comply|notify|return|not|submit|bear|reimburse|furnish|execute|procure|refrain|use|obtain|give|make|remain|be responsible|be liable|hold|protect|observe|vacate|hand over|repair|allow|permit|supply|complete|treat|inform|cooperate|co-operate|assist|retain|deposit|transfer|sign|register|indemnify and|immediately|promptly';
@@ -841,15 +850,51 @@ rule('drafting', 'shall', /\b(will|must)\s+(not\s+)?([A-Za-z][a-z-]*)\b/gi, (m, 
 rule('drafting', 'isreq', /\bis required to\b/gi, 'shall', 'Use “shall” for a party’s obligation');
 rule('drafting', 'essence', /\btime is of essence\b/gi, m => matchCase(m, 'time is of the essence'), 'Standard phrase is “time is of the essence”');
 rule('drafting', 'incl', /\bincluding,? but not limited to,?/gi, m => matchCase(m, 'including without limitation'), 'One consistent form for non-exhaustive lists');
-rule('drafting', 'daysnotice', /\b(days|months|weeks)\s+((?:prior |advance |written |prior written |advance written )?)notice\b/gi, '$1’ $2notice', 'Possessive: “days’ notice”');
+rule('drafting', 'daysnotice', /\b(?:(one|a|1|\(1\))\s+)?(days?|months?|weeks?)[’']?\s+((?:prior |advance |written |prior written |advance written )?)notice\b/gi, (m, g) => {
+  const one = g[0] ? g[0] + ' ' : '', unit = g[1].replace(/s$/i, '');
+  if (!g[0] && !/s$/i.test(g[1])) return m;
+  const out = one + (g[0] ? unit + '’s' : unit + 's’') + ' ' + g[2] + 'notice';
+  return out.replace(/’/g, "'") === m.replace(/’/g, "'") ? m : out;
+}, 'Possessive: “thirty days’ notice”, “one month’s notice”');
+// A party's duty or permission written another way. partyBefore(): the word just before is a party ("the Licensee").
+function partyBefore(whole, off) {
+  const [a] = sentenceAt(whole, off);
+  const clause = whole.slice(a, off).split(/[;,]/).pop().replace(/\([^)]*\)/g, ' ');
+  const w = clause.match(/[A-Za-z][A-Za-z’'-]*/g) || [];
+  return ROLE_SET.has((w[w.length - 1] || '').toLowerCase());
+}
+rule('drafting', 'havetoshall', /\b(shall|will|must)\s+have\s+to\b/gi, m => matchCase(m, 'shall'), '“shall” already imposes the duty; “have to” repeats it');
+rule('drafting', 'hasto', /\b(?:has|have|is|are)\s+(?:to|bound\s+to|obliged\s+to|obligated\s+to)\s+(?!be\b)(?=[a-z])/gi, (m, g, off, whole) => partyBefore(whole, off) ? 'shall ' : m, 'Use “shall” for a party’s obligation');
+rule('drafting', 'asper', /\bas per\b/gi, m => matchCase(m, 'in accordance with'), '“as per” is informal; “in accordance with” or “under”');
+rule('drafting', 'lawsof', /\b(governed by|construed in accordance with|construed under|subject to)\s+laws\s+of\b/gi, (m, g) => g[0] + ' the laws of', '“the laws of India”');
+rule('drafting', 'actcomma', /\b((?:[A-Z][A-Za-z-]+\s+){1,7}Act)\s+((?:18|19|20)\d\d)\b/g, '$1, $2', 'Indian statutes are cited with a comma: “Companies Act, 2013”');
+rule('drafting', 'agreesto', /\b(?:hereby\s+)?(?:agrees|undertakes|covenants|binds itself|binds himself|binds herself)\s+to\s+(?!be\b)(?=[a-z])/gi, (m, g, off, whole) => partyBefore(whole, off) ? 'shall ' : m, 'Use “shall” for a party’s obligation, not “agrees to”');
+rule('drafting', 'notallowed', /\b(?:is|are|shall)\s+not\s+(?:be\s+)?(?:allowed|permitted|entitled)\s+to\b/gi, (m, g, off, whole) => partyBefore(whole, off) ? 'shall not' : m, 'A prohibition on a party: “shall not”');
+rule('drafting', 'canmay', /\b(?:(?:[Ee]ither|[Ee]ach|[Nn]either)\s+(?:party|Party)|[Tt]he\s+[A-Z][a-z]+)\s+can\s+(?!not\b|be\b|only\b)(?=[a-z])/g, (m, g, off, whole) => partyBefore(whole, off + m.length - 4) ? m.replace(/can\s+$/, 'may ') : m, 'Permission in a contract is “may”, not “can”');
+const RESP = { paying: 'pay', bearing: 'bear', maintaining: 'maintain', providing: 'provide', obtaining: 'obtain', keeping: 'keep', repairing: 'repair', ensuring: 'ensure', making: 'make', supplying: 'supply', furnishing: 'furnish', complying: 'comply', reimbursing: 'reimburse' };
+rule('drafting', 'respfor', new RegExp('\\bshall\\s+be\\s+(?:responsible|liable)\\s+(?:for|to)\\s+(' + Object.keys(RESP).concat(Object.values(RESP)).join('|') + ')\\b', 'gi'), (m, g) => 'shall ' + (RESP[g[0].toLowerCase()] || g[0].toLowerCase()), 'Say the duty directly: “shall pay”');
+rule('drafting', 'hereinafter', /,?\s*\(?\s*(?:hereinafter|hereafter)\s+(?:referred\s+to\s+as|called)\s+(?:the\s+)?(["“][^"”]{1,40}["”])(?:\s*\))?/gi, (m, g) => ' (the ' + g[0] + ')', 'Define a term in brackets: (the “Licensor”)');
+rule('drafting', 'incase', /\b(in case|in the event)\s+(?!of\b)(?=(?:the|a|an|any|either|such|it|there|he|she|they|we|you)\b)/gi, (m, g) => matchCase(g[0], 'if') + ' ', 'Plain English: “if”');
+rule('drafting', 'ifthen', /\b(If|if|Where|Unless|unless)\b([^.;:]{8,}?)(,?)\s+then\s+(?=(?:the|a|an|either|each|any|such)\b)/g, (m, g) => g[0] + g[1] + ', ', 'No “then” after an “if” clause');
+rule('drafting', 'splice', /,\s+(?=(?:the|each|either|neither)\s+([A-Za-z]+)\s+(?:shall|will|must|may)\b)/gi, (m, g, off, whole) => {
+  if (!ROLE_SET.has(g[0].toLowerCase())) return m;
+  const [a] = sentenceAt(whole, off), before = whole.slice(a, off).split(/[;:]/).pop();
+  if (!/\b(?:shall|will|must|may)\b/i.test(before) || /^\s*(?:\d+[.)]?\s*)?(?:if|where|when|unless|provided|subject|in case|in the event|notwithstanding|on|upon|after|before|until|once)\b/i.test(before) || /\b(?:and|or|but)\s*$/i.test(before)) return m;
+  return '; ';
+}, 'Two complete clauses: join them with a semicolon');
+rule('drafting', 'bothparties', /\bboth\s+the\s+(parties)\b/gi, (m, g) => 'both ' + g[0], '“both parties”');
+rule('drafting', 'onthisdate', /\bon this (?=\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4}\b|\d{1,2}(?:st|nd|rd|th)?\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\b)/g, 'on ', '“on 1 April 2026”, not “on this 1 April 2026”');
+rule('drafting', 'eachmonth', /\b(on or before|by|before|not later than) (?:the\s+)?(\d{1,2})(st|nd|rd|th)?\s+(?:day\s+)?of\s+(?:every|each)\s+(calendar\s+)?month\b/gi, (m, g) => { const [pre, num, suf, cal] = g; const n = +num, sfx = suf || ([, 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th'); return `${pre} the ${n}${sfx} day of each ${cal || ''}month`; }, 'Exact due day: “the 5th day of each month”');
+rule('drafting', 'exclcourts', /\bsubject to the jurisdiction of (?:the\s+)?courts? (?:at|in|of) ([A-Z][a-zA-Z]+(?: [A-Z][a-zA-Z]+)?) only\b/g, (m, g) => `subject to the exclusive jurisdiction of the courts at ${g[0]}`, '“exclusive jurisdiction” says what “only” means');
 
 // plain English
+rule('plain', 'wef', /\bw\.\s?e\.\s?f\.?(?=\s)/gi, 'with effect from', 'Write “w.e.f.” out');
 const PLAIN = [['in the event that','if'],['prior to','before'],['subsequent to','after'],['in order to','to'],['at this point in time','now'],['for the duration of','during'],['shall have the right to','may'],['shall be entitled to','may'],['with effect from','from'],['in lieu of','instead of'],['by virtue of','under']];
 for (const [a, b] of PLAIN) rule('plain', 'pl-' + b, new RegExp('\\b' + a + '\\b', 'gi'), m => matchCase(m, b), `Plain English: “${b}”`);
 
 // numbers
 const UNIT = '(business days?|working days?|calendar days?|days?|weeks?|months?|years?|hours?|minutes?)';
-rule('numbers', 'num', new RegExp('(?<![(\\d,.₹$\\/-])\\b(\\d{1,3})\\s+' + UNIT + '\\b', 'gi'), (m, g) => { const n = +g[0]; return `${numWords(n)} (${n}) ${g[1]}`; }, 'Write numbers in words and figures');
+rule('numbers', 'num', new RegExp('(?<![(\\d,.₹$\\/-])\\b(\\d{1,3})\\s+' + UNIT + '\\b', 'gi'), (m, g, off, whole) => { const n = +g[0]; if (/\baged\s+(?:about\s+)?$/i.test(whole.slice(Math.max(0, off - 14), off))) return m; return `${numWords(n)} (${n}) ${g[1]}`; }, 'Write numbers in words and figures');
 rule('numbers', 'pct', /(?<![(\d.])\b(\d{1,3}(?:\.\d{1,2})?)\s?(%|percent\b|per cent\b)(?!\))/gi, (m, g) => `${numWords(g[0])} per cent (${g[0]}%)`, 'Write percentages in words and figures');
 
 // money
@@ -936,7 +981,7 @@ function buildTerms() {
     const multi = /\s/.test(T);
     const re = multi ? new RegExp('(?<![“"])\\b(' + forms + ')\\b', 'gi') : new RegExp('\\b' + DET + '\\s+(' + forms + ')\\b(?![”"])', 'gi');
     return { group: 'terms', id: 'term-' + T, re, why: `“${T}” is a defined term`, quiet: false,
-      rep: (m, g) => { const w = multi ? g[0] : g[1]; const canon = w.toLowerCase() === T.toLowerCase() ? T : P; if (w === canon) return m; return multi ? canon : g[0] + ' ' + canon; } };
+      rep: (m, g) => { const w = multi ? g[0] : g[1]; if (w.length > 1 && w === w.toUpperCase()) return m; const canon = w.toLowerCase() === T.toLowerCase() ? T : P; if (w === canon) return m; return multi ? canon : g[0] + ' ' + canon; } };
   });
 }
 
@@ -1424,6 +1469,7 @@ const FLAGS = [
   { id: 'interest', sev: 'check', test: t => { const re = /(\d{1,3}(?:\.\d+)?)\s*(?:%|per cent)\)?[^.]{0,30}?\b(per annum|p\.a\.|interest)/gi; let m; while ((m = re.exec(t))) if (parseFloat(m[1]) > 24) return m[0]; return null; }, title: 'Very high interest rate', detail: 'A rate this high can be read as penal and cut down by a court (s.74). Commercial late-payment rates of 12–18% a year are easier to defend.' },
   { id: 'best', sev: 'check', re: /\bbest (?:efforts|endeavours|endeavors)\b/gi, title: '“Best efforts” is unclear', detail: 'Indian courts have not settled what “best efforts” demands. “Reasonable efforts”, with the steps listed, is easier to enforce.', fix: m => ({ type: 'replace', from: m, to: 'reasonable efforts' }) },
   { id: 'andor', sev: 'check', re: /\band\/or\b/gi, title: '“and/or” is ambiguous', detail: 'Write “A or B, or both” so each reading is spelled out.' },
+  { id: 'thesame', sev: 'check', re: /\b(?:use|of|for|on|to|in|with|return|refund|pay|repair|maintain|bear|accept|sign|execute)\s+the same\b(?!\s+(?:as|day|time|manner|terms|way|period|rate|extent|date|month|year|amount|person|place|premises|property|purpose|meaning|effect|form|address|price|thing|basis|reasons?|conditions?|position|level|quality)\b)/gi, title: '“the same” used as a pronoun', detail: 'Name what it refers to (“the Premises”) or use “it” or “them”. Used this way, “the same” is dated and can point to more than one thing.' },
   { id: 'etc', sev: 'check', re: /\betc\.?(?=[\s,;)]|$)/gi, title: '“etc.” leaves the list open', detail: 'List every item, or say “including without limitation” before an example list.' },
   { id: 'ouster', sev: 'risk', re: /\b(?:shall not|cannot|may not|waives? (?:the|its|any|all) rights? to)\b[^.]{0,40}\b(?:approach|move|file|initiate|sue|institute)\b[^.]{0,60}\b(?:court|courts|legal proceedings|suit)\b/gi, title: 'Bars a party from going to court', detail: 'Clauses that absolutely stop a party from enforcing its rights in courts are void (s.28, Indian Contract Act). Referring disputes to arbitration is the permitted route.' },
   { id: 'limit', sev: 'check', re: /\b(?:claims?|rights?)\b[^.]{0,80}\b(?:barred|extinguished|forfeited|waived)\b[^.]{0,60}\bwithin\b[^.]*|\bwithin\b[^.]{0,60}\b(?:failing which|otherwise)\b[^.]{0,40}\b(?:barred|extinguished|forfeited)\b/gi, title: 'Shortens the time to make a claim', detail: 'A clause that extinguishes rights after a period shorter than the limitation period is void (s.28(b), Indian Contract Act). Consider a notice requirement instead.' },

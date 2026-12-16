@@ -1,0 +1,48 @@
+// Junior-style Indian drafts go in; the result must read the way a senior advocate would mark them up.
+// Pastes each draft into the editor, runs "Tidy the whole document now", and checks what must and must not appear.
+// Run: node web/tests/drafts.test.js   (Playwright with Chromium)
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path');
+const EDITOR = process.env.INKLING_EDITOR || 'file://' + path.resolve(__dirname, '..', 'index.html');
+const CASES = {
+  'leave-and-licence.txt': {
+    has: ['LEAVE AND LICENCE AGREEMENT', 'made at Pune on 1 April 2026 between', 'aged about 52 years', 'Pune (the “Licensor”) (which', '(the “Licensee”) of the OTHER PART',
+      'NOW THIS AGREEMENT WITNESSETH', 'The Licensor shall give', 'eleven (11) months from 1 April 2026', 'INR 45,000 (Indian Rupees Forty-Five Thousand only)',
+      'licence fees on or before the 5th day of each month', 'interest-free security deposit which will be refunded at', 'deducting dues, if any',
+      'The Licensee shall pay the electricity bills', 'The Licensee shall not sub-let', 'If the Licensee fails to pay the licence fees for two consecutive months, the Licensor may terminate',
+      'and shall use the same', 'Either party may terminate', 'one month’s notice', 'failing which the Licensee shall pay INR 5,000', 'society charges; the Licensee shall not',
+      'borne by both parties equally', 'The Licensee shall allow', 'exclusive jurisdiction of the courts at Pune.'],
+    not: ['months’ notice', 'THIS Agreement', 'refunded back', 'w.e.f.', 'hereinafter', 'shall have to', 'is not allowed', 'then the'],
+  },
+  'service.txt': {
+    has: ['Companies Act, 2013', 'on 15 June 2026 between', 'Mumbai (the “Company”) and', 'aged 34 years', 'The Consultant shall provide', 'to the Company in accordance with the scope',
+      'The Company shall pay the Consultant a fee of INR 1,20,000', 'The Consultant shall submit the invoice by the 3rd day of each month', 'within fifteen (15) days',
+      'The Consultant shall not disclose', 'will belong to the Company', 'The Consultant shall pay all his taxes; the Company shall deduct',
+      'If the Consultant commits any breach of this Agreement, the Company may terminate', 'thirty (30) days’ notice', 'The Consultant shall not work', 'two (2) years',
+      'The Company shall reimburse', 'governed by the laws of India'],
+    not: ['has to', 'can terminate', 'as per', 'a fees', 'hereinafter'],
+  },
+};
+(async () => {
+  const b = await chromium.launch(); let bad = 0;
+  for (const [file, want] of Object.entries(CASES)) {
+    const p = await b.newPage({ viewport: { width: 1366, height: 900 } }); const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.goto(EDITOR); await p.waitForTimeout(3000);
+    await p.getByRole('button', { name: 'New' }).click(); await p.waitForTimeout(500);
+    await (await p.$('[contenteditable="true"]')).click({ force: true });
+    await p.evaluate(t => { const dt = new DataTransfer(); dt.setData('text/plain', t); document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); },
+      fs.readFileSync(path.join(__dirname, 'drafts', file), 'utf8'));
+    await p.waitForTimeout(3000);
+    await p.locator('summary', { hasText: 'Rules' }).click(); await p.getByText('Tidy the whole document now').click(); await p.waitForTimeout(3000);
+    const out = await p.evaluate(() => document.querySelector('[contenteditable="true"]').innerText);
+    const miss = want.has.filter(s => !out.includes(s)), wrong = want.not.filter(s => out.includes(s));
+    for (const s of miss) console.log(`FAIL  ${file}: missing  «${s}»`);
+    for (const s of wrong) console.log(`FAIL  ${file}: still has «${s}»`);
+    for (const e of errs) console.log(`FAIL  ${file}: page error ${e}`);
+    bad += miss.length + wrong.length + errs.length;
+    console.log(`${miss.length + wrong.length + errs.length ? 'FAIL' : 'PASS'}  ${file}  (${want.has.length + want.not.length} checks)`);
+    await p.close();
+  }
+  await b.close(); process.exit(bad ? 1 : 0);
+})();

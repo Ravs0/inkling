@@ -110,7 +110,7 @@ LEGAL_WORDS_RE = re.compile(r"\b(agreement|contract|deed|lease|licen[cs]e|clause
                             r"lock-in|notice period|force majeure|confidential\w*|non-compete|signed)\b", re.I)
 AMOUNT = re.compile(r"(\b(rs\.?|inr|usd)\s?\d|₹\s?\d|\bwithin \d+ (business |working )?(days|months|weeks)\b|\d+ ?%)", re.I)
 CASUAL = re.compile(r"\b(i|i'm|i’m|me|my|we|we're|we’re|us|our|you|your|you're|you’re|thanks|thank you|pls|please|lol|hi|hey|"
-                    r"hello|cheers|regards|kindly|asap|btw|ok|okay|tomorrow|tonight|today|says|told|mentioned)\b|[!?]|:\)|:\(", re.I)
+                    r"hello|cheers|regards|kindly|asap|btw|ok|okay|tomorrow|tonight|today|says|told)\b|[!?]|:\)|:\(", re.I)
 
 
 def kind(sentence: str, terms=(), context="auto") -> str:
