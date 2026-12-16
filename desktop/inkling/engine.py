@@ -573,6 +573,11 @@ class Engine:
             m = re.search(r"[^.\n]*arbitrat[^.\n]*\.?", text, re.I)
             flags.append(dict(rule="seat", sev="risk", title=SEAT["title"], detail=SEAT["detail"], match=m.group(0).strip() if m else "", fix=None, add=SEAT["add"]))
         try:
+            from . import scenarios
+            flags += scenarios.review(text.split("\n"))
+        except Exception:
+            pass
+        try:
             from . import knowledge
             flags += knowledge.check(text)
         except Exception:
