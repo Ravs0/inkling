@@ -155,6 +155,11 @@ time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 #critter.talk .bubble{opacity:1;transform:rotate(-1deg)}
 #critter.flip .bubble{right:auto;left:calc(50% + 46px);transform-origin:left bottom;transform:translateY(4px) rotate(1deg)}
 #critter.flip.talk .bubble{transform:rotate(1deg)}
+/* when Inkling sits in the margin beside the page, the note opens away from the text (to the right), or above it
+   when there is no room on the right: it must never cover what you are typing */
+#critter.say-right .bubble{right:auto;left:calc(50% + 46px);transform-origin:left bottom}
+#critter.say-up .bubble{right:auto;left:50%;top:auto;bottom:calc(100% - 34px);transform:translate(-50%,4px) rotate(-1deg);transform-origin:center bottom}
+#critter.say-up.talk .bubble{transform:translate(-50%,0) rotate(-1deg)}
 .ink{position:fixed;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--pen);z-index:49;pointer-events:none}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:10px;font-weight:500;font-size:13px;opacity:0;transition:.25s;z-index:70;max-width:calc(100vw - 32px);pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -1649,6 +1654,7 @@ function loop(ts) {
   let n = 0; while (acc >= 1 / 30 && n < 4) { physics(); acc -= 1 / 30; n++; }
   crit.style.transform = `translate(${(px - OX).toFixed(1)}px, ${(py - OY).toFixed(1)}px)`;
   crit.classList.toggle('flip', px < innerWidth * .42);
+  placeBubble();
   render();
   requestAnimationFrame(loop);
 }
@@ -1658,6 +1664,25 @@ function mood(m, ms) {
   if (m === 'fixing') nextJet = Math.min(nextJet, T);
   if (m === 'happy' && !reduced) vy -= 3;
   clearTimeout(moodT); if (ms) moodT = setTimeout(() => mood('idle'), ms);
+}
+let paperBox = null, paperAt = 0;
+function placeBubble() {
+  // where would the note land? Never over the sheet you type on
+  const now = performance.now();
+  if (!paperBox || now - paperAt > 500) { const p = document.querySelector('.paper'); paperBox = p ? p.getBoundingClientRect() : null; paperAt = now; }
+  let right = false, up = false;
+  if (paperBox && innerWidth >= 900) {
+    const w = Math.min(260, bubble.offsetWidth || 240);
+    const leftEdge = px - 46 - w, rightEdge = px + 46 + w;
+    const overPaperIfLeft = leftEdge < paperBox.right && px > paperBox.left;
+    if (crit.classList.contains('flip')) {
+      up = rightEdge > paperBox.left && px < paperBox.left && px + 46 < paperBox.right;
+    } else if (overPaperIfLeft) {
+      if (rightEdge < innerWidth - 8) right = true; else up = true;
+    }
+  }
+  crit.classList.toggle('say-right', right && !up);
+  crit.classList.toggle('say-up', up);
 }
 function say(html, tone = 'info', ms = 4200) {
   bubble.innerHTML = html; bubble.dataset.tone = tone; crit.classList.add('talk');

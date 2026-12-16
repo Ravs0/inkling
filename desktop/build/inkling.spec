@@ -57,6 +57,14 @@ for pkg in BUNDLE_ALL + (VOICE_PKGS if VOICE else ()):
     binaries += b
     hidden += h
 
+# spaCy ships data for about seventy languages; Inkling reads English only. Keep spacy/lang/en and the shared modules
+# at the top of spacy/lang (char_classes, punctuation, ...); drop the other languages (about 80 MB).
+import re as _re
+_OTHER_LANG = _re.compile(r"spacy[/\\.]lang[/\\.](?!en(?:[/\\.]|$))[a-z]{2,3}(?:[/\\.]|$)")
+datas = [x for x in datas if not _OTHER_LANG.search(x[1].replace("\\", "/") + "/" + os.path.basename(x[0]))]
+binaries = [x for x in binaries if not _OTHER_LANG.search(x[1].replace("\\", "/") + "/" + os.path.basename(x[0]))]
+hidden = [m for m in hidden if not _OTHER_LANG.search(m + ".")]
+
 excludes = ["fitz", "pymupdf", "torch", "transformers", "tensorflow", "jax", "tkinter", "matplotlib", "IPython", "pytest",
             "PIL", "pandas", "scipy", "maturin", "PyInstaller"]
 if not VOICE:
