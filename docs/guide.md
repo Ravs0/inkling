@@ -19,7 +19,7 @@ Type a title on its own line, such as **Service Agreement**, then press Enter. P
 | Control | What to look for |
 | --- | --- |
 | **Fixes** | Compare the old and new wording. **Undo and keep mine** reverses an available edit and remembers that choice. |
-| **To check** | Review possible risks, missing details and ambiguous wording. Confirm each one in context. |
+| **To check** | Review possible risks, missing details and ambiguous wording, including clauses that clash when read together (for example a suspension right that starts before payment is due, or a notice exit inside a lock-in). Confirm each one in context. |
 | **Clauses** | Check which standard provisions Inkling found. Decide which ones belong in this agreement. |
 | **Rules** | Turn groups of automatic edits on or off. Choose **Tidy the whole document now** to run the enabled rules again. |
 
