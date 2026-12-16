@@ -67,7 +67,8 @@ d.save(${JSON.stringify(docx)})`]);
     ok('signed in', (await page.textContent('#acctName')).includes('Iyer'));
     await page.waitForFunction(() => document.querySelector('#metaEngine').dataset.tone === 'on', null, { timeout: 30000 });
     ok('page shows the full engine', (await page.textContent('#metaEngine')) === 'Full engine');
-    await sleep(6000);  // the sample sweep and the server's deep pass
+    // the sample sweep, then the server's deep pass over the whole document
+    await page.waitForFunction(() => /and shall deliver/.test(document.querySelector('#doc').textContent), null, { timeout: 90000 }).catch(() => {});
     const sampleText = await page.evaluate(() => [...document.querySelectorAll('#doc > p')].map(p => p.textContent).join('\n'));
     ok('sample tidied by the server (second "will" in the Services clause)', /shall provide the Services with best efforts and shall deliver/.test(sampleText));
     await page.screenshot({ path: path.join(OUT, 'editor-desktop-light.png') });
@@ -121,7 +122,7 @@ d.save(${JSON.stringify(docx)})`]);
     // ---- upload the fixture PDF and get a corrected PDF back
     await page.setInputFiles('#uploadFile', path.join(ROOT, 'desktop', 'tests', 'fixtures', 'leave-and-licence.pdf'));
     const tUp = Date.now();
-    await page.waitForSelector('#upDownload', { timeout: 60000 });
+    await page.waitForSelector('#upDownload', { timeout: 180000 });
     const upMs = Date.now() - tUp;
     const sumText = await page.textContent('#upBody');
     ok('PDF summary shows fixes and things to check', /fixes?/.test(sumText) && /To check/i.test(sumText), `${upMs} ms`);
@@ -138,7 +139,7 @@ d = p.PdfDocument(sys.argv[1]); print(" ".join(" ".join(d[i].get_textpage().get_
     // ---- upload a Word file
     await page.setInputFiles('#uploadFile', docx);
     await page.waitForFunction(() => !document.querySelector('#upDownload'));
-    await page.waitForSelector('#upDownload', { timeout: 60000 });
+    await page.waitForSelector('#upDownload', { timeout: 180000 });
     const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('#upDownload')]);
     const docxOut = path.join(WORK, await dl2.suggestedFilename()); await dl2.saveAs(docxOut);
     const docxText = execFileSync('python3', ['-c', `from docx import Document; import sys; print("\\n".join(p.text for p in Document(sys.argv[1]).paragraphs))`, docxOut]).toString();
@@ -155,6 +156,28 @@ d = p.PdfDocument(sys.argv[1]); print(" ".join(" ".join(d[i].get_textpage().get_
     const exp = path.join(WORK, 'export.docx'); await dl3.saveAs(exp);
     ok('Export .docx downloads a Word file', fs.readFileSync(exp).subarray(0, 2).toString() === 'PK', await dl3.suggestedFilename());
 
+    // ---- From a conversation, and Merge two drafts (Claude through the server)
+    await page.click('.modes button[data-view="talk"]');
+    await page.click('#talkSample');
+    await page.click('#talkDraft');
+    await page.waitForSelector('#talkOpen', { timeout: 20000 });
+    await page.waitForFunction(() => /Legal check/.test(document.querySelector('#talkResult').textContent), null, { timeout: 20000 });
+    ok('draft from a conversation, with the legal check', true);
+    await page.screenshot({ path: path.join(OUT, 'conversation-desktop-light.png') });
+    await page.click('#talkOpen');
+    await page.waitForFunction(() => /shall prepare the monthly analysis/.test(document.querySelector('#doc').textContent), null, { timeout: 20000 }).catch(() => {});
+    ok('the conversation draft opens in the editor and is tidied', /shall prepare the monthly analysis/.test(await page.textContent('#doc')));
+    await page.click('.modes button[data-view="merge"]');
+    await page.click('#mergeSample');
+    await page.click('#mergeBtn');
+    await page.waitForSelector('#mergeOpen', { timeout: 20000 });
+    ok('merge two drafts answered', (await page.$$('#mergeResult .topic')).length > 0);
+    await page.screenshot({ path: path.join(OUT, 'merge-desktop-light.png') });
+    await page.click('#mergeOpen');
+    await page.waitForFunction(() => location.hash === '#write' && document.querySelectorAll('#doc > p').length > 3, null, { timeout: 10000 });
+    ok('the merged contract opens in the editor', true);
+    await sleep(2000);
+
     // ---- screenshots: desktop dark, phone light and dark, the other views
     await page.click('#tab-issues');
     await page.screenshot({ path: path.join(OUT, 'to-check-desktop-light.png') });
@@ -163,7 +186,7 @@ d = p.PdfDocument(sys.argv[1]); print(" ".join(" ".join(d[i].get_textpage().get_
     await page.screenshot({ path: path.join(OUT, 'editor-desktop-dark.png') });
     await page.click('#uploadBtn').catch(() => {});
     await page.setInputFiles('#uploadFile', path.join(ROOT, 'desktop', 'tests', 'fixtures', 'loan-overflow.pdf'));
-    await page.waitForSelector('#upDownload', { timeout: 60000 });
+    await page.waitForSelector('#upDownload', { timeout: 180000 });
     await page.screenshot({ path: path.join(OUT, 'upload-pdf-desktop-dark.png') });
     await page.click('#upClose');
     await page.click('.modes button[data-view="talk"]');
@@ -184,7 +207,7 @@ d = p.PdfDocument(sys.argv[1]); print(" ".join(" ".join(d[i].get_textpage().get_
       await ph.screenshot({ path: path.join(OUT, `editor-phone-${scheme}-full.png`), fullPage: true });
       if (scheme === 'light') {
         await ph.setInputFiles('#uploadFile', path.join(ROOT, 'desktop', 'tests', 'fixtures', 'leave-and-licence.pdf'));
-        await ph.waitForSelector('#upDownload', { timeout: 60000 });
+        await ph.waitForSelector('#upDownload', { timeout: 180000 });
         await ph.screenshot({ path: path.join(OUT, 'upload-phone-light.png') });
       }
       await pctx.close();

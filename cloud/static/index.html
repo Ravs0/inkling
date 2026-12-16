@@ -146,7 +146,7 @@ time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .quote{font-family:var(--f-doc);font-style:italic;font-size:13.5px;border-left:3px solid var(--line);padding-left:8px;overflow-wrap:anywhere}
 .repl{font-family:var(--f-doc);font-size:13.5px;border-left:3px solid var(--crit);padding-left:8px;overflow-wrap:anywhere}
 .keys{border-top:1px solid var(--line);padding:10px 14px 12px;color:var(--muted);font-size:11.5px;line-height:1.55}
-.keys kbd{font:600 10.5px var(--f-ui);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--paper);color:var(--ink)}
+.cl kbd,.keys kbd{font:600 10.5px var(--f-ui);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--paper);color:var(--ink)}
 
 /* Inkling: a pen-and-ink octopus drawn on a canvas. The box ignores clicks; only the body can be grabbed. */
 #critter{position:fixed;left:0;top:0;width:280px;height:280px;z-index:50;pointer-events:none;will-change:transform}
@@ -361,7 +361,7 @@ dialog.up::backdrop{background:rgba(10,20,25,.45)}
           <div class="card">
             <h3>Redraft in legal language</h3>
             <p class="why">Select a sentence, or put the cursor in a clause, and Claude rewrites it the way a senior Indian advocate would: “shall” for duties, the parties’ defined names, amounts in words and figures. Shortcut: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>.</p>
-            <div><button class="btn primary" id="redraftBtn">Redraft the selected text</button></div>
+            <div><button class="btn primary" id="redraftBtn">Redraft the selection or paragraph</button></div>
             <p class="why" id="redraftStatus"></p>
           </div>
           <div class="card">

@@ -17,6 +17,7 @@ Settings (environment variables):
 from __future__ import annotations
 
 import collections
+import contextlib
 import contextvars
 import datetime as dt
 import hmac
@@ -88,13 +89,6 @@ def engines():
 
 
 # ------------------------------------------------------------------ app
-app = FastAPI(title="Inkling", docs_url=None, redoc_url=None, openapi_url=None)
-app.add_middleware(GZipMiddleware, minimum_size=1000)
-app.include_router(ai.app.router)  # /v1/ask and /v1/status for the desktop app, unchanged
-app.mount("/static", StaticFiles(directory=STATIC), name="static")
-
-
-@app.on_event("startup")
 def _startup():
     start_loading()
     try:  # create the licence database now, so it belongs to the user the server runs as
@@ -102,6 +96,18 @@ def _startup():
         ai.db().close()
     except Exception as e:
         log.warning("licence database at %s isn't usable: %s", ai.DB, e)
+
+
+@contextlib.asynccontextmanager
+async def lifespan(_app):
+    _startup()
+    yield
+
+
+app = FastAPI(title="Inkling", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+app.add_middleware(GZipMiddleware, minimum_size=1000)
+app.include_router(ai.app.router)  # /v1/ask and /v1/status for the desktop app, unchanged
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
 @app.middleware("http")
