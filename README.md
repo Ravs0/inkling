@@ -1,40 +1,45 @@
 # Inkling
 
-**Try it: https://ravs0-inkling.static.hf.space** (free, nothing to install; it runs in your browser and nothing you type leaves your computer)
+Inkling helps Indian lawyers and in-house teams draft contracts. It formats rupee amounts and dates, checks defined terms, and points out clauses that deserve a second look. An octopus beside the document explains what changed.
 
-A contract-drafting assistant for Indian lawyers and in-house teams. As you type, Inkling tidies drafting the way a
-senior advocate would: "will/must" becomes "shall" only where a party is bound, "Rs 50000" becomes "INR 50,000
-(Indian Rupees Fifty Thousand only)", "30 days" becomes "thirty (30) days", defined terms are kept consistent. It
-fixes grammar and spelling, leaves everyday messages alone, flags legal risks (s.27 non-competes, s.74 penalties,
-s.28 ouster clauses, one-sided arbitrator appointment), formats whole Word documents and fixes PDFs in place.
+**[Try the browser demo](https://ravs0-inkling.static.hf.space/)** · [User guide](docs/guide.md) · [Install the extension](extension/README.md) · [Get help](SUPPORT.md) · [Contribute](CONTRIBUTING.md)
 
-## What's here
+## Try one clause
 
-| Folder | What it is |
-|---|---|
-| `cloud/` | **Inkling Web**: one server that runs the whole product. Customers open a link and sign in with a licence key; nothing to install. Deploys as one container (`cloud/Dockerfile`, `render.yaml`, `fly.toml`). Start with `cloud/README.md`. |
-| `desktop/` | **Inkling for Windows**: the tray app that works inside Word, Outlook and Notepad as you type. Built into a single installer by GitHub Actions (`.github/workflows/windows-installer.yml`). See `desktop/README.md`. |
-| `desktop/inkling/` | The correction engine both products share: rules (`engine.py`), sentence understanding (`brain.py`, spaCy), grammar (`grammar.py`, Harper in `desktop/native/harper_py`), the neural grammar model with legal guardrails (`gec.py`), document checks (`streamline.py`), PDF fixing (`pdf_fix.py`, `pdfcore.py`). |
-| `server/` | The licence-key AI service on its own (now also built into `cloud/`). |
-| `web/` | The stand-alone browser editor (no server; rules and Harper run in the page). |
-| `pitch/` | Demo videos, voiceover script, storyboard and the investor explainer. |
+1. Open the demo. If you already have a draft there, use **Copy text** to save it elsewhere before choosing **New**.
+2. Paste the example below and press Enter.
+3. Open **Fixes** to see what Inkling changed. Choose **Undo and keep mine** if you prefer your wording.
 
-## Quality, measured
+**Before**
 
-- 78 tuned and 60 unseen test sentences (casual messages, contract duties, grammar, spelling, legal text that must
-  not change): 100% and 98% (`desktop/tests/bench/run.py`).
-- CoNLL-2014 grammar benchmark: F0.5 0.50, precision 0.62 (rules alone: 0.13) (`desktop/tests/bench/conll.py`).
-- 2,079 sentences of clean legal prose processed as a document: 4 automatic changes; uncertain edits are offered as
-  suggestions instead (`desktop/tests/bench/corpus_fp.py`).
+> The client will pay Rs 50000 within 30 days.
 
-## Run it on your machine (developers)
+**After**
 
-```bash
-cd desktop && pip install -r requirements.txt && python tools/fetch_gec_model.py
-```
+> The client shall pay INR 50,000 (Indian Rupees Fifty Thousand only) within thirty (30) days.
 
-```bash
-cd desktop && python -m pytest -q tests
-```
+Review every change against the intended agreement. A change from *will* to *shall* can affect how a reader understands a duty. Inkling can also format an impossible date such as 31 February. Check dates, amounts and obligations yourself.
 
-Customers never do this: they use the web link or the Windows installer.
+## Choose how to work
+
+| I want to… | Start here |
+| --- | --- |
+| Try Inkling without installing anything | [Browser demo](https://ravs0-inkling.static.hf.space/). This older build keeps one draft. |
+| Keep several drafts and export to Word | [Open the local workspace](docs/guide.md#open-the-workspace). No account required. |
+| Check a selection in Chrome or Edge | [Load the extension preview](extension/README.md). Review and copy changes yourself. |
+| Work inside Word on Windows | [Windows companion](desktop/README.md). See the build instructions if there is no release yet. |
+| Offer a hosted editor to a team | [Cloud setup](cloud/README.md). Includes server proofreading and optional AI features. |
+
+## Inside the workspace
+
+![A sample service agreement beside Inkling’s review panel. The panel shows two risks, missing clauses and individual edits with undo controls.](docs/images/workspace.png)
+
+The screenshot shows the workspace in this branch. The public demo may look different. **Drafts** lets you search and duplicate agreements. Select the octopus to open review notes, or choose **Roam** to let it swim. [See the phone layout](docs/images/mobile.png).
+
+## Before using client material
+
+Use fictional text while trying Inkling. The local bundle, hosted editor and optional AI tools handle data differently. Browser drafts persist on the device and may be visible to anyone sharing the browser profile. [Read where your text goes](docs/privacy.md) before choosing a version.
+
+## For contributors
+
+Start with the [development guide](CONTRIBUTING.md) for a small test suite, repository map and instructions for submitting changes. The [Windows build](desktop/README.md), [cloud deployment](cloud/README.md) and [standalone AI service](server/README.md) each have their own setup guide.
