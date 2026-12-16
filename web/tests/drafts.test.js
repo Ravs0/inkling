@@ -43,6 +43,16 @@ const CASES = {
     not: ['Hereinafter', 'Shri.', 'as on dated', 'here to mutually', '31st day of March', 'That the', 'the Parties', 'mean and includes'],
     flags: ['No seat of arbitration', '“and/or” is ambiguous'],
   },
+  // Andhra Pradesh Law Department hire-purchase template (startupindia.gov.in), blanks filled with dummy details.
+  // The original has real defects: 'the Surety" quotes, "the" inside the quotes, a lead-in typed as "3.", a proviso, an unfinished clause 9.
+  'ap-govt-hire-purchase.txt': {
+    has: ['made at Guntur on 12 October 2026', 'Brodipet, Guntur (the “Owner”)', 'Autonagar, Guntur (the “Hirer”)', 'Arundelpet, Guntur (the “Surety”)', 'the Hirer has by his letter dated',
+      'by cheque No. 456123 dated 20 September 2026', 'On execution of this Agreement, the Hirer shall pay', 'INR 55,000 (Indian Rupees Fifty-Five Thousand only)',
+      'During the continuance of the Agreement, the Hirer shall:', 'fifteen (15) days’ notice', 'all hire charges up to the date', 'any instalments payable',
+      'under the agreements and conditions hereinbefore expressed', 'The Hirer shall bear and incur'],
+    not: ['“The Owner”', 'The Owner of the', 'DURING THE CONTINUANCE', ' vide ', 'these presents', 'upto', 'installments', 'the Hirer shall.'],
+    flags: ['This clause may be unfinished'],
+  },
   'service.txt': {
     has: ['Companies Act, 2013', 'on 15 June 2026 between', 'Mumbai (the “Company”) and', 'aged 34 years', 'The Consultant shall provide', 'to the Company in accordance with the scope',
       'The Company shall pay the Consultant a fee of INR 1,20,000', 'The Consultant shall submit the invoice by the 3rd day of each month', 'within fifteen (15) days',

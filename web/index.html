@@ -462,6 +462,7 @@ function classify() {
       else if (inSig) k = 'sig';
       else if (/^(?:and\s+)?whereas\b/i.test(t)) k = 'r';
       else if (/^now,?\s+(therefore|this)/i.test(t)) k = 'p';
+      else if (/^provided\s+(?:always\s+|further\s+|however\s+|also\s+)*that\b/i.test(t)) k = 'p';
       else if (/^(\([a-z]{1,4}\)|[•\-–*·])\s/.test(t)) k = 's';
       else if (looksHeading(t, seenHeading)) k = 'h';
       else k = ctx();
@@ -566,15 +567,19 @@ function processBlock(b, mode, finish) {
     classify();
     let k = b.dataset.kind; let t = text.replace(/\s+$/, '');
     if (state.on.structure) {
-      if (b.dataset.set === 'h' && (t.length > 70 || (/[.;]$/.test(t) && t.split(/\s+/).length > 6))) { b.dataset.set = 'c'; classify(); k = 'c'; }
+      if (b.dataset.set === 'h' && (t.length > 70 || (/[.;]$/.test(t) && t.split(/\s+/).length > 6) || /\b(?:shall|will|must|may|agrees?|undertakes?)\b/i.test(t) || /(?:\b(?:to|that|and|or|of|by|the|a|an|with|for)|[:,—–-])$/i.test(t))) { b.dataset.set = 'c'; classify(); k = 'c'; }
       if (k === 'h' && /[.:;]$/.test(t) && !state.ignore.has('hstop|' + b.dataset.id)) {
         t = t.slice(0, -1); fixes.push({ ruleId: 'hstop', group: 'structure', before: t + '.', after: t, why: 'Headings take no full stop', key: 'hstop|' + b.dataset.id });
       }
+      if (k !== 's' && /\b(?:shall|will|must|may|to|that|following|namely|include|includes|including|are|is)\.$/i.test(t) && !state.ignore.has('colon|' + b.dataset.id)) {
+        let nx = b.nextElementSibling; while (nx && !textOf(nx).trim()) nx = nx.nextElementSibling;
+        if (nx && (nx.dataset.kind === 's' || nx.dataset.set === 's')) { const lw = (t.match(/\S+$/) || [''])[0]; t = t.slice(0, -1) + ':'; fixes.push({ ruleId: 'colon', group: 'structure', before: lw, after: lw.slice(0, -1) + ':', why: 'A clause that introduces a list ends with a colon', key: 'colon|' + b.dataset.id }); }
+      }
       if ((k === 'c' || k === 'r' || k === 's') && /[A-Za-z0-9)”’\]]$/.test(t) && !state.ignore.has('stop|' + b.dataset.id)) {
         let nx = b.nextElementSibling; while (nx && !textOf(nx).trim()) nx = nx.nextElementSibling;
-        const end = k === 's' && nx && nx.dataset.kind === 's' ? ';' : '.';
+        const end = k === 's' && nx && nx.dataset.kind === 's' ? ';' : k !== 's' && nx && nx.dataset.kind === 's' ? ':' : '.';
         const lw = (t.match(/\S+$/) || [''])[0];
-        t += end; fixes.push({ ruleId: 'stop', group: 'structure', before: lw, after: lw + end, why: k === 's' ? 'List items end with a semicolon, the last with a full stop' : 'Clauses end with a full stop', key: 'stop|' + b.dataset.id });
+        t += end; fixes.push({ ruleId: 'stop', group: 'structure', before: lw, after: lw + end, why: end === ':' ? 'A clause that introduces a list ends with a colon' : k === 's' ? 'List items end with a semicolon, the last with a full stop' : 'Clauses end with a full stop', key: 'stop|' + b.dataset.id });
       }
     }
     text = t;
@@ -931,6 +936,11 @@ function analyse() {
   if (/arbitrat/i.test(full) && !/\bseat\b/i.test(full)) {
     const b = bl.find(x => /arbitrat/i.test(textOf(x)));
     if (b) { const m = textOf(b).match(/[^.]*arbitrat[^.]*\.?/i); flags.push({ id: 'seat:' + b.dataset.id, rule: 'seat', sev: 'risk', title: 'No seat of arbitration', detail: 'Name the seat. It decides which court supervises the arbitration and hears challenges (BGS SGS Soma v. NHPC, 2019). A “venue” alone is not enough.', blockId: b.dataset.id, match: m ? m[0].trim() : null, fix: { type: 'append', text: 'The seat of arbitration shall be [City] and the language of arbitration shall be English.' } }); }
+  }
+  for (const b of bl) {
+    const t = textOf(b).trim();
+    if (!/^(?:if|where|when|unless|in case|in the event)\b/i.test(t) || /,|\bthen\b/i.test(t) || t.split(/\s+/).length < 8) continue;
+    flags.push({ id: 'unfinished:' + b.dataset.id, rule: 'unfinished', sev: 'check', title: 'This clause may be unfinished', detail: 'It sets a condition (“If …”) but never says what follows. Add the consequence, for example “…, the Owner shall transfer the Machine to the Hirer.”', blockId: b.dataset.id, match: t.split(/\s+/).slice(0, 6).join(' '), fix: null });
   }
   for (const T of state.undefinedTerms || []) {
     const b = bl.find(x => new RegExp('\\bthe ' + T + '\\b').test(textOf(x)));

@@ -16,7 +16,7 @@ const textOf = b => b.textContent.replace(/ /g, ' ');
 function buildTerms() {
   const full = blocks().map(textOf).join('\n');
   const set = new Set();
-  for (const m of full.matchAll(/[“"]([A-Z][A-Za-z0-9&\-]*(?:\s+[A-Z][A-Za-z0-9&\-]*){0,4})[”"]/g)) set.add(m[1]);
+  for (const m of full.matchAll(/[“"]([A-Z][A-Za-z0-9&\-]*(?:\s+[A-Z][A-Za-z0-9&\-]*){0,4})[”"]/g)) set.add(m[1].replace(/^The\s+(?=[A-Z])/, ''));
   const first = blocks().find(b => textOf(b).trim());
   if (first && /\bagreement\b/i.test(textOf(first)) || /\bthis Agreement\b/.test(full)) set.add('Agreement');
   state.undefinedTerms = [];
@@ -42,7 +42,7 @@ function bareRoleRule(T) {
 }
 function termRule(T, DET) {
   {
-    const P = plural(T); const forms = T === P ? reEsc(T) : reEsc(T) + '|' + reEsc(P);
+    const P = plural(T); const forms = T === P || T === 'Agreement' ? reEsc(T) : reEsc(T) + '|' + reEsc(P);  // "the agreements and conditions" are not this Agreement
     const multi = /\s/.test(T);
     const re = multi ? new RegExp('(?<![“"])\\b(' + forms + ')\\b', 'gi') : new RegExp('\\b' + DET + '\\s+(' + forms + ')\\b(?![”"])', 'gi');
     return { group: 'terms', id: 'term-' + T, re, why: `“${T}” is a defined term`, quiet: false,
