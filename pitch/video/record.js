@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const EDITOR = process.env.INKLING_EDITOR || 'file:///home/user/inkling/web/index.html';
+const EDITOR = process.env.INKLING_EDITOR || 'file://' + path.resolve(__dirname, '..', '..', 'web', 'index.html');  // this repository's editor
 const OUT = __dirname;
 const DRY = process.argv.includes('--dry');
 const W = 1920, H = 1080;
