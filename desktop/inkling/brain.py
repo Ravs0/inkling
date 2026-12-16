@@ -28,14 +28,17 @@ log = logging.getLogger("inkling")
 
 # ------------------------------------------------------------------ optional engines (load lazily, in the background)
 _nlp = None
-_harper = None
+_harper = None  # True once Harper's checker is running (it may only be used on the thread that made it: _harper_pool)
+_harper_pool = None  # one worker thread that owns the Harper checker; every lint goes through it
+_harper_local = threading.local()
+_nlp_lock = threading.Lock()  # one parse at a time: spaCy pipelines aren't documented as thread-safe
 _load_lock = threading.Lock()
 _loaded = False
 load_error = ""
 
 
 def load():
-    global _nlp, _harper, _loaded, load_error
+    global _nlp, _harper, _harper_pool, _loaded, load_error
     with _load_lock:
         if _loaded:
             return
@@ -55,8 +58,16 @@ def load():
             log.info("sentence parsing unavailable (%s): rules only", load_error)
         try:
             import inkling_harper
+            from concurrent.futures import ThreadPoolExecutor
             from .grammar import LEGAL_WORDS, BRITISH
-            _harper = inkling_harper.Checker("indian", sorted(set(LEGAL_WORDS) | set(BRITISH)))
+            # the compiled checker is "unsendable": calling it from any thread but its creator's panics, so it
+            # lives on one worker thread and every caller (keyboard, document, web request) hands work to it
+            pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="inkling-harper")
+
+            def make():  # held in the worker's thread-local storage, so it is also dropped on that thread
+                _harper_local.checker = inkling_harper.Checker("indian", sorted(set(LEGAL_WORDS) | set(BRITISH)))
+            pool.submit(make).result()
+            _harper, _harper_pool = True, pool
         except Exception as e:
             log.info("Harper grammar unavailable (%s)", e.__class__.__name__)
         _loaded = True
@@ -68,6 +79,14 @@ def load_async():
 
 def ready():
     return _loaded
+
+
+def parse(text):
+    """spaCy's parse of a piece of text (None without spaCy). Safe to call from any thread."""
+    if _nlp is None:
+        return None
+    with _nlp_lock:
+        return _nlp(text)
 
 
 # ------------------------------------------------------------------ 1. what kind of sentence
@@ -362,11 +381,11 @@ HARPER_SKIP = {"SpellCheck", "SplitWords", "UpdatePlaceNames", "MergeWords", "Da
 
 
 def harper_edits(text):
-    if _harper is None:
+    if _harper is None or _harper_pool is None:
         return []
     out = []
     best: dict = {}
-    for l in _harper.lint(text):
+    for l in _harper_pool.submit(lambda: _harper_local.checker.lint(text)).result():
         if l["rule"] in HARPER_SKIP or (l["kind"] not in HARPER_KINDS and l["rule"] not in ("ThenThan", "ItsContraction")):
             continue
         reps = [s for s in l["suggestions"] if s[0] in ("replace", "remove")]
@@ -430,7 +449,7 @@ def understand(text, terms=(), context="auto", neural=True, precise=True):
         kinds.append((off, off + len(s), k))
         local = []
         if _nlp is not None and precise:
-            doc = _nlp(s)
+            doc = parse(s)
             local += agreement_edits(doc)
             local += shall_edits(doc, set(terms), k)
         if precise:
@@ -447,7 +466,7 @@ def understand(text, terms=(), context="auto", neural=True, precise=True):
                     # legal writing drops articles and uses singular nouns on purpose ("warrants clear and marketable
                     # title"): there the model may only fix verbs it is sure of; anything else becomes a suggestion
                     if verbs is None:
-                        verbs = [(t.idx, t.idx + len(t.text)) for t in _nlp(s) if t.pos_ in ("VERB", "AUX")] if _nlp else []
+                        verbs = [(t.idx, t.idx + len(t.text)) for t in parse(s) if t.pos_ in ("VERB", "AUX")] if _nlp else []
                     on_verb = a < b and all(any(x <= a2 < y for x, y in verbs) for a2 in (a, b - 1)) \
                         or (a == b and rep.strip().lower() in ("does", "do", "did", "is", "are", "has", "have", "be", "been"))
                     if not (on_verb and gain >= gec.MARGIN_CONTRACT):
@@ -498,7 +517,8 @@ def proofread(text, engine=None, context="auto", fixes=None, skip=(), wait=True,
                     shown = f"“{old.strip()}” → “{e.text.strip()}”" if old.strip() else f"add “{e.text.strip()}”"
                     eng.suggestions.append(dict(rule="suggest", sev="check", title="Grammar suggestion",
                                                 detail=f"Consider {shown} (…{ctx.strip()}…).", match=old or ctx, fix=None))
-            edits = [e for e in edits if e.rule != "suggest"]
+            edits = [e for e in edits if e.rule != "suggest" and e.rule + "|" + text[e.start:e.end].lower() not in eng.ignore
+                     and (e.rule != "shall" or eng.on.get("drafting", True))]
             new, done = apply_edits(text, edits)
             for e in done:
                 fixes.append(Fix(e.rule, "grammar" if e.rule != "shall" else "drafting", text[e.start:e.end], e.text, e.why,
@@ -518,7 +538,9 @@ def proofread(text, engine=None, context="auto", fixes=None, skip=(), wait=True,
     for a, b, k in kinds:
         piece = text[a:b]
         skip_groups = {"spelling"} | (DRAFTING_GROUPS if k == "casual" else set())
-        ctx = dict(base, skip_groups=skip_groups, skip=tuple(skip) + (("shall",) if _nlp is not None else ()))
+        # the parse decides "shall" when it ran; otherwise (models still loading) the rule does
+        parsed = _nlp is not None and (_loaded or wait) and eng.on.get("grammar", True)
+        ctx = dict(base, skip_groups=skip_groups, skip=tuple(skip) + (("shall",) if parsed else ()))
         out.append(text[last:a])
         out.append(eng.apply(piece, ctx, fixes))
         last = b

@@ -18,6 +18,8 @@ import os
 import re
 import sys
 import threading
+import time
+from collections import OrderedDict
 
 log = logging.getLogger("inkling")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -61,13 +63,102 @@ def available():
 BEAM = 2
 
 
+# The model's answers are deterministic, and a writer's paragraph is read again each time a sentence in it ends,
+# so answers are remembered (most recently used first). Thread-safe: the translator itself is.
+_memo: "OrderedDict" = OrderedDict()
+_memo_lock = threading.Lock()
+MEMO_SIZE = 20_000
+
+
+def _store(key, value):
+    with _memo_lock:
+        _memo[key] = value
+        _memo.move_to_end(key)
+        while len(_memo) > MEMO_SIZE:
+            _memo.popitem(last=False)
+
+
 def raw(sentences, beam=None):
     """The model's corrections, one per sentence (unfiltered)."""
     if not load():
         return list(sentences)
+    beam = beam or BEAM
+    out, todo = [], []
+    with _memo_lock:
+        for s in sentences:
+            key = ("raw", s, beam)
+            if key in _memo:
+                _memo.move_to_end(key)
+                out.append(_memo[key])
+            else:
+                out.append(None)
+                if s not in todo:
+                    todo.append(s)
+    if todo:
+        got = dict(zip(todo, _batcher.run(todo, beam)))
+        for s, v in got.items():
+            _store(("raw", s, beam), v)
+        out = [got[s] if o is None else o for s, o in zip(sentences, out)]
+    return out
+
+
+def _translate(sentences, beam):
     toks = [_sp.encode("gec: " + s, out_type=str)[:180] + ["</s>"] for s in sentences]
-    res = _tr.translate_batch(toks, beam_size=beam or BEAM, max_decoding_length=200)
+    res = _tr.translate_batch(toks, beam_size=beam, max_decoding_length=200, max_batch_size=64)
     return [_sp.decode(r.hypotheses[0]) for r in res]
+
+
+class _Batcher:
+    """Sentences asked for at about the same time (several paragraphs of one document, or several people typing
+    on a server) go through the model together: one batch of 24 sentences costs about as much as two alone."""
+    WAIT = 0.004  # seconds to wait for company once the model is free
+
+    def __init__(self):
+        self.cv = threading.Condition()
+        self.queue = []  # (sentences, beam, slot)
+        self.busy = False
+
+    def run(self, sentences, beam):
+        slot = {"done": False}
+        with self.cv:
+            self.queue.append((list(sentences), beam, slot))
+            while not slot["done"]:
+                if not self.busy:  # nobody is running the model: this caller does, for everyone waiting
+                    self.busy = True
+                    self.cv.release()
+                    try:
+                        time.sleep(self.WAIT)
+                        self._drain()
+                    finally:
+                        self.cv.acquire()
+                        self.busy = False
+                        self.cv.notify_all()
+                else:
+                    self.cv.wait(0.5)
+        if "error" in slot:
+            raise slot["error"]
+        return slot["out"]
+
+    def _drain(self):
+        with self.cv:
+            jobs, self.queue = self.queue, []
+        for beam in {b for _, b, _ in jobs}:
+            mine = [j for j in jobs if j[1] == beam]
+            uniq = list(dict.fromkeys(s for ss, _, _ in mine for s in ss))
+            try:
+                got = dict(zip(uniq, _translate(uniq, beam)))
+                for ss, _, slot in mine:
+                    slot["out"] = [got[s] for s in ss]
+            except Exception as e:  # noqa: BLE001  (handed to the callers)
+                for _, _, slot in mine:
+                    slot["error"] = e
+            with self.cv:
+                for _, _, slot in mine:
+                    slot["done"] = True
+                self.cv.notify_all()
+
+
+_batcher = _Batcher()
 
 
 # ------------------------------------------------------------------ guardrails
@@ -94,8 +185,9 @@ def _lemma(w):
     """The dictionary form of a word (spaCy's lemmatizer when loaded), so "went" and "gone" both give "go"."""
     try:
         from . import brain
-        if brain._nlp is not None:
-            return brain._nlp(w)[0].lemma_.lower()
+        doc = brain.parse(w)
+        if doc is not None:
+            return doc[0].lemma_.lower()
     except Exception:
         pass
     return w.lower().rstrip("s")
@@ -189,11 +281,18 @@ def gains(sentence, edits):
     """How much more likely the model finds the sentence with each edit alone (log-probability), edit by edit."""
     if not edits or not load():
         return []
+    key = ("gains", sentence, tuple(tuple(e) for e in edits))
+    with _memo_lock:
+        if key in _memo:
+            _memo.move_to_end(key)
+            return list(_memo[key])
     src = _sp.encode("gec: " + sentence, out_type=str)[:180] + ["</s>"]
     variants = [sentence] + [sentence[:a] + rep + sentence[b:] for a, b, rep in edits]
     res = _tr.score_batch([src] * len(variants), [_sp.encode(v, out_type=str)[:200] for v in variants])
     base = sum(res[0].log_probs)
-    return [sum(r.log_probs) - base for r in res[1:]]
+    out = [sum(r.log_probs) - base for r in res[1:]]
+    _store(key, out)
+    return list(out)
 
 
 def confident(sentence, edits, margin=None):

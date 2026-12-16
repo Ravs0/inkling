@@ -108,23 +108,36 @@ def ask(body: AskIn, authorization: str | None = Header(default=None)):
             raise HTTPException(400, "The image isn't valid base64")
         content.append({"type": "image", "source": {"type": "base64", "media_type": body.image_type, "data": body.image_b64}})
     content.append({"type": "text", "text": body.prompt})
-    params = dict(model=MODELS[body.model], max_tokens=32000, output_config={"effort": EFFORT[body.model]},
+    text, truncated = complete(content, body.model, on_usage=lambda i, o: record(h, i, o))
+    return {"text": text, "truncated": truncated}
+
+
+def complete(content, model="opus", on_usage=None, effort=None, max_tokens=32000):
+    """One Claude call (streamed). content: a prompt string or a list of content blocks. Returns (text, truncated).
+    Raises HTTPException with a message fit to show the customer. on_usage(input_tokens, output_tokens) is called
+    whenever tokens were spent, even if the reply is then refused."""
+    if isinstance(content, str):
+        content = [{"type": "text", "text": content}]
+    params = dict(model=MODELS[model], max_tokens=max_tokens, output_config={"effort": effort or EFFORT[model]},
                   messages=[{"role": "user", "content": content}])
-    if body.model in ("opus", "sonnet"):
+    if model in ("opus", "sonnet"):
         params.update(betas=[FALLBACK_BETA], fallbacks="default")
     try:
         with client().beta.messages.stream(**params) as stream:  # streamed: a whole-contract rewrite can run for minutes
             msg = stream.get_final_message()
     except anthropic.RateLimitError:
         raise HTTPException(503, "The AI service is busy; try again in a minute")
+    except anthropic.AuthenticationError:
+        raise HTTPException(503, "The AI service isn't set up correctly on this server (the Anthropic API key was refused)")
     except anthropic.BadRequestError as e:
         raise HTTPException(400, f"The AI service rejected the request: {e.message}")
     except (anthropic.APIStatusError, anthropic.APIConnectionError):
         raise HTTPException(502, "The AI service is unavailable right now")
-    record(h, msg.usage.input_tokens, msg.usage.output_tokens)
+    if on_usage:
+        on_usage(msg.usage.input_tokens, msg.usage.output_tokens)
     if msg.stop_reason == "refusal":
         raise HTTPException(422, "Claude declined this request")
     text = "".join(b.text for b in msg.content if b.type == "text").strip()
     if not text:
         raise HTTPException(502, "The AI service returned nothing")
-    return {"text": text, "truncated": msg.stop_reason == "max_tokens"}
+    return text, msg.stop_reason == "max_tokens"

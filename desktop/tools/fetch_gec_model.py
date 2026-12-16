@@ -11,7 +11,8 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "inkling", "models", "gec-t5-small")
-REPO, REVISION = "Unbabel/gec-t5_small", "main"
+REPO = "Unbabel/gec-t5_small"
+REVISION = os.environ.get("GEC_REVISION", "c958d53bfbce19c87342b69fc6bcaba7303d076f")  # pinned commit (2021-09-27)
 
 
 def main():

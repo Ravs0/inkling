@@ -15,6 +15,7 @@ Without pyspellchecker installed the grammar rules still work; only dictionary s
 """
 from __future__ import annotations
 
+import contextvars
 import glob
 import logging
 import os
@@ -98,7 +99,9 @@ class Speller:
         self.ready = False
         self.failed = False
         self.extra: set[str] = set()  # legal / British / lesson words: always known
-        self.doc_words: set[str] = set()  # words the current document uses twice or more
+        # words the current document uses twice or more: kept per context (one per web request, one for the
+        # desktop app), so documents checked at the same time on a server never see each other's words
+        self._doc = contextvars.ContextVar(f"inkling_doc_words_{id(self)}", default=(frozenset(), 0))
         self.user: set[str] = set()  # words you told it to keep
         self._cache: dict = {}
         self.unsure: dict = {}  # misspellings with two equally likely corrections, for a note instead of a guess
@@ -141,6 +144,15 @@ class Speller:
     def load_async(self):
         threading.Thread(target=self.load, daemon=True, name="inkling-speller").start()
 
+    @property
+    def doc_words(self) -> frozenset:
+        return self._doc.get()[0]
+
+    @doc_words.setter
+    def doc_words(self, words):
+        words = frozenset(words)
+        self._doc.set((words, hash(words) if words else 0))
+
     # -- knowledge
     def known(self, w: str) -> bool:
         return w in self.extra or w in self.user or w in self.doc_words or (self.sc is not None and w in self.sc)
@@ -155,7 +167,6 @@ class Speller:
         for w in re.findall(r"\b[a-z]{4,}\b", text):
             counts[w] = counts.get(w, 0) + 1
         self.doc_words = {w for w, n in counts.items() if n >= 2}
-        self._cache.clear()
 
     # -- correcting
     def _edits1(self, w):
@@ -170,9 +181,11 @@ class Speller:
         """The confident correction of a lowercase word, or None to leave it alone."""
         if not self.ready or len(w) < 5 or not w.isalpha() or not w.islower() or self.known(w):
             return None
-        key = (w, deep)
+        key = (w, deep, self._doc.get()[1])  # the answer can depend on the document's own words
         if key in self._cache:
             return self._cache[key]
+        if len(self._cache) > 50_000:  # a long-running server: keep memory bounded
+            self._cache.clear()
         e1 = self._edits1(w)
         cands = {c for c in e1 if self.known(c)}
         if not cands and deep and len(w) >= 6:
