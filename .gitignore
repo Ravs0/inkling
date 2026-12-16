@@ -12,3 +12,9 @@ desktop/build/inkling.ico
 server/licences.db
 desktop/native/harper_py/target/
 desktop/inkling/models/
+desktop/build/venv-model/
+desktop/build/wheels/
+desktop/build/requirements-app.txt
+desktop/build/licences-listing.txt
+desktop/build/self-test.log
+desktop/build/errors.log

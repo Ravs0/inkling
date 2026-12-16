@@ -1,32 +1,69 @@
 # PyInstaller recipe for Inkling.exe (a folder build: PySide6's LGPL libraries stay separate, replaceable files).
-# Run through build.ps1, which also writes service.json and the licence notices.
+# Run through build.ps1, which also writes service.json, the licence notices, the icon and the version resource.
+#
+# Voice (faster-whisper speech recognition, the microphone) and the webcam check-in are left out unless the
+# environment variable INKLING_VOICE=1 is set (build.ps1 -Voice); they would roughly double the download. The app
+# hides those features when the modules are absent (inkling/features.py).
+import importlib.util
+import json
 import os
+
 from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_dynamic_libs
 
 ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))
+VOICE = os.environ.get("INKLING_VOICE") == "1"
+MODEL = os.path.join(ROOT, "inkling", "models", "gec-t5-small")
+
+
+def need(path, what):
+    if not os.path.exists(path):
+        raise SystemExit(f"Inkling build: {what} is missing ({path}). Run build.ps1, which makes it.")
+    return path
+
+
+# The AI service address must be baked in: without it a customer's copy has no legal redrafting, chat or PDF rewrite.
+with open(need(os.path.join(ROOT, "inkling", "service.json"), "service.json"), encoding="utf-8-sig") as f:
+    server = json.load(f).get("server", "")
+if not server.startswith("https://"):
+    raise SystemExit(f"Inkling build: service.json must hold the AI service address (https://...), not {server!r}.")
+need(os.path.join(MODEL, "model.bin"), "the neural grammar model (tools/fetch_gec_model.py)")
+need(os.path.join(MODEL, "spiece.model"), "the neural grammar model's tokenizer")
+
 datas = [
     (os.path.join(ROOT, "inkling", "knowledge"), os.path.join("inkling", "knowledge")),
     (os.path.join(ROOT, "inkling", "drafting_lessons.md"), "inkling"),
     (os.path.join(ROOT, "inkling", "service.json"), "inkling"),
-    (os.path.join(ROOT, "build", "THIRD_PARTY_NOTICES.txt"), "."),
-    (os.path.join(ROOT, "inkling", "models"), os.path.join("inkling", "models")),
+    (need(os.path.join(ROOT, "build", "THIRD_PARTY_NOTICES.txt"), "THIRD_PARTY_NOTICES.txt"), "."),
+    (MODEL, os.path.join("inkling", "models", "gec-t5-small")),
 ]
 datas += collect_data_files("spellchecker")  # the offline dictionaries
 binaries = collect_dynamic_libs("pypdfium2_raw") + collect_dynamic_libs("pypdfium2")
 hidden = ["win32com.client", "pythoncom", "pywintypes", "fontTools.subset", "fontTools.ttLib"]
-for pkg in ("numpy", "faster_whisper", "ctranslate2", "sounddevice", "_sounddevice_data", "spacy", "thinc", "en_core_web_sm",
-            "blis", "srsly", "cymem", "preshed", "murmurhash", "spacy_legacy", "spacy_loggers", "catalogue", "confection",
-            "wasabi", "weasel", "langcodes", "inkling_harper", "sentencepiece"):
-    try:
-        d, b, h = collect_all(pkg)
-        datas += d
-        binaries += b
-        hidden += h
-    except Exception:
-        pass
+
+# Each of these must be installed: a missing one would give customers an app that silently does less.
+CHECK_ONLY = ("PySide6", "pypdfium2", "pypdfium2_raw", "spellchecker", "fontTools")  # PyInstaller's hooks collect these
+BUNDLE_ALL = ("numpy", "ctranslate2", "sentencepiece", "spacy", "thinc", "en_core_web_sm", "blis", "srsly", "cymem", "preshed", "murmurhash",
+           "spacy_legacy", "spacy_loggers", "catalogue", "confection", "wasabi", "weasel", "langcodes", "inkling_harper")
+VOICE_PKGS = ("faster_whisper", "sounddevice", "_sounddevice_data", "cv2")
+required = CHECK_ONLY + BUNDLE_ALL + (("faster_whisper", "sounddevice", "cv2") if VOICE else ())
+missing = [p for p in required if importlib.util.find_spec(p) is None]
+if missing:
+    raise SystemExit("Inkling build: these packages aren't installed: " + ", ".join(missing))
+for pkg in BUNDLE_ALL + (VOICE_PKGS if VOICE else ()):
+    if importlib.util.find_spec(pkg) is None:
+        continue  # only _sounddevice_data, which some sounddevice wheels don't have
+    d, b, h = collect_all(pkg)
+    datas += d
+    binaries += b
+    hidden += h
+
+excludes = ["fitz", "pymupdf", "torch", "transformers", "tensorflow", "jax", "tkinter", "matplotlib", "IPython", "pytest",
+            "PIL", "pandas", "scipy", "maturin", "PyInstaller"]
+if not VOICE:
+    excludes += ["faster_whisper", "sounddevice", "_sounddevice_data", "cv2", "av", "onnxruntime", "tokenizers", "huggingface_hub"]
 
 a = Analysis([os.path.join(ROOT, "Inkling.pyw")], pathex=[ROOT], binaries=binaries, datas=datas, hiddenimports=hidden,
-             excludes=["fitz", "pymupdf", "torch", "transformers", "tensorflow", "jax", "tkinter", "matplotlib", "IPython", "pytest"], noarchive=False)
+             excludes=excludes, noarchive=False)
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="Inkling", console=False, upx=False,
           icon=os.path.join(ROOT, "build", "inkling.ico") if os.path.exists(os.path.join(ROOT, "build", "inkling.ico")) else None,

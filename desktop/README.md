@@ -4,17 +4,27 @@ A small pen-and-ink octopus that swims around your Windows screen and tidies con
 
 ## For customers
 
-Run **Inkling-Setup.exe**. Nothing else to install: no Python, no Claude account. Spelling, grammar, typing fixes,
-formatting and PDF fixing work straight away and offline. For the AI features (legal redrafting, chat, drafting a
-contract from a conversation, PDF legal rewrite), enter the licence key in Settings.
+Run **Inkling-Setup.exe** (per-user install, no admin rights). Nothing else to install: no Python, no Claude account.
+On first start a short welcome explains what Inkling does, asks for the licence key (or *Skip: use offline features*)
+and has the switch for fixing typing. Spelling, grammar, typing fixes, formatting and PDF fixing work straight away
+and offline. The AI features (legal redrafting, chat, drafting a contract from a transcript, PDF legal rewrite) use
+the Inkling AI service with the licence key (Settings → Licence key).
+
+The standard installer leaves out voice (listening for deals, recording a negotiation, talking to Inkling aloud) and the
+webcam check-in, which would about double the download; Settings says so, and those switches are hidden.
+`build.ps1 -Voice` (or the *voice* box when running the workflow by hand) builds an installer with them.
 
 ## Selling it: build, AI service, licences
 
 - **Installer:** push a tag like `v1.0.0` and GitHub builds `Inkling-Setup-1.0.0.exe` on Windows
-  (`.github/workflows/windows-installer.yml`), or run `desktop\build\build.ps1 -Server https://ai.example.com`
-  on a Windows PC. The build runs the tests, refuses to bundle any GPL/AGPL package, writes the licence notices,
-  freezes the app, checks the frozen copy with `Inkling.exe --self-test`, and signs it if you give it a
-  code-signing certificate (strongly recommended: unsigned apps that watch the keyboard get flagged by antivirus).
+  (`.github/workflows/windows-installer.yml`; set the repository *variable* `INKLING_SERVER` to the AI service address
+  first, and optionally the *secrets* `CERT_PFX_BASE64` and `CERT_PASSWORD` for code signing). Or run
+  `desktop\build\build.ps1 -Server https://ai.example.com -Version 1.0.0` on a Windows PC with Python 3.12, Rust
+  (rustup.rs) and Inno Setup 6.3+. The build compiles Harper, fetches the grammar model, runs the tests, refuses to
+  bundle any GPL/AGPL-only package, writes the licence notices, freezes the app, checks the frozen copy with
+  `Inkling.exe --self-test` (which also proves the AI service address is baked in and the developer Claude fallback
+  is off), and signs it if you give it a code-signing certificate (strongly recommended: unsigned apps that watch
+  the keyboard get flagged by antivirus and SmartScreen).
 - **AI service:** `server/` (see its README). It holds your Anthropic API key and checks licence keys.
 - **Licences:** `server/admin.py add "Customer name"` prints a key to send the customer.
 - **Third-party licences:** everything bundled is permissively licensed (MIT, BSD, Apache, PSF) except Qt/PySide6

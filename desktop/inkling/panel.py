@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel
                                QListWidgetItem, QPushButton, QScrollArea, QStyleFactory, QTabWidget, QTextEdit,
                                QVBoxLayout, QWidget)
 
+from . import features
 from .engine import GROUPS
 
 QSS = """
@@ -247,9 +248,10 @@ class Panel(QWidget):
         self.chat_log = QTextBrowser()
         self.chat_log.setOpenExternalLinks(False)
         self.chat_log.setStyleSheet("QTextBrowser { background: #FFFDF8; border: 1px solid #D8CFBC; border-radius: 6px; padding: 6px; font-size: 10.5pt; }")
-        self.chat_log.setHtml("<p style='color:#6A6253'>Talk to me: type here, press <b>Ctrl+Alt+K</b> and speak, or just say <b>“Inkling, …”</b> "
-                              "while I’m listening. Ask me to start a focus session, quiz you on contract law, format your document, "
-                              "read your stars, or just chat.</p>")
+        how = ("Talk to me: type here, press <b>Ctrl+Alt+K</b> and speak, or just say <b>“Inkling, …”</b> while I’m listening. "
+               if features.voice() else "Talk to me: type here. ")
+        self.chat_log.setHtml("<p style='color:#6A6253'>" + how + "Ask me to start a focus session, quiz you on contract law, "
+                              "format your document, read your stars, or just chat. (Needs your licence key.)</p>")
         v.addWidget(self.chat_log, 1)
         row = QHBoxLayout()
         self.chat_in = QLineEdit()
@@ -282,8 +284,12 @@ class Panel(QWidget):
         v = QVBoxLayout(w)
         v.setContentsMargins(10, 10, 10, 10)
         v.setSpacing(8)
-        intro = QLabel("Record your negotiation (or pick an audio or transcript file). Inkling transcribes it, drafts the "
-                       "contract you agreed, checks it against Indian law, and opens it in Word with its notes as comments.")
+        if features.voice():
+            intro = QLabel("Record your negotiation (or pick an audio or transcript file). Inkling transcribes it, drafts the "
+                           "contract you agreed, checks it against Indian law, and opens it in Word with its notes as comments.")
+        else:
+            intro = QLabel("Pick the transcript of a negotiation (.txt, .vtt, .srt or .docx, e.g. from Teams or Zoom). Inkling drafts "
+                           "the contract you agreed, checks it against Indian law, and opens it in Word with its notes as comments.")
         intro.setObjectName("hint")
         intro.setWordWrap(True)
         v.addWidget(intro)
@@ -301,13 +307,17 @@ class Panel(QWidget):
         self.btn_record = QPushButton("●  Record (Ctrl+Alt+R)")
         self.btn_record.setObjectName("primary")
         self.btn_record.clicked.connect(self.record_toggled.emit)
-        self.btn_file = QPushButton("Use a file…")
+        self.btn_file = QPushButton("Use a file…" if features.voice() else "Choose a transcript…")
         self.btn_file.clicked.connect(self._pick_file)
-        row.addWidget(self.btn_record)
+        if features.voice():
+            row.addWidget(self.btn_record)
+        else:
+            self.btn_record.hide()
+            self.btn_file.setObjectName("primary")
         row.addWidget(self.btn_file)
         row.addStretch(1)
         v.addLayout(row)
-        self.talk_status = QLabel("Tell the other side before you record.")
+        self.talk_status = QLabel("Tell the other side before you record." if features.voice() else "Needs your licence key.")
         self.talk_status.setObjectName("hint")
         self.talk_status.setWordWrap(True)
         v.addWidget(self.talk_status)
@@ -321,7 +331,7 @@ class Panel(QWidget):
     def _pick_file(self):
         from PySide6.QtWidgets import QFileDialog
         path, _ = QFileDialog.getOpenFileName(self, "Conversation audio or transcript", os.path.expanduser("~"),
-                                              "Audio or transcript (*.wav *.mp3 *.m4a *.mp4 *.ogg *.flac *.webm *.txt *.vtt *.srt *.docx)")
+                                              features.AUDIO_FILTER if features.voice() else features.TRANSCRIPT_FILTER)
         if path:
             self._talk_names()
             self.talk_file.emit(path)
@@ -354,18 +364,20 @@ class Panel(QWidget):
         self.chk_notes.setChecked(self.cfg.notes)
         self.chk_notes.toggled.connect(lambda b: (setattr(self.cfg, "notes", b), self.settings_changed.emit()))
         v.addWidget(self.chk_notes)
+        from .legal_ai import service_url
+        ai = "the Inkling AI service" if (service_url() or features.installed()) else "Claude"
         self.chk_legal = QCheckBox("Redraft each finished Word paragraph in formal legal language "
-                                   "(sends the paragraph and nearby text to Claude)")
+                                   f"(sends the paragraph and nearby text to {ai}; needs your licence key)")
         self.chk_legal.setChecked(getattr(self.cfg, "legal", False))
         self.chk_legal.toggled.connect(lambda b: (setattr(self.cfg, "legal", b), self.settings_changed.emit()))
         v.addWidget(self.chk_legal)
-        from .legal_ai import service_url
         if service_url():  # sold copies: AI features run through the Inkling AI service with a licence key
             row = QHBoxLayout()
             row.addWidget(QLabel("Licence key"))
             self.licence = QLineEdit(getattr(self.cfg, "licence", ""))
             self.licence.setPlaceholderText("INK-XXXXXX-XXXXXX-XXXXXX-XXXXXX")
-            self.licence.editingFinished.connect(lambda: setattr(self.cfg, "licence", self.licence.text().strip()))
+            self.licence.editingFinished.connect(lambda: (setattr(self.cfg, "licence", self.licence.text().strip()),
+                                                          self.settings_changed.emit()))
             row.addWidget(self.licence, 1)
             self.btn_connect = QPushButton("Check")
             self.btn_connect.clicked.connect(lambda: (setattr(self.cfg, "licence", self.licence.text().strip()),
@@ -377,15 +389,20 @@ class Panel(QWidget):
             self.licence_status.setWordWrap(True)
             self.licence_status.setStyleSheet("color:#5A5850; margin-left:2px")
             v.addWidget(self.licence_status)
-        else:  # developer machine: the Claude command-line tool
+        elif features.installed():  # an installed copy built without a service address (the build normally refuses this)
+            self.licence_status = QLabel("AI features aren’t set up in this copy. Spelling, grammar, formatting and PDF fixing work.")
+            self.licence_status.setWordWrap(True)
+            v.addWidget(self.licence_status)
+        else:  # developer machine, running from source: the Claude command-line tool
             self.btn_connect = QPushButton("Connect Claude (one-time sign-in for legal redrafting)")
             self.btn_connect.clicked.connect(self.connect_requested.emit)
             v.addWidget(self.btn_connect)
-        self.chk_listen = QCheckBox("Listen for deals through the microphone (red dot on the octopus; "
-                                    "conversations that mention money are sent to Claude)")
+        self.chk_listen = QCheckBox(f"Listen for deals through the microphone (red dot on the octopus; "
+                                    f"conversations that mention money are sent to {ai})")
         self.chk_listen.setChecked(getattr(self.cfg, "listen", False))
         self.chk_listen.toggled.connect(self.listen_toggled.emit)
-        v.addWidget(self.chk_listen)
+        if features.voice():
+            v.addWidget(self.chk_listen)
         self.chk_speak = QCheckBox("Speak replies aloud")
         self.chk_speak.setChecked(getattr(self.cfg, "speak", True))
         self.chk_speak.toggled.connect(lambda b: (setattr(self.cfg, "speak", b), self.settings_changed.emit()))
@@ -393,7 +410,13 @@ class Panel(QWidget):
         self.chk_face = QCheckBox("Check in on my mood through the webcam once a day (announced first)")
         self.chk_face.setChecked(getattr(self.cfg, "face", False))
         self.chk_face.toggled.connect(lambda b: (setattr(self.cfg, "face", b), self.settings_changed.emit()))
-        v.addWidget(self.chk_face)
+        if features.webcam():
+            v.addWidget(self.chk_face)
+        if not (features.voice() and features.webcam()):
+            note = QLabel(features.VOICE_MISSING)
+            note.setObjectName("hint")
+            note.setWordWrap(True)
+            v.addWidget(note)
         self.chk_start = QCheckBox("Start Inkling when I sign in to Windows")
         self.chk_start.setChecked(self.cfg.startup)
         self.chk_start.toggled.connect(self.startup_toggled.emit)
@@ -439,9 +462,9 @@ class Panel(QWidget):
                       "Ctrl+Alt+F  format the open Word document, or the selected text elsewhere; on an open PDF, fix the PDF<br>"
                       "Ctrl+Alt+L  redraft the selected text in formal legal language; on an open PDF, a full legal rewrite<br>"
                       "Drop a PDF on the octopus to have it fixed<br>"
-                      "Ctrl+Alt+R  record a negotiation; press again to draft the contract<br>"
-                      "Ctrl+Alt+K  talk to Inkling (or say “Inkling, …” while it listens)<br>"
-                      "Ctrl+Alt+P  pause or resume fixing as you type<br>"
+                      + ("Ctrl+Alt+R  record a negotiation; press again to draft the contract<br>"
+                         "Ctrl+Alt+K  talk to Inkling (or say “Inkling, …” while it listens)<br>" if features.voice() else "")
+                      + "Ctrl+Alt+P  pause or resume fixing as you type<br>"
                       "Ctrl+Alt+O  call the octopus to your mouse<br>"
                       "Backspace right after a fix  undo it<br>Drag the octopus to move it; double-click it to make it stay or roam")
         keys.setTextFormat(Qt.RichText)

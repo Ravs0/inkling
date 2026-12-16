@@ -23,6 +23,7 @@ from __future__ import annotations
 import logging
 import re
 import threading
+import traceback
 
 log = logging.getLogger("inkling")
 
@@ -55,6 +56,7 @@ def load():
                 _nlp = spacy.load("en_core_web_sm", disable=["ner"])
         except Exception as e:  # not installed: rules only
             load_error = f"{e.__class__.__name__}: {e}"
+            load_error += "\n" + traceback.format_exc()
             log.info("sentence parsing unavailable (%s): rules only", load_error)
         try:
             import inkling_harper

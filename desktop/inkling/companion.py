@@ -38,6 +38,16 @@ ACTIONS = {
     "go_away": "hide for a while",
 }
 
+VOICE_ACTIONS = {"start_listening", "stop_listening", "record_start", "record_stop"}
+
+
+def available_actions() -> dict:
+    """The actions this copy can carry out (the standard installer has no voice or webcam)."""
+    from . import features
+    drop = (set() if features.voice() else VOICE_ACTIONS) | (set() if features.webcam() else {"read_face"})
+    return {k: v for k, v in ACTIONS.items() if k not in drop}
+
+
 PERSONA = """You are Inkling, a small pen-and-ink octopus who lives on {name}'s laptop screen in India. {name} works on contracts and studies law. You help with their work, keep them company, and cheer them on.
 
 Personality: warm, quick, a little cheeky, genuinely encouraging but never sugary or fake. You notice how {name} is doing. You talk like a clever friend, in short sentences, because what you say is spoken aloud: at most 45 words, usually fewer. Use {name}'s name now and then, not every time. Light humour and octopus jokes are welcome; legal precision when the topic is legal.
@@ -95,9 +105,9 @@ class Companion:
         prompt = PERSONA.format(
             studied=", ".join(knowledge.names()) or "nothing yet", latest=(f"{latest['name']} ({latest.get('learned_on', '')})" if latest else "none"),
             notes=knowledge.brief(L, full=True) if L else "",
-            name=name, actions="\n".join(f"- {k}: {v}" for k, v in ACTIONS.items()), today=dt.date.today().strftime("%A, %d %B %Y"),
+            name=name, actions="\n".join(f"- {k}: {v}" for k, v in available_actions().items()), today=dt.date.today().strftime("%A, %d %B %Y"),
             now=time.strftime("%H:%M"), memory=self._memory(), history=hist, message=message[:4000],
-            context=f" ({context})" if context else "", moods=MOODS, action_names=list(ACTIONS))
+            context=f" ({context})" if context else "", moods=MOODS, action_names=list(available_actions()))
         try:
             r = parse_json(self.ai.ask(prompt, timeout=90, model="sonnet"))
         except Exception as e:
@@ -105,7 +115,7 @@ class Companion:
             r = {"say": "My ink's a bit blotchy right now. Say that again in a moment?", "mood": "concerned", "action": "none"}
         r.setdefault("say", "")
         r["mood"] = r.get("mood") if r.get("mood") in MOODS else "neutral"
-        r["action"] = r.get("action") if r.get("action") in ACTIONS else "none"
+        r["action"] = r.get("action") if r.get("action") in available_actions() else "none"
         self.history += [(name, message), ("Inkling", r["say"])]
         fact = (r.get("remember") or "").strip()
         if fact:

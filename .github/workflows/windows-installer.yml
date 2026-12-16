@@ -1,8 +1,10 @@
-# Builds Inkling-Setup-<version>.exe on a Windows machine whenever you push a tag like v1.0.0 (or run it by hand).
+# Builds Inkling-Setup-<version>.exe on a Windows machine whenever you push a tag like v1.0.0 (or run it by hand from
+# the Actions tab). The installer is attached to the run (and, for a tag, to the GitHub release).
 # Settings → Secrets and variables → Actions:
-#   variable INKLING_SERVER       your AI service address, e.g. https://ai.example.com   (required)
-#   secret   CERT_PFX_BASE64      your code-signing certificate, base64 of the .pfx           (optional, recommended)
-#   secret   CERT_PASSWORD        its password                                                  (optional)
+#   Variables tab: INKLING_SERVER    the AI service address, e.g. https://ai.example.com             (required)
+#   Secrets tab:   CERT_PFX_BASE64   your code-signing certificate, the .pfx file in base64          (optional, recommended)
+#                  CERT_PASSWORD     its password                                                    (optional)
+# Every action is pinned to a commit; the tool versions are pinned in desktop/build/build.ps1 and the requirements files.
 name: Windows installer
 
 on:
@@ -11,39 +13,110 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version number"
+        description: "Version number (numbers and dots, e.g. 1.0.0)"
         default: "1.0.0"
+      voice:
+        description: "Also bundle voice and the webcam check-in (a much bigger installer)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write  # attaching the installer to the release
+
+defaults:
+  run:
+    shell: pwsh
 
 jobs:
   build:
     runs-on: windows-2022
+    timeout-minutes: 150
     env:
+      INKLING_SERVER: ${{ vars.INKLING_SERVER }}
       CERT: ${{ secrets.CERT_PFX_BASE64 }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Check the settings
+        run: |
+          if (-not $env:INKLING_SERVER) {
+            Write-Output "::error::Set the repository variable INKLING_SERVER (Settings > Secrets and variables > Actions > Variables) to the AI service address, e.g. https://ai.example.com"
+            exit 1
+          }
+          if ($env:INKLING_SERVER -notmatch '^https://') {
+            Write-Output "::error::INKLING_SERVER must start with https:// (it is '$env:INKLING_SERVER')"
+            exit 1
+          }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
-          python-version: "3.12"
+          python-version: "3.12.10"
+
+      - name: Rust
+        run: |
+          rustup toolchain install 1.97.0 --profile minimal --no-self-update
+          if ($LASTEXITCODE) { exit 1 }
+          rustup default 1.97.0
+          if ($LASTEXITCODE) { exit 1 }
+          rustc --version
+          cargo --version
+
       - name: Inno Setup
-        run: choco install innosetup --no-progress -y
+        run: |
+          $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          $fv = if ($iscc) { "$((Get-Item $iscc).VersionInfo.FileVersion)" } else { "" }
+          $recent = $fv -match '^(\d+)\.(\d+)' -and ([int]$Matches[1] -gt 6 -or ([int]$Matches[1] -eq 6 -and [int]$Matches[2] -ge 3))
+          if ($recent) {
+            Write-Output "Inno Setup $fv is already installed: $iscc"
+          } else {
+            choco install innosetup --version=6.6.1 --no-progress -y --force
+            if ($LASTEXITCODE) { exit 1 }
+          }
+
       - name: Signing certificate
         if: env.CERT != ''
-        shell: pwsh
         run: '[IO.File]::WriteAllBytes("$env:RUNNER_TEMP\cert.pfx", [Convert]::FromBase64String($env:CERT))'
+
       - name: Build
-        shell: pwsh
         env:
           CERT_PASSWORD: ${{ secrets.CERT_PASSWORD }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_VOICE: ${{ inputs.voice }}
         run: |
-          $version = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart("v") } else { "${{ inputs.version }}" }
+          $version = if ($env:REF_TYPE -eq "tag") { $env:REF_NAME.TrimStart("v") } else { $env:INPUT_VERSION }
           $cert = if (Test-Path "$env:RUNNER_TEMP\cert.pfx") { "$env:RUNNER_TEMP\cert.pfx" } else { "" }
-          .\desktop\build\build.ps1 -Server "${{ vars.INKLING_SERVER }}" -Version $version -CertFile $cert
-      - uses: actions/upload-artifact@v4
+          $voice = $env:INPUT_VOICE -eq "true"
+          .\desktop\build\build.ps1 -Server $env:INKLING_SERVER -Version $version -CertFile $cert -Voice:$voice
+
+      - name: Remove the certificate
+        if: always()
+        run: Remove-Item "$env:RUNNER_TEMP\cert.pfx" -ErrorAction SilentlyContinue
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: Inkling-installer
-          path: desktop/build/output/*.exe
+          path: |
+            desktop/build/output/*.exe
+            desktop/build/output/build-packages.txt
+            desktop/build/self-test.log
+          if-no-files-found: error
+
+      - name: Logs of a failed build
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: build-logs
+          path: |
+            desktop/build/self-test.log
+            desktop/build/errors.log
+            desktop/build/work/Inkling/warn-Inkling.txt
+          if-no-files-found: ignore
+
       - name: Attach to the release
         if: github.ref_type == 'tag'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60  # v3.0.5
         with:
           files: desktop/build/output/*.exe
+          fail_on_unmatched_files: true
