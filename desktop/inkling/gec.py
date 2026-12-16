@@ -18,6 +18,7 @@ import os
 import re
 import sys
 import threading
+import traceback
 
 log = logging.getLogger("inkling")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -50,6 +51,7 @@ def load():
         except Exception as e:
             _tr = None
             load_error = f"{e.__class__.__name__}: {e}"
+            load_error += "\n" + traceback.format_exc()
             log.info("neural grammar unavailable: %s", load_error)
         return _tr is not None
 

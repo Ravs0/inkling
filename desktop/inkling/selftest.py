@@ -1,5 +1,6 @@
-"""`Inkling.exe --self-test`: proves a built copy has everything it needs (dictionary, lessons, pdfium, fonts),
-without opening any window. Exit code 0 = fine. The details go to self-test.log in the data folder."""
+"""`Inkling.exe --self-test`: proves a built copy has everything it needs (dictionary, lessons, pdfium, fonts, the
+sentence parser, Harper, the neural grammar model, Qt and its platform plugin, every module, the AI service address),
+without showing any window. Exit code 0 = fine. The details go to self-test.log in the data folder."""
 from __future__ import annotations
 
 import os
@@ -58,8 +59,55 @@ def run(log_path: str | None = None) -> int:
         return f"{len(r['fixes'])} fixes in {r['seconds']:.2f} s"
 
     def service():
-        from .legal_ai import service_url
-        return service_url() or "none configured (developer build)"
+        from .features import installed
+        from .legal_ai import LegalVoice, service_url
+        url = service_url()
+        if installed():  # a customer's copy must use the hosted service, never the developer's Claude command-line tool
+            assert url.startswith("https://"), f"no https AI service address in service.json: {url!r}"
+            ai = LegalVoice(on_result=lambda job, text: None)
+            assert ai.cli is None and ai.needs == "licence", "developer AI fallback is switched on"
+        return url or "none configured (running from source)"
+
+    def modules():
+        import importlib
+        names = ["brain", "companion", "config", "engine", "features", "gec", "grammar", "knowledge", "legal_ai", "pdf_fix",
+                 "pdfcore", "scope", "streamline", "talk"]
+        if sys.platform == "win32":  # these talk to Windows itself
+            names += ["winio", "tracker", "word_live", "word_format", "voice", "creature", "app"]
+            import pythoncom  # noqa: F401  (pywin32: Word, the Startup shortcut, Windows voices)
+            import win32com.client  # noqa: F401
+        for n in names:
+            importlib.import_module("inkling." + n)
+        from . import features
+        return f"{len(names)} modules; voice {'included' if features.voice() else 'not included'}, " \
+               f"webcam {'included' if features.webcam() else 'not included'}"
+
+    def find_plugin(name):
+        from PySide6.QtCore import QLibraryInfo
+        for root in filter(None, [QLibraryInfo.path(QLibraryInfo.LibraryPath.PluginsPath), getattr(sys, "_MEIPASS", "")]):
+            for d, _, files in os.walk(root):
+                if name in files and os.path.basename(d) == "platforms":
+                    return os.path.join(d, name)
+        return None
+
+    def qt():
+        from PySide6 import __version__ as pyside
+        from PySide6.QtWidgets import QApplication
+        plugin = {"win32": "qwindows.dll", "darwin": "libqcocoa.dylib"}.get(sys.platform, "libqxcb.so")
+        found = find_plugin(plugin)
+        assert found, f"Qt platform plugin {plugin} missing: the app could not open any window"
+        offscreen = "qoffscreen.dll" if sys.platform == "win32" else "libqoffscreen.so" if sys.platform != "darwin" else "libqoffscreen.dylib"
+        if find_plugin(offscreen):
+            os.environ["QT_QPA_PLATFORM"] = "offscreen"  # build the windows without showing them
+        app = QApplication.instance() or QApplication(["Inkling"])
+        from .config import Config
+        from .engine import Engine
+        from .panel import Panel
+        from .welcome import Welcome
+        cfg = Config()
+        Panel(cfg, Engine(), threading.Lock())
+        Welcome(cfg, ask_licence=True)
+        return f"PySide6 {pyside}, {app.platformName()}, {os.path.relpath(found, getattr(sys, '_MEIPASS', os.path.dirname(found)))}"
 
     def understanding():
         from . import brain
@@ -76,7 +124,8 @@ def run(log_path: str | None = None) -> int:
         assert b == "I will call you tomorrow.", b
         return a
 
-    for name, fn in (("spelling", spelling), ("understanding", understanding), ("engine", engine), ("lessons", lessons), ("pdf", pdf), ("ai service", service)):
+    for name, fn in (("spelling", spelling), ("understanding", understanding), ("engine", engine), ("lessons", lessons), ("pdf", pdf),
+                     ("ai service", service), ("modules", modules), ("windows", qt)):
         check(name, fn)
     lines.insert(0, "Inkling self-test: " + ("PASSED" if ok else "FAILED"))
     report = "\n".join(lines)

@@ -1,0 +1,7 @@
+# Tools used only to build the installer (not shipped inside Inkling.exe).
+pyinstaller==6.11.1
+pyinstaller-hooks-contrib==2026.10
+pip-licenses==5.0.0
+pillow==11.0.0                 # make_icon.py
+pytest==8.3.4
+maturin==1.9.4                 # compiles the Harper grammar engine (Rust)

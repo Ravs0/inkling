@@ -1,0 +1,5 @@
+# Optional: voice (listening for deals, recording negotiations, talking to Inkling) and the webcam mood check-in.
+# Not in the standard installer, which stays much smaller without them; build.ps1 -Voice bundles them.
+faster-whisper==1.1.1          # transcribing conversations (downloads the "small" speech model on first use)
+sounddevice==0.5.1             # microphone
+opencv-python-headless==4.10.0.84  # webcam mood check-in

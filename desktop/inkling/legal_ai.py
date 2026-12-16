@@ -4,8 +4,9 @@ Inkling's rules fix spelling, numbers, money and the like instantly. This goes f
 paragraph is rewritten as an experienced drafter would write it.
 
 Every AI request goes through `ask()`. For customers it goes to the Inkling AI service (server/ in this repository,
-run by the seller) with the customer's licence key, so they never need a Claude account. On a developer machine
-with no service configured, it falls back to the Claude command-line tool (one-time sign-in; see `connect()`).
+run by the seller) with the customer's licence key, so they never need a Claude account. Only when running from source on a developer
+machine with no service configured does it fall back to the Claude command-line tool (one-time sign-in; see
+`connect()`); the installed app (Inkling.exe) never does.
 """
 from __future__ import annotations
 
@@ -22,6 +23,8 @@ import threading
 import urllib.error
 import urllib.request
 
+from .features import installed
+
 log = logging.getLogger("inkling")
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -31,7 +34,7 @@ def service_url() -> str:
     url = os.environ.get("INKLING_SERVER", "")
     if not url:
         try:
-            with open(os.path.join(HERE, "service.json"), encoding="utf-8") as f:
+            with open(os.path.join(HERE, "service.json"), encoding="utf-8-sig") as f:
                 url = json.load(f).get("server", "")
         except (OSError, ValueError):
             pass
@@ -79,7 +82,7 @@ class LegalVoice:
         self.on_result, self.on_status, self.model = on_result, on_status, model
         self.licence = licence or (lambda: "")  # callable: the customer's licence key from settings
         self.server = service_url()
-        self.cli = None if self.server else find_cli()
+        self.cli = None if (self.server or installed()) else find_cli()  # developer fallback: never in Inkling.exe
         self.signed_in = None  # unknown until the first call
         self.busy = False
         self._lock = threading.Lock()
@@ -93,15 +96,19 @@ class LegalVoice:
 
     @property
     def needs(self) -> str:
-        """What the user must do before AI features work: "licence", "signin" or ""."""
+        """What the user must do before AI features work: "licence", "signin", "none" (nothing they can do) or ""."""
         if self.available():
             return ""
-        return "licence" if self.server else "signin"
+        if self.server:
+            return "licence"
+        return "none" if installed() else "signin"
 
     def check(self) -> str:
         """Ask the service whether the licence key works. Returns a short status line for Settings."""
         if not self.server:
-            return "Using the Claude app on this computer (developer mode)." if self.cli else "No AI service configured."
+            if self.cli:
+                return "Using the Claude app on this computer (developer mode)."
+            return "AI features aren’t set up in this copy." if installed() else "No AI service configured."
         try:
             r = self._post("/v1/status", None)
             self.signed_in = True
@@ -114,7 +121,7 @@ class LegalVoice:
         if self.server:
             self.signed_in = None  # a new licence key: try again
             return True
-        if not self.cli:
+        if not self.cli or installed():
             return False
         subprocess.Popen(["cmd", "/k", "echo Sign in to Claude for Inkling: type /login and press Enter, follow the browser, then close this window. & \"" + self.cli + "\""],
                          creationflags=subprocess.CREATE_NEW_CONSOLE, cwd=self.workdir, env=_env())
@@ -185,6 +192,8 @@ class LegalVoice:
             out = self._post("/v1/ask", payload, timeout=timeout)
             self.signed_in = True
             return out["text"]
+        if installed():
+            raise RuntimeError("AI features aren't set up in this copy of Inkling.")
         if image:  # the command-line tool reads the photo from disk itself
             prompt += f"\n\n(The photo is the file at {image}. Read it.)"
             tools = tools or "Read"

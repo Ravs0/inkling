@@ -11,7 +11,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "inkling", "models", "gec-t5-small")
-REPO, REVISION = "Unbabel/gec-t5_small", "main"
+REPO, REVISION = "Unbabel/gec-t5_small", "c958d53bfbce19c87342b69fc6bcaba7303d076f"  # pinned commit (Sept 2021)
 
 
 def main():

@@ -1,9 +1,7 @@
 """Inkling desktop: the octopus, the typing hook, hotkeys and the tray icon."""
 from __future__ import annotations
 
-import json
 import logging
-import math
 import os
 import sys
 import threading
@@ -13,87 +11,22 @@ from PySide6.QtCore import QMimeData, QObject, QPointF, QRectF, Qt, QTimer, Sign
 from PySide6.QtGui import QAction, QColor, QCursor, QGuiApplication, QIcon, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
+from . import features
 from . import winio as win
+from .config import DATA, Config
 from .creature import Note, Octopus
-from .engine import Engine, GROUPS
+from .engine import Engine
 from .panel import Panel
-from .scope import DEFAULT_APPS
 from .tracker import Tracker
 
-DATA = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "Inkling")
 os.makedirs(DATA, exist_ok=True)
 log = logging.getLogger("inkling")
 
 HK_REVIEW, HK_FORMAT, HK_PAUSE, HK_SUMMON, HK_LEGAL, HK_RECORD, HK_TALK = 1, 2, 3, 4, 5, 6, 7
 CA = win.MOD_CONTROL | win.MOD_ALT
-HOTKEYS = {HK_REVIEW: (CA, ord("I")), HK_FORMAT: (CA, ord("F")), HK_PAUSE: (CA, ord("P")), HK_SUMMON: (CA, ord("O")), HK_LEGAL: (CA, ord("L")), HK_RECORD: (CA, ord("R")), HK_TALK: (CA, ord("K"))}
-DEFAULT_EXCLUDED = {"code.exe", "devenv.exe", "windowsterminal.exe", "cmd.exe", "powershell.exe", "pwsh.exe",
-                    "conhost.exe", "idea64.exe", "pycharm64.exe", "keepass.exe", "keepassxc.exe", "1password.exe",
-                    "bitwarden.exe", "mstsc.exe"}
-
-
-class Config:
-    path = os.path.join(DATA, "config.json")
-
-    def __init__(self):
-        self.groups = {g: True for g in GROUPS}
-        self.ignore: list = []
-        self.excluded = set(DEFAULT_EXCLUDED)
-        self.apps = set(DEFAULT_APPS)  # fix typing only in these (plus Google Docs / Word tabs in a browser)...
-        self.everywhere = False  # ...unless this is on
-        self.paused = False
-        self.roam = True
-        self.notes = True
-        self.legal = False  # opt-in: sends finished Word paragraphs to Claude
-        self.me = ""
-        self.them = ""
-        self.listen = False  # opt-in: microphone
-        self.name = ""
-        self.memory: list = []
-        self.speak = True
-        self.face = False  # opt-in: webcam
-        self.licence = ""  # licence key for the Inkling AI service
-        self.last_checkin = ""
-        self.ink = "iron"
-        self.startup = True
-        self.pos = None
-
-    @classmethod
-    def load(cls):
-        c = cls()
-        try:
-            with open(cls.path, encoding="utf-8") as f:
-                d = json.load(f)
-            c.groups.update(d.get("groups", {}))
-            c.ignore = d.get("ignore", [])
-            c.excluded = set(d.get("excluded", sorted(DEFAULT_EXCLUDED)))
-            c.apps = set(d.get("apps", sorted(DEFAULT_APPS)))
-            for k in ("paused", "roam", "notes", "ink", "startup", "pos", "legal", "me", "them", "listen", "name", "memory", "speak", "face", "last_checkin", "everywhere", "licence"):
-                if k in d:
-                    setattr(c, k, d[k])
-            if not d.get("autostart_v2"):
-                c.startup = True  # 21 Nov 2026: you asked for Inkling to start by itself; on unless you switch it off
-            if not d.get("privacy_v1"):
-                # Dec 2026: the microphone, webcam and sending paragraphs to Claude became opt-in, and typing fixes
-                # moved to document apps only. Older settings files saved the old defaults, so reset them once.
-                c.legal = c.listen = c.face = c.everywhere = False
-        except (OSError, ValueError):
-            pass
-        return c
-
-    def save(self, engine=None):
-        if engine is not None:
-            self.groups = dict(engine.on)
-            self.ignore = sorted(engine.ignore)
-        d = {k: getattr(self, k) for k in ("groups", "ignore", "paused", "roam", "notes", "ink", "startup", "pos", "legal", "me", "them", "listen", "name", "memory", "speak", "face", "last_checkin", "everywhere", "licence")}
-        d["excluded"] = sorted(self.excluded)
-        d["apps"] = sorted(self.apps)
-        d["autostart_v2"] = True
-        d["privacy_v1"] = True
-        tmp = self.path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(d, f, ensure_ascii=False, indent=1)
-        os.replace(tmp, self.path)
+HOTKEYS = {HK_REVIEW: (CA, ord("I")), HK_FORMAT: (CA, ord("F")), HK_PAUSE: (CA, ord("P")), HK_SUMMON: (CA, ord("O")), HK_LEGAL: (CA, ord("L"))}
+if features.voice():  # without voice, leave Ctrl+Alt+R and Ctrl+Alt+K free for other programs
+    HOTKEYS.update({HK_RECORD: (CA, ord("R")), HK_TALK: (CA, ord("K"))})
 
 
 class Bridge(QObject):
@@ -238,10 +171,42 @@ class Inkling(QObject):
         if self.cfg.pos and not self.cfg.roam:
             self.octo.px, self.octo.py = self.cfg.pos
             self.octo.mode = "stay"
+        if not self.cfg.welcomed:
+            QTimer.singleShot(600, self.show_welcome)
+        else:
+            QTimer.singleShot(900, self.say_hello)
+
+    def say_hello(self):
         msg = "Hello. I’ll tidy your contracts as you type in Word, Outlook, Notepad and Google Docs."
+        if self.cfg.paused:
+            msg = "Hello. Fixing as you type is off; switch it on in Settings or with Ctrl+Alt+P."
         if self.hooks.failed_hotkeys:
             msg += " (Some Ctrl+Alt shortcuts are taken by another program.)"
-        QTimer.singleShot(900, lambda: self.note.say([(msg, "")], "Click me for fixes and settings. Select text and press Ctrl+Alt+I to review it.", "info", 7))
+        self.note.say([(msg, "")], "Click me for fixes and settings. Select text and press Ctrl+Alt+I to review it.", "info", 7)
+
+    def show_welcome(self):
+        """First run: what Inkling does, the licence key (or skip) and the typing-fixes switch."""
+        from .welcome import Welcome
+        self._welcome = Welcome(self.cfg, ask_licence=bool(self.legal.server))
+        self._welcome.chosen.connect(self._welcomed)
+        self._welcome.show()
+        self._welcome.raise_()
+        self._welcome.activateWindow()
+
+    def _welcomed(self, choice):
+        self.cfg.welcomed = True
+        if choice["startup"] != bool(self.cfg.startup):
+            self.panel.chk_start.setChecked(choice["startup"])  # adds or removes the Startup-folder shortcut
+        if choice["typing"] == bool(self.cfg.paused):
+            self.pause_action.setChecked(not choice["typing"])
+        self.save_soon()
+        if choice["licence"]:
+            self.cfg.licence = choice["licence"]
+            if hasattr(self.panel, "licence"):
+                self.panel.licence.setText(choice["licence"])
+            self.connect_claude()  # checks the key with the service and says whether it worked
+        else:
+            self.say_hello()
 
     def quit(self):
         self.save()
@@ -276,7 +241,8 @@ class Inkling(QObject):
         self.menu.addAction("Call it to my mouse   Ctrl+Alt+O", lambda: self.handle("hotkey", HK_SUMMON))
         self.listen_action = QAction("Listen for deals automatically", self.menu, checkable=True, checked=self.cfg.listen)
         self.listen_action.toggled.connect(self.set_listen)
-        self.menu.addAction(self.listen_action)
+        if features.voice():
+            self.menu.addAction(self.listen_action)
         self.hide_action = QAction("Hide the octopus", self.menu, checkable=True)
         self.hide_action.toggled.connect(lambda h: self.octo.setVisible(not h))
         self.menu.addAction(self.hide_action)
@@ -422,7 +388,14 @@ class Inkling(QObject):
 
     # ------------------------------------------------------------ conversation → contract
     # ------------------------------------------------------------ hands-free listening
+    def no_voice(self):
+        self.note.say([("Voice isn’t part of this version.", "")], features.VOICE_MISSING, "info", 8)
+
     def set_listen(self, on, quiet=False):
+        if on and not features.voice():
+            on = False
+            if not quiet:
+                self.no_voice()
         from .listen import Listener
         self.cfg.listen = on
         if self.listen_action.isChecked() != on:
@@ -480,6 +453,9 @@ class Inkling(QObject):
 
     def push_to_talk(self):
         """Ctrl+Alt+K: say something to Inkling."""
+        if not features.voice():
+            self.no_voice()
+            return
         if not self.listener:
             from .listen import Listener
             try:
@@ -587,7 +563,7 @@ class Inkling(QObject):
 
     def check_mood(self, ask_first=True):
         """Peek once through the webcam (announced first), then react kindly."""
-        if not self.cfg.face:
+        if not self.cfg.face or not features.webcam():
             return
         self.note.say([("Say cheese…", "")], "Peeking through your webcam in 3 seconds to see how you’re doing. (Switch this off in Settings.)", "info", 5)
         self.octo.set_mood("happy", 5)
@@ -629,6 +605,9 @@ class Inkling(QObject):
 
     def toggle_record(self):
         from . import talk
+        if not features.voice() and not (self.recorder and self.recorder.recording):
+            self.no_voice()
+            return
         if self.listener:  # one microphone user at a time
             self.set_listen(False, quiet=True)
             self._resume_listen = True
@@ -656,6 +635,9 @@ class Inkling(QObject):
         if not self.legal.available():
             self.on_legal_status(self.legal.needs)
             return
+        if source.lower().endswith(features.AUDIO_EXT) and not features.voice():
+            self.note.say([("I can’t transcribe audio in this version.", "")], "Use a transcript file (.txt, .vtt, .srt or .docx) instead.", "info", 7)
+            return
         me = (self.cfg.me or "").strip() or "the first party"
         them = (self.cfg.them or "").strip() or "the other party"
         status = lambda s: self.bridge.ev.emit("talk_status", s)
@@ -664,7 +646,7 @@ class Inkling(QObject):
             from . import talk
             try:
                 status("Transcribing the conversation… (about a third of its length)")
-                tr = talk.transcribe(source) if source.lower().endswith((".wav", ".mp3", ".m4a", ".mp4", ".ogg", ".flac", ".webm")) else talk.read_transcript_file(source)
+                tr = talk.transcribe(source) if source.lower().endswith(features.AUDIO_EXT) else talk.read_transcript_file(source)
                 status("Drafting the contract you agreed… (two to four minutes)")
                 d = talk.draft(self.legal, tr, me, them)
                 status("Checking it against Indian law…")
@@ -703,7 +685,10 @@ class Inkling(QObject):
             self.panel.set_licence_status("Checking…")
             threading.Thread(target=lambda: self.bridge.ev.emit("licence_checked", self.legal.check()), daemon=True).start()
             return
-        if self.legal.connect():
+        if features.installed():  # an installed copy built without a service address: nothing the customer can do
+            self.note.say([("AI features aren’t set up in this copy.", "")], "Spelling, grammar, formatting and PDF fixing still work.", "risk", 7)
+            return
+        if self.legal.connect():  # developer machine: the Claude command-line tool
             self._told_signin = False
             self.note.say([("Sign in once in the window that opened.", "")], "Type /login, finish in your browser, then close that window.", "info", 10)
         else:
@@ -718,6 +703,9 @@ class Inkling(QObject):
         if st == "licence" and not self._told_signin:
             self._told_signin = True
             self.note.say([("Enter your licence key", "")], "For legal redrafting, chat and PDF rewrites. Click me → Settings → Licence key.", "risk", 9)
+        if st == "none" and not self._told_signin:
+            self._told_signin = True
+            self.note.say([("AI features aren’t set up in this copy.", "")], "Spelling, grammar, formatting and PDF fixing still work.", "risk", 7)
         if st == "signin" and not self._told_signin:
             self._told_signin = True
             self.note.say([("Connect Claude once", "")], "So I can redraft in proper legal language. Click me → Settings → Connect Claude.", "risk", 9)
@@ -988,7 +976,7 @@ class Inkling(QObject):
         try:
             msg = format_active_document(self.engine, self.lock)
             self.note.say([("Done.", "")], msg, "info", 7)
-        except Exception as e:
+        except Exception:
             log.exception("word format failed")
             self.note.say([("Word didn’t let me in.", "")], "Make sure a document is open and not in a dialog, then try again.", "risk", 6)
 

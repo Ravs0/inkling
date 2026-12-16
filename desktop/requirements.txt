@@ -1,18 +1,19 @@
 # Inkling desktop (Windows, Python 3.12). Install with:  py -3.12 -m pip install -r requirements.txt
+# (the Harper line compiles Rust: install it once from https://rustup.rs). The installer build (build/build.ps1)
+# installs the same list, compiles Harper on its own, and leaves out requirements-voice.txt unless asked.
 PySide6-Essentials==6.8.1      # the octopus, notes and notebook windows
-pywin32==311                   # Word automation, Windows voices
+pywin32==311; sys_platform == "win32"  # Word automation, Windows voices
 pypdfium2==5.9.0               # reading and editing PDFs (pdfium, BSD/Apache; replaces AGPL PyMuPDF)
 fonttools==4.55.3              # measuring and subsetting fonts for corrected PDF text (MIT)
 pyspellchecker==0.8.1          # offline dictionary spelling (no AI, no network)
 spacy==3.8.7                   # understanding sentences: who is bound, subject-verb agreement (MIT)
+click==8.5.1                   # spaCy imports it, but typer (its CLI library) no longer installs it since 0.2x
 en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
-./native/harper_py             # Harper grammar engine (Automattic, Apache-2.0), compiled with Rust: needs rustup.rs once
+./native/harper_py             # Harper grammar engine (Automattic, Apache-2.0), compiled with Rust
 ctranslate2==4.6.0             # runs the neural grammar model (MIT); model fetched by tools/fetch_gec_model.py
 sentencepiece==0.2.0           # its tokenizer (Apache-2.0)
 python-docx==1.1.2             # tools/tidy_document.py: proofread and format a .docx without Word
 numpy==2.5.0
-faster-whisper==1.1.1          # transcribing conversations (downloads the "small" speech model on first use)
-sounddevice==0.5.1             # microphone
-opencv-python-headless==4.10.0.84  # webcam mood check-in
-# Legal redrafting, chat, PDF rewrite and daily lessons use the Claude Code command-line tool that comes with the
-# Claude desktop app; sign in once with "Connect Claude.cmd".
+# Voice and the webcam check-in are optional: pip install -r requirements-voice.txt
+# Legal redrafting, chat, PDF rewrite and daily lessons use the Inkling AI service (licence key in Settings). Running
+# from source with no service configured, they use the Claude Code command-line tool instead ("Connect Claude.cmd").
