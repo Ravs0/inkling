@@ -18,3 +18,4 @@ desktop/build/requirements-app.txt
 desktop/build/licences-listing.txt
 desktop/build/self-test.log
 desktop/build/errors.log
+build/
