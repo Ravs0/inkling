@@ -7,10 +7,16 @@ For a quick look, open the [public demo](https://ravs0-inkling.static.hf.space/)
 ## Open the workspace
 
 1. On the GitHub branch you want to try, choose **Code → Download ZIP**. Extract the whole archive. If you are reviewing a pull request, select its source branch first.
-2. For the quickest start, open `web/index.html` in a browser. It loads fonts, the Word export library and additional grammar checks from the internet.
+2. For the quickest start, open `web/index.html` in a browser. Keep the adjacent `web/assets` folder with the page. It loads fonts, the Word export library and additional grammar checks from the internet.
 3. For a local-only version, follow the [offline build steps](../extension/README.md#build-the-files) and open `build/inkling-extension/index.html`. You can use that file without installing an extension.
 
 The first visit shows a sample agreement. Watch the edits appear, then choose **New** for a blank document. Try fictional names and amounts first.
+
+## Review deadlines
+
+In the standalone editor and extension, look for warnings about conflicting payment, suspension, interest, cure and notice periods. Try “Pay each invoice within 30 days of the invoice date” and “Suspend services if an invoice remains unpaid 15 days after the invoice date” in separate paragraphs. Check the start event in each clause before editing.
+
+These checks skip ambiguous deadlines and comparisons between calendar months and days. The hosted reviewer uses a separate set of rules. Always verify the actual dates, notice requirements and exceptions in your agreement.
 
 ## Write and review
 

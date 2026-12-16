@@ -53,7 +53,7 @@ const CASES = {
   },
 };
 (async () => {
-  const b = await chromium.launch(); let bad = 0;
+  const b = await chromium.launch({channel: process.env.INKLING_BROWSER}); let bad = 0;
   for (const [file, want] of Object.entries(CASES)) {
     const p = await b.newPage({ viewport: { width: 1366, height: 900 } }); const errs = [];
     p.on('pageerror', e => errs.push(e.message));

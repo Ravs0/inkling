@@ -78,6 +78,7 @@ def build(out):
     os.makedirs(os.path.join(app, "cloud"))
     shutil.copy(os.path.join(ROOT, "cloud", "app.py"), os.path.join(app, "cloud"))
     shutil.copytree(os.path.join(ROOT, "cloud", "static"), os.path.join(app, "cloud", "static"))
+    shutil.copytree(os.path.join(ROOT, "web", "assets"), os.path.join(app, "web", "assets"))
     os.makedirs(os.path.join(out, "wheels"))
     shutil.copy(wheels[-1], os.path.join(out, "wheels"))
     shutil.copy(os.path.join(ROOT, "cloud", "requirements.txt"), out)

@@ -23,7 +23,7 @@ for (const type of ['textarea','password','page']) {
     };
     const context = vm.createContext({chrome,document,crypto,window:{getSelection:() => 'Page text'},
       localStorage:{setItem:(key,value) => data.set(key, JSON.parse(value))}});
-    for (const file of ['rules.js','popup.js'])
+    for (const file of ['assets/rules.js','popup.js'])
       await vm.runInContext(fs.readFileSync(path.join(base,file),'utf8'),context);
     const expected = {textarea:'Selected',password:'',page:'Page text'}[type];
     assert.equal(get('textarea').value,expected);

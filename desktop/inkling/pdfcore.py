@@ -65,7 +65,8 @@ def _key(handle) -> int:
 FONT_DIRS = [os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts"),
              os.path.join(os.environ.get("LOCALAPPDATA", ""), "Microsoft", "Windows", "Fonts"),
              "/usr/share/fonts/truetype/liberation", "/usr/share/fonts/truetype/liberation2",
-             "/usr/share/fonts/truetype/crosextra", "/usr/share/fonts/truetype/dejavu", "/Library/Fonts"]
+             "/usr/share/fonts/truetype/crosextra", "/usr/share/fonts/truetype/dejavu", "/Library/Fonts",
+             "/System/Library/Fonts/Supplemental"]
 # Metric-compatible stand-ins when a Windows font isn't there (Liberation = Times/Arial widths, Carlito = Calibri).
 STAND_IN = {
     "times.ttf": "LiberationSerif-Regular.ttf", "timesbd.ttf": "LiberationSerif-Bold.ttf",
@@ -76,6 +77,11 @@ STAND_IN = {
     "calibrii.ttf": "Carlito-Italic.ttf", "calibriz.ttf": "Carlito-BoldItalic.ttf",
     "cambria.ttc": "Caladea-Regular.ttf", "cambriab.ttf": "Caladea-Bold.ttf",
     "cambriai.ttf": "Caladea-Italic.ttf", "cambriaz.ttf": "Caladea-BoldItalic.ttf",
+}
+MAC_FONTS = {
+    "times.ttf": "Times New Roman.ttf", "timesbd.ttf": "Times New Roman Bold.ttf",
+    "timesi.ttf": "Times New Roman Italic.ttf", "timesbi.ttf": "Times New Roman Bold Italic.ttf",
+    "arialbd.ttf": "Arial Bold.ttf", "ariali.ttf": "Arial Italic.ttf", "arialbi.ttf": "Arial Bold Italic.ttf",
 }
 LAST_RESORT = ("DejaVuSerif.ttf", "DejaVuSerif-Bold.ttf", "DejaVuSerif-Italic.ttf", "DejaVuSerif-BoldItalic.ttf")
 _dir_cache: dict = {}
@@ -91,7 +97,7 @@ def _listing(d):
 
 
 def find_font(name: str):
-    for n in (name, STAND_IN.get(name.lower())):
+    for n in (name, MAC_FONTS.get(name.lower()), STAND_IN.get(name.lower())):
         if not n:
             continue
         for d in FONT_DIRS:

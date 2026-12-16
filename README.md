@@ -18,7 +18,7 @@ Inkling helps Indian lawyers and in-house teams draft contracts. It formats rupe
 
 > The client shall pay INR 50,000 (Indian Rupees Fifty Thousand only) within thirty (30) days.
 
-Review every change against the intended agreement. A change from *will* to *shall* can affect how a reader understands a duty. Inkling can also format an impossible date such as 31 February. Check dates, amounts and obligations yourself.
+Review every change against the intended agreement. A change from *will* to *shall* can affect how a reader understands a duty. Inkling leaves impossible dates such as 31 February unchanged. It cannot tell whether a valid date is the one you intended. Check dates, amounts and obligations yourself.
 
 ## Choose how to work
 

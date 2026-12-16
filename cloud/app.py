@@ -107,6 +107,7 @@ async def lifespan(_app):
 app = FastAPI(title="Inkling", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.include_router(ai.app.router)  # /v1/ask and /v1/status for the desktop app, unchanged
+app.mount("/assets", StaticFiles(directory=os.path.join(ROOT, "web", "assets")), name="assets")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
@@ -590,6 +591,8 @@ def redraft(body: RedraftIn, c: Caller = Depends(caller)):
               + body.context[-4000:] + "\n>>>\n\nRedraft this text:\n<<<\n" + body.text + "\n>>>")
     text, truncated = ai.complete(prompt, "opus", on_usage=on_usage)
     text = text.strip().strip("“”\"").strip()
+    if truncated or not text:
+        raise HTTPException(502, "The redraft was incomplete. Your original text has been kept.")
     # the rule engine tidies Claude's wording the same way it tidies the writer's (amounts, numbers, dates)
     tidy = proofread_one(text, context=body.context, mode="contract")
     return {"text": tidy["text"], "claude": text, "truncated": truncated}

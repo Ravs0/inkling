@@ -111,6 +111,9 @@ def test_page_and_health(client):
     assert r.status_code == 200 and "<title>Inkling</title>" in r.text and "/api/proofread" in r.text
     assert "unpkg.com/harper" not in r.text  # the browser no longer downloads the grammar engine
     assert client.get("/static/vendor/jszip.min.js").status_code == 200
+    for asset in ("rules.js", "workspace.js", "portrait.js", "workspace.css", "portrait.css"):
+        assert f"/assets/{asset}" in r.text
+        assert client.get(f"/assets/{asset}").status_code == 200
     h = client.get("/api/health").json()
     assert h["ok"] and h["engines"]["ready"] and h["engines"]["parser"] and h["engines"]["grammar"] and h["engines"]["neural"]
     assert h["demo"] is False and h["ai"] is False
@@ -305,6 +308,14 @@ def test_ai_not_configured(client, key):
     r = client.post("/api/redraft", json={"text": "tenant to pay rent"}, headers=H(key))
     assert r.status_code == 503 and "isn't set up" in r.json()["detail"]
     assert client.get("/api/session", headers=H(key)).json()["ai"] is False
+
+
+@pytest.mark.parametrize("reply", [("partial clause", True), ("  ", False)])
+def test_incomplete_redraft(client, key, claude, monkeypatch, reply):
+    monkeypatch.setattr(A.ai, "complete", lambda *args, **kwargs: reply)
+    response = client.post("/api/redraft", json={"text": "tenant to pay rent"}, headers=H(key))
+    assert response.status_code == 502
+    assert "text" not in response.json()
 
 
 def test_redraft(client, key, claude):
