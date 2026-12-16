@@ -1,0 +1,17 @@
+.inky{display:block;width:100%;overflow:visible}
+.inky :is(.joyInk,.careInk,.sleepInk,.thinkInk,.sparkInk),
+[data-feeling]:not([data-feeling="idle"]) .smileInk,
+:is([data-feeling="sleepy"],[data-feeling="happy"]) .eyesInk{display:none}
+[data-feeling="happy"] :is(.joyInk,.sparkInk),[data-feeling="worried"] .careInk,
+[data-feeling="sleepy"] .sleepInk,[data-feeling="fixing"] .thinkInk{display:inline}
+@media(prefers-reduced-motion:no-preference){
+  .floatInk{transform-origin:56px 68px;animation:inkBreathe 3.6s ease-in-out infinite}
+  .eyesInk{transform-origin:56px 47px;animation:inkBlink 5s infinite}
+  [data-feeling="happy"] .floatInk{animation:inkCheer .55s ease-out}
+  [data-feeling="fixing"] .floatInk{animation:inkThink 1.6s ease-in-out infinite}
+  [data-feeling="sleepy"] .floatInk{animation-duration:5s}
+  @keyframes inkBreathe{50%{transform:translateY(-3px) rotate(-3deg)}}
+  @keyframes inkBlink{0%,92%,98%,100%{transform:scaleY(1)}95%{transform:scaleY(.07)}}
+  @keyframes inkCheer{40%{transform:translateY(-6px) rotate(9deg)}75%{transform:rotate(-6deg)}}
+  @keyframes inkThink{50%{transform:rotate(8deg)}}
+}

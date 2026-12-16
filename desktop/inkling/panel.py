@@ -15,15 +15,15 @@ from . import features
 from .engine import GROUPS
 
 QSS = """
-QWidget#panel { background: #EDF3F0; }
+QWidget#panel { background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #d9f5f0,stop:1 #e6eafa); }
 QLabel, QCheckBox { color: #173637; font-family: 'Segoe UI'; font-size: 10pt; }
 QLabel#title { font-family: 'Georgia'; font-size: 20pt; font-weight: bold; }
 QLabel#status { color: #4A6460; }
 QLabel.hint, QLabel#hint { color: #4A6460; font-size: 9pt; }
-QTabWidget::pane { border: 1px solid #CFDEDA; border-radius: 6px; background: #FFFFFF; top: -1px; }
+QTabWidget::pane { border: 1px solid #CFDEDA; border-radius: 12px; background: rgba(255,255,255,205); top: -1px; }
 QTabBar::tab { background: transparent; padding: 10px 12px; color: #4A6460; font-family: 'Segoe UI'; font-size: 10pt; font-weight: 600; border: 0; }
 QTabBar::tab:selected { color: #173637; border-bottom: 3px solid #086C61; }
-QPushButton { background: #FFFFFF; border: 1px solid #BECFCB; border-radius: 7px; padding: 7px 12px; color: #173637; font-family: 'Segoe UI'; }
+QPushButton { background: rgba(255,255,255,205); border: 1px solid #BECFCB; border-radius: 7px; padding: 7px 12px; color: #173637; font-family: 'Segoe UI'; }
 QPushButton:hover { background: #E4F3EF; }
 QPushButton:disabled { color: #A79F8E; border-color: #CFC6B2; }
 QPushButton#primary { background: #086C61; color: #FFFFFF; border-color: #173637; }
@@ -36,8 +36,8 @@ QTextEdit { font-family: 'Cambria', 'Georgia'; font-size: 11pt; }
 QListWidget { background: transparent; border: 0; }
 QListWidget::item { border-bottom: 1px dashed #CFDEDA; }
 QListWidget::item:selected { background: transparent; }
-QScrollArea { border: 0; background: #FFFFFF; }
-QWidget#sheet { background: #FFFFFF; }
+QScrollArea { border: 0; background: rgba(255,255,255,205); }
+QWidget#sheet { background: rgba(255,255,255,205); }
 QLabel { background: transparent; }
 QScrollBar:vertical { background: transparent; width: 9px; margin: 2px; }
 QScrollBar::handle:vertical { background: #BACDC6; border-radius: 3px; min-height: 28px; }
@@ -69,6 +69,7 @@ class Panel(QWidget):
         self.setObjectName("panel")
         self.setAttribute(Qt.WA_StyledBackground)
         self.setWindowTitle("Inkling")
+        self.setWindowOpacity(0.96)
         fusion = QStyleFactory.create("Fusion")
         if fusion:
             self.setStyle(fusion)
@@ -255,7 +256,7 @@ class Panel(QWidget):
         v.setContentsMargins(10, 10, 10, 10)
         self.chat_log = QTextBrowser()
         self.chat_log.setOpenExternalLinks(False)
-        self.chat_log.setStyleSheet("QTextBrowser { background: #FAFCFB; border: 1px solid #CFDEDA; border-radius: 6px; padding: 6px; font-size: 10.5pt; }")
+        self.chat_log.setStyleSheet("QTextBrowser { background: #FAFCFB; border: 1px solid #CFDEDA; border-radius: 12px; padding: 6px; font-size: 10.5pt; }")
         how = ("Talk to me: type here, press <b>Ctrl+Alt+K</b> and speak, or just say <b>“Inkling, …”</b> while I’m listening. "
                if features.voice() else "Talk to me: type here. ")
         self.chat_log.setHtml("<p style='color:#4A6460'>" + how + "Ask me to start a focus session, quiz you on contract law, "

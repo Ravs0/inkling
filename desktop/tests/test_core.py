@@ -77,3 +77,12 @@ def test_sign_in_pages_and_excluded_apps_never():
     assert not allowed("chrome.exe", "Enter verification code", everywhere=True)
     assert not allowed("keepass.exe", "Database", everywhere=True, excluded={"keepass.exe"})
     assert not allowed("", "anything", everywhere=True)
+
+
+@pytest.mark.parametrize("source, expected", [
+    ("31/02/2026", "31/02/2026"), ("29/02/1900", "29/02/1900"),
+    ("29/02/2000", "29 February 2000"), ("31 Apr 2026", "31 Apr 2026"),
+    ("February 29, 2025", "February 29, 2025"), ("29 Feb 2024", "29 February 2024"),
+])
+def test_calendar_dates(source, expected):
+    assert fixed(f"Signed on {source} ") == f"Signed on {expected} "

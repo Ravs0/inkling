@@ -47,8 +47,10 @@ def load():
         try:
             import ctranslate2
             import sentencepiece
-            _tr = ctranslate2.Translator(path, device="cpu", compute_type="int8", inter_threads=1,
-                                         intra_threads=max(1, min(4, (os.cpu_count() or 2) // 2)))
+            # For short interactive requests, thread coordination dominates on macOS.
+            threads = 1 if sys.platform == "darwin" else max(1, min(4, (os.cpu_count() or 2) // 2))
+            _tr = ctranslate2.Translator(path, device="cpu", compute_type="int8",
+                                         inter_threads=1, intra_threads=threads)
             _sp = sentencepiece.SentencePieceProcessor(model_file=os.path.join(path, "spiece.model"))
         except Exception as e:
             _tr = None
@@ -85,7 +87,7 @@ def raw(sentences, beam=None):
     if not load():
         return list(sentences)
     beam = beam or BEAM
-    out, todo = [], []
+    out, todo = [], {}
     with _memo_lock:
         for s in sentences:
             key = ("raw", s, beam)
@@ -94,10 +96,9 @@ def raw(sentences, beam=None):
                 out.append(_memo[key])
             else:
                 out.append(None)
-                if s not in todo:
-                    todo.append(s)
+                todo[s] = None
     if todo:
-        got = dict(zip(todo, _batcher.run(todo, beam)))
+        got = dict(zip(todo, _batcher.run(list(todo), beam)))
         for s, v in got.items():
             _store(("raw", s, beam), v)
         out = [got[s] if o is None else o for s, o in zip(sentences, out)]

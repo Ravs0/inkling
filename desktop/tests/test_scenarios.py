@@ -73,3 +73,19 @@ def test_no_periods_no_notes():
 def test_check_document_includes_scenarios():
     flags = Engine().check_document(SERVICES)
     assert any(f["rule"] == "scenario-lockin" for f in flags)
+
+
+def test_first_day_matches_exhaustive_search_and_has_no_two_year_cap():
+    for start in range(48):
+        for deadline in range(48):
+            expected = next((d for d in range(49) if start < d <= deadline), None)
+            assert scenarios._first_after(start, deadline) == expected
+    assert scenarios._first_after(1095, 1460) == 1096
+    assert scenarios._first_after(1095, 1095) is None
+
+
+def test_periods_do_not_read_partial_or_conflicting_numbers():
+    for token in ("twenty-one", "twenty one", "twenty-one (21)", "21 (twenty one)"):
+        assert scenarios._periods(f"within {token} days")[0][0] == 21
+    for token in ("thirty (15)", "15 (thirty)", "10–15", "1.5", "10000", "10 business"):
+        assert not scenarios._periods(f"within {token} days")

@@ -43,6 +43,27 @@ const base = path.resolve(__dirname, '../build/inkling-extension');
     const download = page.waitForEvent('download');
     await page.click('#exportBtn');
     assert.match((await download).suggestedFilename(),/docx$/);
+    // Resolve simulated responses only after the document has changed.
+    await page.evaluate(() => {
+      sampleFn = {json: () => new Promise(resolve => { window.finishRequest = resolve; })};
+      loadLines(['Agreement for services. '.repeat(12)]);
+      document.querySelector('#reviewBtn').disabled = false;
+      document.querySelector('#reviewBtn').click();
+      document.querySelector('#doc p').textContent = 'Changed agreement';
+      window.finishRequest([{quote:'Agreement for services', type:'error'}]);
+    });
+    await page.waitForFunction(() => !document.querySelector('#reviewBtn').disabled);
+    assert.match(await page.textContent('#reviewStatus'), /changed during review/);
+    assert.equal(await page.locator('#reviewList .card').count(), 0);
+    await page.evaluate(() => {
+      document.querySelector('#askClause').value = 'Late fee';
+      document.querySelector('#draftBtn').disabled = false;
+      document.querySelector('#draftBtn').click();
+      document.querySelector('#newBtn').click();
+      window.finishRequest({heading:'Fees', paragraphs:['Old clause']});
+    });
+    await page.waitForFunction(() => !document.querySelector('#draftBtn').disabled);
+    assert.equal(await page.textContent('#doc'), '');
     assert.deepEqual(errors,[]);
     console.log('Passed local review, draft copy, search, restore and Word export');
   } finally { await browser.close(); }

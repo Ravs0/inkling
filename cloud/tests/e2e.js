@@ -43,11 +43,11 @@ for p in ["leave and licence aggreement", "This agreement is made on 01/04/2026 
     d.add_paragraph(p)
 d.save(${JSON.stringify(docx)})`]);
 
-    browser = await chromium.launch();
+    browser = await chromium.launch({channel: process.env.INKLING_BROWSER});
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, colorScheme: 'light' });
     const page = await ctx.newPage();
     const errors = [];
-    page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+    page.on('pageerror', e => { console.error(e); errors.push('pageerror: ' + e.message); });
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource: the server responded with a status of 401/.test(m.text())) errors.push(m.text()); });
     let proofCalls = 0; page.on('request', r => { if (r.url().endsWith('/api/proofread')) proofCalls++; });
     let thirdParty = []; page.on('request', r => { const u = r.url(); if (!u.startsWith(base) && !u.startsWith('data:') && !u.startsWith('blob:') && !/fonts\.(googleapis|gstatic)\.com/.test(u)) thirdParty.push(u); });
@@ -57,6 +57,7 @@ d.save(${JSON.stringify(docx)})`]);
     await page.waitForSelector('#signin:not([hidden])', { timeout: 10000 });
     ok('sign-in screen shown without a key', await page.isVisible('#signinKey'));
     await page.screenshot({ path: path.join(OUT, 'signin-desktop-light.png') });
+    ok('no proof requests before sign-in', proofCalls === 0);
     await page.fill('#signinKey', 'INK-WRONG-KEY');
     await page.click('#signinGo');
     await page.waitForFunction(() => document.querySelector('#signinErr').textContent.length > 0);

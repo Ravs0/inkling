@@ -7,6 +7,7 @@ document. Pure Python, no Windows or Qt code, so it can be tested on its own.
 from __future__ import annotations
 
 import re
+from datetime import date
 from dataclasses import dataclass, field
 
 from . import grammar, streamline
@@ -245,16 +246,22 @@ def _usd(m: re.Match, ctx):
     return f"USD {fmt_west(d)}{'.%02d' % c if c else ''} ({words} only)"
 
 
-def _dmy(m: re.Match, ctx):
-    d, mo = int(m.group(1)), int(m.group(2))
-    if not (1 <= d <= 31 and 1 <= mo <= 12):
+def _date_text(day, month, year):
+    try:
+        value = date(int(year), month, int(day))
+    except ValueError:
         return None
-    return f"{d} {MONTHS[mo - 1]} {m.group(3)}"
+    return f"{value.day} {MONTHS[value.month - 1]} {year}"
+
+
+def _dmy(m: re.Match, ctx):
+    return _date_text(m[1], int(m[2]), m[3])
 
 
 def _dmon(m: re.Match, ctx):
-    i = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].index(m.group(2)[:3].lower())
-    return f"{int(m.group(1))} {MONTHS[i]} {m.group(3)}"
+    month = next(i for i, name in enumerate(MONTHS, 1) if name[:3].lower() == m[2][:3].lower())
+    return _date_text(m[1], month, m[3])
+
 
 
 def _cap_sentence(m: re.Match, ctx):
@@ -313,7 +320,7 @@ def _static_rules() -> list[Rule]:
     add("dates", "dmy", r"\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})\b", _dmy, "Spelled-out date, read day first. Backspace if you meant month/day")
     add("dates", "dmon", r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.?,?\s+(\d{4})\b", _dmon, "Full month name", flags=re.I)
     add("dates", "mdy", r"\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b",
-        lambda m, c: f"{int(m.group(2))} {m.group(1)} {m.group(3)}", "Day-first date")
+        lambda m, c: _date_text(m[2], MONTHS.index(m[1]) + 1, m[3]), "Day-first date")
     # (defined-term rules are inserted here)
     add("typography", "q1", r"(^|[\s(\[{—–\-/])\"", "\\g<1>“", "Curly quotes", quiet=True)
     add("typography", "q2", r"\"", "”", "Curly quotes", quiet=True)

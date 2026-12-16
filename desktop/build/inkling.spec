@@ -33,6 +33,7 @@ need(os.path.join(MODEL, "spiece.model"), "the neural grammar model's tokenizer"
 workspace = runpy.run_path(os.path.join(ROOT, "..", "extension", "build.py"))
 workspace["build"]()
 datas = [(str(workspace["OUT"] / name), "workspace") for name in ("index.html", "editor.js", "jszip.min.js")]
+datas += [(str(workspace["OUT"] / "assets"), "workspace/assets")]
 datas += [
     (os.path.join(ROOT, "inkling", "knowledge"), os.path.join("inkling", "knowledge")),
     (os.path.join(ROOT, "inkling", "drafting_lessons.md"), "inkling"),

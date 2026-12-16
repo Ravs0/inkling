@@ -9,6 +9,25 @@ import threading
 log = logging.getLogger("inkling")
 
 
+# Only complete, unambiguous utterances can take this path. Document edits and
+# requests involving a selection or recording still use their existing handlers.
+_LOCAL_COMMANDS = {
+    "pause corrections": ("pause_fixes", "Corrections paused."),
+    "pause fixing": ("pause_fixes", "Corrections paused."),
+    "resume corrections": ("resume_fixes", "Corrections resumed."),
+    "resume fixing": ("resume_fixes", "Corrections resumed."),
+}
+
+
+def local_command(text):
+    command = " ".join(text.casefold().split()).rstrip(".!?").removeprefix("please ")
+    match = _LOCAL_COMMANDS.get(command)
+    if match:
+        action, reply = match
+        return {"action": action, "say": reply, "mood": "happy"}
+    return None
+
+
 class Voice:
     def __init__(self, name="Heera"):
         self.name = name

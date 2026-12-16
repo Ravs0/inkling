@@ -2,10 +2,8 @@
 
 Each check below reads the time limits a contract sets (when payment is due, when the supplier may
 suspend, how long a breach has to be cured, how long a lock-in lasts, how much notice ends the deal),
-turns every clause into a rule over a timeline, and then searches day by day for a situation the
-clauses allow together but nobody would have agreed to on purpose. The search is exhaustive over the
-days that matter, so when it reports a scenario it is a real one under the clauses as read, and the
-note shows the day on which it happens.
+and computes the first integer day satisfying both constraints. These are examples under the
+parsed assumptions. Months and years use approximate durations, not calendar arithmetic.
 
 The idea comes from formal-methods work on statutes (Lexifina, "Detecting novel tax loopholes using
 formal methods", December 2026): write each provision as a rule, run one situation through all of
@@ -23,34 +21,35 @@ from dataclasses import dataclass
 WORDS = {w: i for i, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
     "seventeen eighteen nineteen twenty".split())}
-WORDS.update({"thirty": 30, "forty": 40, "forty-five": 45, "fifty": 50, "sixty": 60, "seventy": 70,
-              "eighty": 80, "ninety": 90, "a": 1, "an": 1})
+WORDS.update({"a": 1, "an": 1})
+for value, tens in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split(), 2):
+    WORDS[tens] = value * 10
+    for ones in "one two three four five six seven eight nine".split():
+        WORDS[tens + "-" + ones] = value * 10 + WORDS[ones]
 UNIT_DAYS = {"day": 1, "week": 7, "month": 30, "year": 365}
 
-# "thirty (30) days", "30 days", "fifteen days", "one (1) month’s", "11 (eleven) months", "a year"
-_NUM = r"(?:\((\d{1,4})\)|(\d{1,4})(?:\s*\([a-z -]+\))?|(" + "|".join(sorted(WORDS, key=len, reverse=True)) + r"))"
-PERIOD = re.compile(r"(?:[a-z-]+\s+)?" + _NUM + r"\s*(?:\([a-z -]+\)\s*)?(?:calendar\s+|clear\s+)?(day|week|month|year)s?(?:[’']s?)?\b",
-                    re.I)
-BUSINESS = re.compile(r"\b(business|working)\s+days?\b", re.I)
+# Accept both "thirty (30)" and "30 (thirty)". Never take the tail of
+# a range, decimal or longer number as a standalone deadline.
+_NAME = r"(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[ -][a-z]+|[a-z]+"
+PERIOD = re.compile(
+    rf"(?<![\w.,–-])(?P<number>\d{{1,4}}|{_NAME})(?:\s*\((?P<other>\d{{1,4}}|{_NAME})\))?"
+    r"\s+(?:calendar\s+|clear\s+)?(?P<unit>day|week|month|year)s?\b", re.I)
+
+
+def _number(token):
+    return int(token) if token.isdigit() else WORDS.get(token.lower().replace(" ", "-"))
 
 
 def _periods(sentence: str):
-    """Every period in a sentence, as (days, start, end). Business days are counted as calendar days x 7/5."""
+    """Skip conflicting figures and business days that require a holiday calendar."""
     out = []
     for m in PERIOD.finditer(sentence):
-        n = m.group(1) or m.group(2)
-        if n is None:
-            w = (m.group(3) or "").lower()
-            if w not in WORDS:
-                continue
-            n = WORDS[w]
-        unit = m.group(4).lower()
-        days = int(n) * UNIT_DAYS[unit]
-        label = f"{int(n)} {unit}{'' if int(n) == 1 else 's'}"
-        if BUSINESS.search(sentence[m.start():m.end() + 12]):
-            days = -(-days * 7 // 5)
-            label = f"{int(n)} business day{'' if int(n) == 1 else 's'}"
-        out.append((days, m.start(), m.end(), label))
+        n = _number(m["number"])
+        if not n or (m["other"] and _number(m["other"]) != n):
+            continue
+        unit = m["unit"].lower()
+        label = f"{n} {unit}{'' if n == 1 else 's'}"
+        out.append((n * UNIT_DAYS[unit], m.start(), m.end(), label))
     return out
 
 
@@ -148,28 +147,22 @@ def extract(texts, nums=None):
 
 
 # ---------------------------------------------------------------- the search
-HORIZON = 800  # days searched; longer than any period these checks compare
-
-
-def _day_due(pay: Provision) -> int:
-    return pay.days
-
-
 def _trigger_day(p: Provision, due: int) -> int:
     """The day (from the invoice) on which a sanction first becomes available."""
     return p.days + (due if p.anchor == "due" else 0)
 
 
-def _first(days, test):
-    return next((d for d in days if test(d)), None)
+def _first_after(start, deadline):
+    """Smallest integer d such that start < d <= deadline, even for multi-year periods."""
+    return start + 1 if start < deadline else None
 
 
 def _paid_on_time_but_sanctioned(pay, sanction, verb):
     """Search: is there a payment day that keeps the payer within the payment clause, yet comes after the
     day on which the sanction becomes available?"""
-    due = _day_due(pay)
+    due = pay.days
     start = _trigger_day(sanction, due)
-    day = _first(range(HORIZON), lambda d: d <= due and d > start)
+    day = _first_after(start, due)
     if day is None:
         return None
     return _note(f"scenario-{sanction.kind}", "risk", f"Paying on time can still lead to {verb}",
@@ -180,8 +173,8 @@ def _paid_on_time_but_sanctioned(pay, sanction, verb):
 
 
 def _interest_before_due(pay, interest):
-    due = _day_due(pay)
-    day = _first(range(HORIZON), lambda d: interest.days < d <= due)
+    due = pay.days
+    day = _first_after(interest.days, due)
     if day is None:
         return None
     return _note("scenario-interest", "check", "Interest can run on an invoice that isn’t late yet",
@@ -193,10 +186,10 @@ def _interest_before_due(pay, interest):
 def _terminated_inside_cure(pay, term, cure):
     """Search: after a missed payment, can the contract end before the general cure period runs out, though the
     payer pays within that period?"""
-    due = _day_due(pay) if pay else 0
+    due = pay.days if pay else 0
     notice_day = due + 1
     ends = notice_day + term.days
-    day = _first(range(notice_day, HORIZON), lambda d: ends < d <= notice_day + cure.days)
+    day = _first_after(ends, notice_day + cure.days)
     if day is None:
         return None
     return _note("scenario-cure", "check", "Non-payment ends the contract before the cure period",
@@ -208,8 +201,8 @@ def _terminated_inside_cure(pay, term, cure):
 
 
 def _exit_inside_lockin(lock, exit_):
-    day = _first(range(1, HORIZON), lambda d: d + exit_.days < lock.days)
-    if day is None:
+    day = 1  # Later notice can only move the exit further out.
+    if day + exit_.days >= lock.days:
         return None
     return _note("scenario-lockin", "risk", "The notice exit undoes the lock-in",
                  f"{_up(lock.where)} sets a lock-in or minimum term of {lock.label}, but {exit_.where} "

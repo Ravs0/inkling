@@ -13,6 +13,7 @@ from PySide6.QtGui import QDesktopServices, QAction, QColor, QCursor, QGuiApplic
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
 from . import features
+from .voice import local_command
 from . import winio as win
 from .config import DATA, Config
 from .creature import Note, Octopus
@@ -460,9 +461,17 @@ class Inkling(QObject):
             if data:
                 self.octo.set_mood("focused", 10)
                 self.note.say([("I’m listening…", "")], "Go ahead.", "info", 6)
+            elif getattr(self, "_ptt_only", False) and self.listener and not self.cfg.listen:
+                self.listener.stop()
+                self.listener = None
+                self.octo.listening = self._ptt_only = False
         elif kind == "command":
             log.info("voice command heard")
-            self.talk_to(data, "said aloud")
+            result = local_command(data)
+            if result:
+                self.on_reply(result)
+            else:
+                self.talk_to(data, "said aloud")
 
     # ------------------------------------------------------------ the companion: chat, voice, study, mood
     def on_speaking(self, on):
@@ -476,10 +485,11 @@ class Inkling(QObject):
         if not self.listener:
             from .listen import Listener
             try:
-                self.listener = Listener(self.legal, lambda k, d: self.bridge.ev.emit("heard", (k, d)), me_name=lambda: self.cfg.me, deals=False)
+                self.listener = Listener(self.legal, lambda k, d: self.bridge.ev.emit("heard", (k, d)), me_name=lambda: self.cfg.me, deals=False, wake=False)
                 self.listener.start()
-                self._ptt_only = True
+                self.octo.listening = self._ptt_only = True
             except Exception as e:
+                self.listener = None
                 log.info("microphone unavailable: %s", e)
                 self.note.say([("I can’t reach the microphone.", "")], "Type to me in my notebook instead (click me → Chat).", "risk", 6)
                 return
@@ -510,10 +520,6 @@ class Inkling(QObject):
             if self.cfg.speak:
                 self.voice.say(say)
         self.save_soon()
-        if getattr(self, "_ptt_only", False) and self.listener and not self.cfg.listen:
-            self.listener.stop()
-            self.listener = None
-            self._ptt_only = False
         act, args = r.get("action", "none"), r.get("args") or {}
         log.info("companion action: %s", act)
         try:

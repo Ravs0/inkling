@@ -43,6 +43,7 @@ COPY desktop/inkling /app/desktop/inkling
 COPY desktop/tools/tidy_document.py /app/desktop/tools/tidy_document.py
 COPY server/inkling_server.py server/admin.py /app/server/
 COPY cloud/app.py cloud/entrypoint.sh /app/cloud/
+COPY web/assets /app/web/assets
 COPY cloud/static /app/cloud/static
 COPY --from=model /build/inkling/models/gec-t5-small /app/desktop/inkling/models/gec-t5-small
 RUN chmod +x /app/cloud/entrypoint.sh \

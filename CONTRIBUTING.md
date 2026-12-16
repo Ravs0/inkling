@@ -37,13 +37,17 @@ py -3.12 -m venv .venv
 
 ## Check the browser experience
 
-[Build the extension](extension/README.md#build-the-files) after every change to the popup or standalone editor. The build extracts rules from the editor and bundles the local Word export library. Edit source files, not the generated folder.
+[Build the extension](extension/README.md#build-the-files) after every change to the popup or standalone editor. The build copies the shared scripts and styles from `web/assets` and bundles the local Word export library. Edit source files, not the generated folder.
 
 With Node.js 22 or newer, run `node --test extension/handoff.test.js` for simulated selection and draft handoff. For the second check, install Google Chrome and run these commands from the repository root.
 
 ```sh
 npm install --no-save --package-lock=false playwright
+node --test web/tests/rules.test.js extension/handoff.test.js
+npx playwright install chromium
+node --test extension/installed.test.js
 node extension/test.js
+node web/tests/drafts.test.js
 ```
 
 The Chrome test opens local pages. To verify real browser permissions, load the extension, select a fictional clause on a normal webpage and check that **New draft** opens the selected text. Verify that copying a revision leaves the webpage unchanged.
