@@ -787,6 +787,8 @@ rule('grammar', 'modal-s', /\b(shall|will|may|must|can|should|would|could|might)
   return m;
 }, 'After “shall”, “may” and the like, the verb takes its plain form');
 rule('grammar', 'i-cap', /(?<![\w(’'.-])i(?=\s|[’'](?:m|ve|ll|d)\b)/g, 'I', '“I” is always a capital');
+rule('typography', 'nonhy', /\b([Nn]on|NON)-\s+(?=[A-Za-z])/g, '$1-', 'No space after the hyphen', true);
+rule('grammar', 'byelaws', /\bbye\s+laws\b/gi, m => matchCase(m, 'bye-laws'), '“bye-laws”');
 rule('grammar', 'afees', /\b([Aa]) fees\b/g, '$1 fee', '“a fee” (one fee)');
 rule('grammar', 'back', /\b(refund(?:ed|s)?|return(?:ed|s)?|revert(?:ed|s)?|repa(?:y|id|ys))\s+back\b/gi, (m, g) => g[0], '“back” repeats the verb');
 rule('grammar', 'ifany', /([a-z)])\s+if any(?=[.;)]|,|$)/g, '$1, if any', 'Commas around “if any”');
@@ -888,8 +890,11 @@ rule('drafting', 'splice', /,\s+(?=(?:the|each|either|neither)\s+([A-Za-z]+)\s+(
   if (!/\b(?:shall|will|must|may)\b/i.test(before) || /^\s*(?:\d+[.)]?\s*)?(?:if|where|when|unless|provided|subject|in case|in the event|notwithstanding|on|upon|after|before|until|once)\b/i.test(before) || /\b(?:and|or|but)\s*$/i.test(before)) return m;
   return '; ';
 }, 'Two complete clauses: join them with a semicolon');
+rule('drafting', 'hereto', /\b(parties|party|Parties|Party)\s+here\s+to\b/g, '$1 hereto', '“hereto” is one word');
+rule('drafting', 'agreesthat', /\b(?:hereby\s+)?(?:agrees|undertakes|covenants)\s+that\s+(?:he|she|it|they)\s+(?:will|shall)\b/gi, (m, g, off, whole) => partyBefore(whole, off) ? 'shall' : m, 'Use “shall” for a party’s obligation');
+rule('drafting', 'saidx', /\b(and|that|which|then|where|if|of|to|in|by|for|with|from|on|at|such) said (?=(?:appraisal|article|part|amount|premises|property|agreement|deed|clause|period|sum|party|notice|payment|land|flat|goods|vehicle|loan|deposit|shares?|documents?|order|account|employee|employer|salary|services?)\b)/g, '$1 the ', '“Said” as an adjective is archaic; “the” is enough');
 rule('drafting', 'bothparties', /\bboth\s+the\s+(parties)\b/gi, (m, g) => 'both ' + g[0], '“both parties”');
-rule('drafting', 'thisday', /\b(?:on\s+)?this\s+(\d{1,2})(?:st|nd|rd|th)?\s+day\s+of\s+(January|February|March|April|May|June|July|August|September|October|November|December),?\s+(\d{4})\b/gi, (m, g) => `on ${+g[0]} ${g[1]} ${g[2]}`, 'Date: “on 10 July 2026”');
+rule('drafting', 'thisday', /\b(?:(on|from|of|until|till|before|after|by|dated|w\.e\.f\.|with effect from)\s+)?(?:this|the)\s+(\d{1,2})(?:st|nd|rd|th)?\s+day\s+of\s+(January|February|March|April|May|June|July|August|September|October|November|December),?\s+(\d{4})\b/gi, (m, g) => `${g[0] || 'on'} ${+g[1]} ${g[2]} ${g[3]}`, 'Date: “on 1 August 2026”');
 rule('drafting', 'periodof', /\b(for|of) a (period|term) (?=\d{1,3}\s+(?:days?|weeks?|months?|years?)\b)/gi, (m, g) => `${g[0]} a ${g[1]} of `, '“a period of 11 months”');
 rule('drafting', 'present', /\bthis present (agreement|deed|lease)\b/gi, (m, g) => 'this ' + g[0], '“this Agreement”; “present” adds nothing');
 rule('drafting', 'onthisdate', /\bon this (?=\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4}\b|\d{1,2}(?:st|nd|rd|th)?\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\b)/g, 'on ', '“on 1 April 2026”, not “on this 1 April 2026”');
@@ -898,8 +903,10 @@ rule('drafting', 'exclcourts', /\bsubject to the jurisdiction of (?:the\s+)?cour
 
 // plain English
 rule('plain', 'wef', /\bw\.\s?e\.\s?f\.?(?=\s)/gi, 'with effect from', 'Write “w.e.f.” out');
-const PLAIN = [['in the event that','if'],['prior to','before'],['subsequent to','after'],['in order to','to'],['at this point in time','now'],['for the duration of','during'],['shall have the right to','may'],['shall be entitled to','may'],['with effect from','from'],['in lieu of','instead of'],['by virtue of','under']];
-for (const [a, b] of PLAIN) rule('plain', 'pl-' + b, new RegExp('\\b' + a + '\\b', 'gi'), m => matchCase(m, b), `Plain English: “${b}”`);
+const PLAIN = [['in the event that','if'],['prior to','before'],['subsequent to','after'],['in order to','to'],['at this point in time','now'],['for the duration of','during'],['with effect from','from'],['in lieu of','instead of'],['by virtue of','under']];
+for (const [a, b] of PLAIN) rule('plain', 'pl-' + b, new RegExp('\\b' + a + '\\b' + (a === 'in lieu of' ? '(?!\\s+(?:of\\s+)?notice\\b)' : ''), 'gi'), m => matchCase(m, b), `Plain English: “${b}”`);
+// "shall be entitled to terminate" -> "may terminate", but not "shall be entitled to eighteen days' leave"
+rule('plain', 'pl-may', /\bshall\s+(?:have\s+the\s+right|be\s+entitled)\s+to\s+(?=([a-z0-9]+)\b)/gi, (m, g) => /^(?:a|an|the|any|all|its|his|her|their|our|such|this|that|these|those|no|each|every|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|sixty|ninety|\d+|interest|leave|notice|payment|compensation|relief|possession|credit|damages|costs|benefits?|bonus|salary|remuneration|reimbursement|refund|[a-z]+(?:tion|ment|ance|ence|ity|ness|ship|age)|[a-z]*[^s]s)$/.test(g[0]) ? m : matchCase(m.slice(0, 1), 'may') + ' ', 'Plain English: “may”');
 
 // numbers
 const UNIT = '(business days?|working days?|calendar days?|days?|weeks?|months?|years?|hours?|minutes?)';
@@ -977,6 +984,11 @@ function buildTerms() {
   for (const m of full.matchAll(/[“"]([A-Z][A-Za-z0-9&\-]*(?:\s+[A-Z][A-Za-z0-9&\-]*){0,4})[”"]/g)) set.add(m[1]);
   const first = blocks().find(b => textOf(b).trim());
   if (first && /\bagreement\b/i.test(textOf(first)) || /\bthis Agreement\b/.test(full)) set.add('Agreement');
+  state.undefinedTerms = [];
+  for (const R of ROLE_SET) {
+    const C = R[0].toUpperCase() + R.slice(1); if (set.has(C) || /s$/.test(R)) continue;
+    if ((full.match(new RegExp('\\bthe ' + C + '\\b', 'g')) || []).length >= 3) { set.add(C); state.undefinedTerms.push(C); }
+  }
   const terms = [...set].filter(t => t.length > 2);
   // Whole-document context (brain.py's context="contract"): inside an agreement, a short sentence such as
   // "The buyer must pay." is contract language even though it carries few legal words of its own.
@@ -986,12 +998,12 @@ function buildTerms() {
   if (key === state.termKey) return;
   state.termKey = key; state.terms = terms;
   const DET = '(this|the|such|each|either|both|other|neither|these|those|that)';
-  state.termRules = terms.flatMap(T => [termRule(T, DET)].concat(ROLE_SET.has(T.toLowerCase()) ? [bareRoleRule(T)] : []));
+  state.termRules = terms.flatMap(T => [termRule(T, DET)].concat(ROLE_SET.has(T.toLowerCase()) && !state.undefinedTerms.includes(T) ? [bareRoleRule(T)] : []));
 }
 function bareRoleRule(T) {
-  const P = plural(T), forms = [T, P].map(x => reEsc(x.toLowerCase())).join('|');
+  const P = plural(T), forms = reEsc(T.toLowerCase());  // singular only: "current employees" is generic
   const re = new RegExp('(?<!\\b(?:a|an|bare|as|any|every|no|group|holding|parent|other|another|third|private|public|limited|sub|co)[\\s-])(?<![“"‘\'\\w-])(' + forms + ')\\b(?![”"’\'-])', 'g');
-  return { group: 'terms', id: 'term-' + T, re, why: `“${T}” is a defined term`, quiet: false, rep: (m, g) => g[0] === T.toLowerCase() ? T : P };
+  return { group: 'terms', id: 'term-' + T, re, why: `“${T}” is a defined term`, quiet: false, rep: () => T };
 }
 function termRule(T, DET) {
   {
@@ -1004,7 +1016,7 @@ function termRule(T, DET) {
 }
 
 /* ---------- structure ---------- */
-const MARKER = /^\s*(?:(\d{1,2}(?:\.\d{1,2})+)\.?\s+|(\d{1,2})[.)]\s+|\(([a-z]{1,4})\)\s+|([a-z])[.)]\s+|([A-Z])\.\s+(?=[A-Z])|[•\-–*·]\s+)/;
+const MARKER = /^\s*(?:(\d{1,2}(?:\.\d{1,2})+)\.?\s+|(\d{1,2})[.)]\s+|\(([a-z]{1,4})\)\s+|([a-z])[.)]\s+|([A-Z])\.\s+(?=[A-Z])|\((\d{1,2})\)\s+(?=[A-Z])|[•\-–*·]\s+)/;
 const HEAD_RE = /^(definitions?|definitions and interpretation|interpretation|recitals?|background|term|duration|scope( of (work|services))?|services|deliverables|payment( terms)?|fees|fees and payment|consideration|price|rent|deposit|security deposit|confidentiality|termination|term and termination|indemnit(y|ies)|limitation of liability|liability|force majeure|governing law|governing law and jurisdiction|jurisdiction|dispute resolution|arbitration|notices?|miscellaneous|general( provisions)?|assignment|severability|entire agreement|amendments?|amendment and waiver|waiver|representations( and warranties)?|warranties|intellectual property( rights)?|non[- ]?solicitation|non[- ]?compete|non[- ]?competition|obligations( of (the )?[a-z ]+)?|maintenance|insurance|taxes|stamp duty|counterparts|data protection|compliance|audit|delivery|acceptance|warranty|effective date|exclusivity|sub-?contracting|relationship of( the)? parties|survival|costs|publicity|anti-?bribery|schedule \d+)(\s+(and|&)\s+[a-z ]{2,30})?\s*:?$/i;
 function looksTitle(t) { return t.length <= 90 && !/[.;:,]$/.test(t) && t.split(/\s+/).length <= 10 && /\b(agreement|contract|deed|lease|memorandum|mou|undertaking|indenture|licen[cs]e|bond|letter|power of attorney|terms|policy|declaration|affidavit|will|nda)\b/i.test(t); }
 function looksHeading(t, seenHeading) {
@@ -1118,7 +1130,7 @@ function processBlock(b, mode, finish) {
   if (state.on.structure && b.dataset.kind !== 'sig' && !b.dataset.set) {
     const mk = pre.match(MARKER);
     if (mk && !(typing && /^\s*\d+\.?\s*$/.test(pre) && false)) {
-      const set = mk[1] ? (mk[1].split('.').length >= 3 ? 's' : 'c') : mk[2] ? 'h' : mk[5] ? 'r' : 's';
+      const set = mk[1] ? (mk[1].split('.').length >= 3 ? 's' : 'c') : mk[2] ? 'h' : mk[5] ? 'r' : mk[6] ? 'c' : 's';
       b.dataset.set = set; pre = pre.slice(mk[0].length);
       fixes.push({ ruleId: 'marker', group: 'structure', before: mk[0].trim(), after: 'automatic numbering', why: 'Numbering is handled for you and stays in order as clauses move', key: 'marker|' + b.dataset.id, noUndo: true });
     }
@@ -1539,6 +1551,10 @@ function analyse(fromServer) {
   if (/arbitrat/i.test(full) && !/\bseat\b/i.test(full)) {
     const b = bl.find(x => /arbitrat/i.test(textOf(x)));
     if (b) { const m = textOf(b).match(/[^.]*arbitrat[^.]*\.?/i); flags.push({ id: 'seat:' + b.dataset.id, rule: 'seat', sev: 'risk', title: 'No seat of arbitration', detail: 'Name the seat. It decides which court supervises the arbitration and hears challenges (BGS SGS Soma v. NHPC, 2019). A “venue” alone is not enough.', blockId: b.dataset.id, match: m ? m[0].trim() : null, fix: { type: 'append', text: 'The seat of arbitration shall be [City] and the language of arbitration shall be English.' } }); }
+  }
+  for (const T of state.undefinedTerms || []) {
+    const b = bl.find(x => new RegExp('\\bthe ' + T + '\\b').test(textOf(x)));
+    if (b) flags.push({ id: 'undef-' + T + ':' + b.dataset.id, rule: 'undef', sev: 'check', title: `“${T}” is never defined`, detail: `The contract relies on “the ${T}” but never says who that is. Define it where the party is named, for example: [name], resident of [address] (the “${T}”).`, blockId: b.dataset.id, match: 'the ' + T, fix: null });
   }
   if (/\b(lease|lessee|lessor|leave and licen[cs]e|tenan(t|cy))\b/i.test(full)) {
     for (const b of bl) { const t = textOf(b); if (!/\b(term|period|tenure|lease)\b/i.test(t)) continue;

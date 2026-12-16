@@ -23,6 +23,16 @@ const CASES = {
       'acknowledges that Licensor has allowed Licensee to use', 'neighbouring premises', 'previous consent of the Licensor in writing'],
     not: ['hereinafter', 'referredhereto', 'Licenser', 'in words rupees', 'this present agreement', 'this 10th day', 'the licensee', 'the licensor'],
   },
+  // Andhra Pradesh Law Department employment template (startupindia.gov.in), blanks filled with dummy details.
+  'ap-govt-employment.txt': {
+    has: ['THIS AGREEMENT made on 1 August 2026', 'for a period of three (3) years from 1 August 2026', 'parties hereto hereby agree',
+      'The Employee shall at all times faithfully', 'the Employee shall perform the following duties', 'INR 75,000 (Indian Rupees Seventy-Five Thousand only)',
+      'The Employee shall be entitled to vacations in the amount of eighteen (18) days', 'the appraisal will be reviewed', 'two weeks’ written notice',
+      'payment in lieu of notice', 'The Employee shall return any property', 'NON-COMPETITION', 'any current employees of the Employer', 'bye-laws',
+      'if any article or part thereof of this Agreement is held to be unenforceable or invalid, the article'],
+    not: ['may vacations', '(1) It is', '(2) It is', 'instead of notice', 'agrees that he will', 'said appraisal', 'here to hereby', '1st day of August', 'current Employees'],
+    flags: ['“Employee” is never defined'],
+  },
   'service.txt': {
     has: ['Companies Act, 2013', 'on 15 June 2026 between', 'Mumbai (the “Company”) and', 'aged 34 years', 'The Consultant shall provide', 'to the Company in accordance with the scope',
       'The Company shall pay the Consultant a fee of INR 1,20,000', 'The Consultant shall submit the invoice by the 3rd day of each month', 'within fifteen (15) days',
@@ -45,12 +55,13 @@ const CASES = {
     await p.waitForTimeout(3000);
     await p.locator('summary', { hasText: 'Rules' }).click(); await p.getByText('Tidy the whole document now').click(); await p.waitForTimeout(3000);
     const out = await p.evaluate(() => document.querySelector('[contenteditable="true"]').innerText);
-    const miss = want.has.filter(s => !out.includes(s)), wrong = want.not.filter(s => out.includes(s));
+    const titles = await p.evaluate(() => state.flags.map(f => f.title));
+    const miss = want.has.filter(s => !out.includes(s)).concat((want.flags || []).filter(t => !titles.includes(t)).map(t => 'flag: ' + t)), wrong = want.not.filter(s => out.includes(s));
     for (const s of miss) console.log(`FAIL  ${file}: missing  «${s}»`);
     for (const s of wrong) console.log(`FAIL  ${file}: still has «${s}»`);
     for (const e of errs) console.log(`FAIL  ${file}: page error ${e}`);
     bad += miss.length + wrong.length + errs.length;
-    console.log(`${miss.length + wrong.length + errs.length ? 'FAIL' : 'PASS'}  ${file}  (${want.has.length + want.not.length} checks)`);
+    console.log(`${miss.length + wrong.length + errs.length ? 'FAIL' : 'PASS'}  ${file}  (${want.has.length + want.not.length + (want.flags || []).length} checks)`);
     await p.close();
   }
   await b.close(); process.exit(bad ? 1 : 0);
