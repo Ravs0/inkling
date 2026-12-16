@@ -15,39 +15,41 @@ from . import features
 from .engine import GROUPS
 
 QSS = """
-QWidget#panel { background: #F5F1E6; }
-QLabel, QCheckBox { color: #1E2232; font-family: 'Segoe UI'; font-size: 10pt; }
-QLabel#title { font-family: 'Ink Free', 'Segoe Print'; font-size: 22pt; }
-QLabel#status { color: #6A6253; }
-QLabel.hint, QLabel#hint { color: #6A6253; font-size: 9pt; }
-QTabWidget::pane { border: 1px solid #D8CFBC; border-radius: 6px; background: #FBF8F1; top: -1px; }
-QTabBar::tab { background: transparent; padding: 6px 14px; color: #7A715F; font-family: 'Ink Free', 'Segoe Print'; font-size: 13pt; border: 0; }
-QTabBar::tab:selected { color: #1E2232; border-bottom: 2px solid #1E2232; }
-QPushButton { background: #FBF8F1; border: 1px solid #3A3D4E; border-radius: 4px; padding: 5px 12px; color: #1E2232; font-family: 'Segoe UI'; }
-QPushButton:hover { background: #EEE6D4; }
+QWidget#panel { background: #EDF3F0; }
+QLabel, QCheckBox { color: #173637; font-family: 'Segoe UI'; font-size: 10pt; }
+QLabel#title { font-family: 'Georgia'; font-size: 20pt; font-weight: bold; }
+QLabel#status { color: #4A6460; }
+QLabel.hint, QLabel#hint { color: #4A6460; font-size: 9pt; }
+QTabWidget::pane { border: 1px solid #CFDEDA; border-radius: 6px; background: #FFFFFF; top: -1px; }
+QTabBar::tab { background: transparent; padding: 10px 12px; color: #4A6460; font-family: 'Segoe UI'; font-size: 10pt; font-weight: 600; border: 0; }
+QTabBar::tab:selected { color: #173637; border-bottom: 3px solid #086C61; }
+QPushButton { background: #FFFFFF; border: 1px solid #BECFCB; border-radius: 7px; padding: 7px 12px; color: #173637; font-family: 'Segoe UI'; }
+QPushButton:hover { background: #E4F3EF; }
 QPushButton:disabled { color: #A79F8E; border-color: #CFC6B2; }
-QPushButton#primary { background: #1E2232; color: #FBF8F1; border-color: #1E2232; }
-QPushButton#primary:hover { background: #343A52; }
-QPushButton#link { border: 0; background: transparent; color: #7A3B22; padding: 0; text-align: left; }
+QPushButton#primary { background: #086C61; color: #FFFFFF; border-color: #173637; }
+QPushButton#primary:hover { background: #07564E; }
+QPushButton#link { border: 0; background: transparent; color: #086C61; padding: 0; text-align: left; }
 QPushButton#link:hover { text-decoration: underline; }
-QTextEdit, QLineEdit, QComboBox { background: #FFFDF8; border: 1px solid #D8CFBC; border-radius: 4px; color: #1E2232; padding: 4px; }
+QTextEdit, QLineEdit, QComboBox { background: #FAFCFB; border: 1px solid #CFDEDA; border-radius: 4px; color: #173637; padding: 4px; }
+QTextEdit:focus, QLineEdit:focus, QComboBox:focus, QPushButton:focus { border: 1px solid #0C8577; }
 QTextEdit { font-family: 'Cambria', 'Georgia'; font-size: 11pt; }
 QListWidget { background: transparent; border: 0; }
-QListWidget::item { border-bottom: 1px dashed #D8CFBC; }
+QListWidget::item { border-bottom: 1px dashed #CFDEDA; }
 QListWidget::item:selected { background: transparent; }
-QScrollArea { border: 0; background: #FBF8F1; }
-QWidget#sheet { background: #FBF8F1; }
+QScrollArea { border: 0; background: #FFFFFF; }
+QWidget#sheet { background: #FFFFFF; }
 QLabel { background: transparent; }
 QScrollBar:vertical { background: transparent; width: 9px; margin: 2px; }
-QScrollBar::handle:vertical { background: #D3C9B4; border-radius: 3px; min-height: 28px; }
+QScrollBar::handle:vertical { background: #BACDC6; border-radius: 3px; min-height: 28px; }
 QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page { height: 0; background: none; }
 QScrollBar:horizontal { height: 0; }
-QCheckBox::indicator { width: 13px; height: 13px; border: 1.5px solid #1E2232; border-radius: 3px; background: #FFFDF8; }
-QCheckBox::indicator:checked { background: #1E2232; border: 1.5px solid #1E2232; }
+QCheckBox::indicator { width: 13px; height: 13px; border: 1.5px solid #173637; border-radius: 3px; background: #FAFCFB; }
+QCheckBox::indicator:checked { background: #173637; border: 1.5px solid #173637; }
 """
 
 
 class Panel(QWidget):
+    workspace_requested = Signal()
     paste_requested = Signal(str)
     settings_changed = Signal()
     forget_requested = Signal()
@@ -71,14 +73,14 @@ class Panel(QWidget):
         if fusion:
             self.setStyle(fusion)
         pal = QPalette()
-        for role, col in ((QPalette.Window, "#F5F1E6"), (QPalette.Base, "#FFFDF8"), (QPalette.AlternateBase, "#FBF8F1"),
-                          (QPalette.WindowText, "#1E2232"), (QPalette.Text, "#1E2232"), (QPalette.Button, "#FBF8F1"),
-                          (QPalette.ButtonText, "#1E2232"), (QPalette.Highlight, "#1E2232"), (QPalette.HighlightedText, "#FBF8F1"),
+        for role, col in ((QPalette.Window, "#EDF3F0"), (QPalette.Base, "#FAFCFB"), (QPalette.AlternateBase, "#FFFFFF"),
+                          (QPalette.WindowText, "#173637"), (QPalette.Text, "#173637"), (QPalette.Button, "#FFFFFF"),
+                          (QPalette.ButtonText, "#173637"), (QPalette.Highlight, "#173637"), (QPalette.HighlightedText, "#FFFFFF"),
                           (QPalette.PlaceholderText, "#8A8170")):
             pal.setColor(role, QColor(col))
         self.setPalette(pal)
         self.setStyleSheet(QSS)
-        self.resize(430, 560)
+        self.resize(510, 640)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(16, 12, 16, 14)
         lay.setSpacing(8)
@@ -90,6 +92,12 @@ class Panel(QWidget):
         self.status = QLabel()
         self.status.setObjectName("status")
         head.addWidget(self.status)
+        workspace = QPushButton("Workspace")
+        workspace.setToolTip("Open your local drafts in the browser")
+        workspace.setObjectName("primary")
+        workspace.clicked.connect(lambda: self.workspace_requested.emit())
+        head.addSpacing(10)
+        head.addWidget(workspace)
         lay.addLayout(head)
         self.tabs = QTabWidget()
         lay.addWidget(self.tabs, 1)
@@ -227,15 +235,15 @@ class Panel(QWidget):
             parts.append("<p style='margin:6px 0 2px'><b>To check</b></p>")
             for f in flags:
                 lab, col = sev[f["sev"]]
-                quote = f" <i style='color:#6A6253'>“{html.escape(f['match'][:90])}”</i>" if f.get("match") else ""
+                quote = f" <i style='color:#4A6460'>“{html.escape(f['match'][:90])}”</i>" if f.get("match") else ""
                 parts.append(f"<p style='margin:4px 0'><b style='color:{col}'>{lab}: {html.escape(f['title'])}</b>{quote}<br>"
                              f"<span style='color:#4A4436'>{html.escape(f['detail'])}</span></p>")
         if fixes:
             parts.append("<p style='margin:10px 0 2px'><b>Fixed</b></p>")
             for x in fixes[:80]:
                 parts.append(f"<p style='margin:2px 0'><span style='color:#8A8170;text-decoration:line-through'>{html.escape(x.before)}</span>"
-                             f" &rarr; <b>{html.escape(x.after)}</b> <span style='color:#6A6253'>· {html.escape(x.why)}</span></p>")
-        self.rev_notes.setText("".join(parts) or "<p style='color:#6A6253'>Nothing to change. Nice.</p>")
+                             f" &rarr; <b>{html.escape(x.after)}</b> <span style='color:#4A6460'>· {html.escape(x.why)}</span></p>")
+        self.rev_notes.setText("".join(parts) or "<p style='color:#4A6460'>Nothing to change. Nice.</p>")
         self.tabs.setCurrentIndex(1)
 
     # ------------------------------------------------------------ chat with Inkling
@@ -247,10 +255,10 @@ class Panel(QWidget):
         v.setContentsMargins(10, 10, 10, 10)
         self.chat_log = QTextBrowser()
         self.chat_log.setOpenExternalLinks(False)
-        self.chat_log.setStyleSheet("QTextBrowser { background: #FFFDF8; border: 1px solid #D8CFBC; border-radius: 6px; padding: 6px; font-size: 10.5pt; }")
+        self.chat_log.setStyleSheet("QTextBrowser { background: #FAFCFB; border: 1px solid #CFDEDA; border-radius: 6px; padding: 6px; font-size: 10.5pt; }")
         how = ("Talk to me: type here, press <b>Ctrl+Alt+K</b> and speak, or just say <b>“Inkling, …”</b> while I’m listening. "
                if features.voice() else "Talk to me: type here. ")
-        self.chat_log.setHtml("<p style='color:#6A6253'>" + how + "Ask me to start a focus session, quiz you on contract law, "
+        self.chat_log.setHtml("<p style='color:#4A6460'>" + how + "Ask me to start a focus session, quiz you on contract law, "
                               "format your document, read your stars, or just chat. (Needs your licence key.)</p>")
         v.addWidget(self.chat_log, 1)
         row = QHBoxLayout()
@@ -274,7 +282,7 @@ class Panel(QWidget):
     def chat_add(self, who, text):
         if not who:  # internal prompts (timers, webcam) aren't shown as if you'd typed them
             return
-        col = "#7A3B22" if who == "Inkling" else "#1E2232"
+        col = "#086C61" if who == "Inkling" else "#173637"
         self.chat_log.append(f"<p style='margin:6px 0'><b style='color:{col}'>{html.escape(who)}:</b> {html.escape(text)}</p>")
 
     # ------------------------------------------------------------ conversation → contract

@@ -2,6 +2,12 @@
 
 A small pen-and-ink octopus that swims around your Windows screen and tidies contract text as you type in Word, Outlook, Notepad, WordPad, and Google Docs or Word in a browser. Other apps (chats, personal email) are left alone unless you switch on *in every app* in Settings.
 
+[User guide](../docs/guide.md#use-the-windows-companion) · [Privacy](../docs/privacy.md) · [Help](../SUPPORT.md)
+
+## Get the Windows app
+
+Check [GitHub Releases](https://github.com/Ravs0/inkling/releases) for a versioned Windows installer. If no installer is listed, try the [browser demo](https://ravs0-inkling.static.hf.space/) or use the source instructions below. A GitHub source archive does not contain the installer.
+
 ## For customers
 
 Run **Inkling-Setup.exe** (per-user install, no admin rights). Nothing else to install: no Python, no Claude account.
@@ -31,7 +37,25 @@ webcam check-in, which would about double the download; Settings says so, and th
   (LGPL, shipped as separate replaceable files, which the LGPL allows in closed-source products). PDF work uses
   pdfium; PyMuPDF (AGPL) is no longer used.
 
-## Start it (from source, for development)
+## Start from source
+
+Use Windows with Python 3.12, Rust 1.90 or later and the Visual C++ build tools. Run in PowerShell from the repository root. The full model download requires network access.
+
+```powershell
+py -3.12 extension/build.py
+cd desktop
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt pytest==8.3.4
+.venv\Scripts\python.exe -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+.venv\Scripts\python.exe -m pip install transformers==4.57.1 huggingface_hub==0.36.0
+.venv\Scripts\python.exe tools/fetch_gec_model.py
+.venv\Scripts\python.exe -m pytest -q tests
+.venv\Scripts\python.exe Inkling.pyw
+```
+
+Click the octopus and select **Workspace** for local drafts. The browser workspace and Word have separate documents.
+
+## Start an installed copy
 
 Inkling starts by itself when you sign in to Windows (it keeps a shortcut in your Startup folder; untick *Start Inkling when I sign in to Windows* in its settings to stop that). To start it by hand, use the **Inkling** shortcut on the Desktop or in the Start menu. The octopus appears and an ink icon sits in the system tray.
 

@@ -4,6 +4,7 @@
 # Voice (faster-whisper speech recognition, the microphone) and the webcam check-in are left out unless the
 # environment variable INKLING_VOICE=1 is set (build.ps1 -Voice); they would roughly double the download. The app
 # hides those features when the modules are absent (inkling/features.py).
+import runpy
 import importlib.util
 import json
 import os
@@ -29,7 +30,10 @@ if not server.startswith("https://"):
 need(os.path.join(MODEL, "model.bin"), "the neural grammar model (tools/fetch_gec_model.py)")
 need(os.path.join(MODEL, "spiece.model"), "the neural grammar model's tokenizer")
 
-datas = [
+workspace = runpy.run_path(os.path.join(ROOT, "..", "extension", "build.py"))
+workspace["build"]()
+datas = [(str(workspace["OUT"] / name), "workspace") for name in ("index.html", "editor.js", "jszip.min.js")]
+datas += [
     (os.path.join(ROOT, "inkling", "knowledge"), os.path.join("inkling", "knowledge")),
     (os.path.join(ROOT, "inkling", "drafting_lessons.md"), "inkling"),
     (os.path.join(ROOT, "inkling", "service.json"), "inkling"),

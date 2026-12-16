@@ -19,3 +19,5 @@ desktop/build/licences-listing.txt
 desktop/build/self-test.log
 desktop/build/errors.log
 build/
+.venv/
+node_modules/

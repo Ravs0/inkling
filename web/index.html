@@ -237,13 +237,100 @@ time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
   #doc .fx{animation:none !important}
   #doc .fx{background:var(--fix-bg)}
 }
+#library{width:min(480px,94vw);max-height:82vh;margin:auto;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:var(--shadow);font:14px var(--f-ui)}
+#library::backdrop{background:rgba(10,25,36,.4)}
+#library form,#draftList>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#library p,#library small{display:block;color:var(--muted);margin:6px 0}
+#findDraft{font:inherit;color:inherit;background:var(--rail);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;margin:12px 0}
+#draftList>div{border-bottom:1px solid var(--line)}
+.draftOpen{background:none;border:0;text-align:left;flex:1;padding:12px 4px;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}
+.draftOpen:hover strong{color:var(--accent)}
+#forkDraft{margin-top:16px}
+.inky{display:block;width:100%;overflow:visible}
+.inky :is(.joyInk,.careInk,.sleepInk,.thinkInk,.sparkInk),
+[data-feeling]:not([data-feeling="idle"]) .smileInk,
+:is([data-feeling="sleepy"],[data-feeling="happy"]) .eyesInk{display:none}
+[data-feeling="happy"] :is(.joyInk,.sparkInk),[data-feeling="worried"] .careInk,
+[data-feeling="sleepy"] .sleepInk,[data-feeling="fixing"] .thinkInk{display:inline}
+@media(prefers-reduced-motion:no-preference){
+  .floatInk{transform-origin:56px 68px;animation:inkBreathe 3.6s ease-in-out infinite}
+  .eyesInk{transform-origin:56px 47px;animation:inkBlink 5s infinite}
+  [data-feeling="happy"] .floatInk{animation:inkCheer .55s ease-out}
+  [data-feeling="fixing"] .floatInk{animation:inkThink 1.6s ease-in-out infinite}
+  [data-feeling="sleepy"] .floatInk{animation-duration:5s}
+  @keyframes inkBreathe{50%{transform:translateY(-3px) rotate(-3deg)}}
+  @keyframes inkBlink{0%,92%,98%,100%{transform:scaleY(1)}95%{transform:scaleY(.07)}}
+  @keyframes inkCheer{40%{transform:translateY(-6px) rotate(9deg)}75%{transform:rotate(-6deg)}}
+  @keyframes inkThink{50%{transform:rotate(8deg)}}
+}
+body{margin:0;--f-ui:'Figtree',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+@media(prefers-color-scheme:light){:root{--desk:#edf1ef;--rail:#f7f9f8;--line:#dce4e0;--accent:#086c61;--ink:#192f32;--muted:#546964;--chip:#e8efec}}
+.bar{padding:13px 22px}
+.brand h1{font:700 26px/1.1 Georgia,serif;letter-spacing:-1px}
+.brand svg{background:#a6e9d7;border-radius:12px;padding:3px;--pen:#143940;width:40px;height:40px}
+.actions .btn{border-radius:8px;padding:9px 12px}
+.actions .btn:not(.primary):not(:hover){border-color:transparent}
+.actions #draftLibrary{background:var(--rail);border-color:var(--line)}
+.paper{border-radius:8px;box-shadow:0 2px 4px #15362c08,0 10px 34px #15362c0a}
+#metaTitle{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:52%}
+#companion{display:flex;gap:13px;align-items:center;min-height:114px;padding:14px 18px;background:linear-gradient(110deg,color-mix(in srgb,var(--crit) 13%,var(--paper)),var(--paper));border-bottom:1px solid var(--line)}
+#portrait{background:none;border:0;padding:0;flex:0 0 84px;cursor:pointer}
+#companionText{min-width:0;flex:1}
+#companionText header{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#feeling{font-size:15px;font-weight:650}
+#message{margin-top:5px;font-size:13px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere;max-height:6em;overflow:auto}
+#message .why{display:block}
+#message[data-tone="risk"] b{color:var(--risk)}
+#critter[hidden]{display:none}
+.tabs{background:var(--paper);padding:4px 10px 0}
+.tab[aria-selected="true"]{color:var(--accent);border-color:var(--accent)}
+.card{padding:15px;gap:8px;border-radius:12px;box-shadow:0 2px 4px #15362c05}
+.list{gap:10px}
+#library{border-radius:20px}
+.draftOpen strong{font:600 17px var(--f-doc)}
+.draftOpen small{font:12px var(--f-ui)}
+@media(min-width:1100px){.layout{grid-template-columns:minmax(0,1fr) 380px}}
+@media(min-width:901px) and (max-width:1240px){.paper{padding-inline:48px}.paper-meta{left:48px;right:48px}}
+@media(max-width:900px){
+ .bar{padding:12px 14px;gap:10px}
+ .stats{order:4}.stat{font-size:11px}
+ .actions{gap:3px}.actions .btn{padding:8px;font-size:12px}
+ .brand p{display:block;font-size:11px}
+ .brand h1{font-size:23px}
+ .menu-pop{position:fixed;left:5vw;top:12vh;width:90vw;max-height:76vh;overflow:auto}
+ #companion{min-height:86px;padding:8px 16px}
+ #portrait{flex-basis:66px}
+ #roam{display:none}
+ .desk{padding:12px 9px 28px}
+ .paper{padding-inline:19px}
+ .paper-meta{left:19px;right:19px}
+ #doc p[data-kind="t"]{font-size:1.08em}
+ .stats{width:100%;justify-content:space-between}
+}
+@media(max-width:900px){
+  .app[data-view="write"] .actions{display:contents}
+  .bar{gap:6px 10px}
+  .bar .brand{order:-3}
+  #exportBtn{order:-2}
+  .modes{width:100%;justify-content:center}
+  .bar .actions .btn{padding:8px 6px}
+  .bar .actions #exportBtn{padding:9px 12px}
+}
+@media(max-width:370px){.bar{gap:6px}.stat{padding:5px 6px}.bar .actions .btn{padding:7px 4px}}
 </style>
 
+<dialog id="library" aria-labelledby="libraryTitle">
+  <form method="dialog"><h2 id="libraryTitle">My drafts</h2><button class="btn small">Close</button></form>
+  <p>Saved in this browser. The first line names each draft.</p>
+  <input type="search" id="findDraft" placeholder="Search draft titles" aria-label="Search draft titles" autofocus>
+  <div id="draftList"></div>
+  <button class="btn primary" id="forkDraft">Duplicate current draft</button>
+</dialog>
 <div class="app">
   <header class="bar">
     <div class="brand">
       <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="var(--pen)" stroke-width="1.5" stroke-linecap="round"><path d="M12.5 18c-1.6-8.5 3.6-14 8.6-14s10.2 5.4 7.9 14"/><path d="M12.5 18c1.6 2.6 14.6 2.8 16.5 0"/><path d="M14.5 20c-3 4.6-6.6 5.5-9 10.5M17.5 21c-1 5.6-3.4 8.6-3.8 13M21.5 21.2c.4 5.4 1.8 9 4.2 12.6M25.5 20.2c2.2 4.4 5.4 6.8 9 7.8"/><path d="M23 7c3 1.4 4.6 4.4 4.6 8" stroke-width=".8" opacity=".55"/><path d="M24.5 9.5l-2.6 3.4M26 12l-2.6 3.2" stroke-width=".6" opacity=".5"/></g><g fill="var(--pen)"><path d="M14.6 15.4q1.6-.9 3.2 0q-1.6.9-3.2 0z"/><path d="M22.6 15.4q1.6-.9 3.2 0q-1.6.9-3.2 0z"/></g></svg>
-      <div><h1>Inkling</h1><p>Your contract tidies itself while you type</p></div>
+      <div><h1>Inkling</h1><p id="draftStatusLocal">Local workspace</p></div>
     </div>
     <nav class="modes" aria-label="What to do">
       <button data-view="write" aria-pressed="true">Write</button>
@@ -256,6 +343,7 @@ time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
       <button class="stat" data-t="check" data-open="checklist"><i></i><span id="sChk">0/0</span>&nbsp;clauses</button>
     </div>
     <div class="actions">
+      <button class="btn" id="draftLibrary">Drafts</button>
       <button class="btn" id="newBtn">New</button>
       <button class="btn" id="sampleBtn">Sample</button>
       <details class="menu" id="rulesMenu">
@@ -276,6 +364,31 @@ time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
     </section>
 
     <aside class="rail">
+      <section id="companion" data-feeling="idle" aria-label="Inkling companion">
+        <button id="portrait" title="Open my review notes" aria-label="Open Inkling’s review notes"><svg class="inky" viewBox="0 0 112 104" aria-hidden="true" fill="none" stroke="#103e42" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+  <g class="floatInk">
+    <path fill="#40b2a3" d="M33 58Q23 79 13 70C2 61 2 83 20 84Q30 85 37 77C19 102 48 100 53 78Q58 100 70 94Q77 91 71 78Q93 94 101 76Q103 68 95 73Q82 79 78 59Z"/>
+    <path fill="#83dfca" d="M26 55C14 16 43 8 56 8C85 8 94 31 85 56Q85 65 95 60C109 49 107 76 86 73Q81 73 75 69C94 86 74 94 65 78Q58 68 60 83C62 98 42 97 47 79Q48 71 42 78C29 95 17 82 33 69Q18 77 11 66Q6 54 15 60Q25 66 26 55Z"/>
+    <path d="M34 29Q38 20 48 18" stroke="#dcfff3" stroke-width="5"/>
+    <path d="M72 24l1 1m4 4 1 2" stroke="#3aab9d" stroke-width="4"/>
+    <g stroke="#de7968" stroke-width="4.5"><path d="M32 57h5m38 0h5"/></g>
+    <g class="eyesInk" fill="#143940" stroke="none">
+      <ellipse cx="41" cy="47" rx="5" ry="7"/><ellipse cx="71" cy="47" rx="5" ry="7"/>
+      <g fill="white"><circle cx="42" cy="44" r="1.7"/><circle cx="72" cy="44" r="1.7"/></g>
+    </g>
+    <path class="smileInk" d="M51 56q5 6 10 0"/>
+    <path class="joyInk" d="M34 49q7-12 14 0m16 0q7-12 14 0M49 55q7 17 14 0Z" fill="#164848"/>
+    <path class="careInk" d="M33 36q7 0 12-6m21 0q5 6 12 6M51 60q5-6 10 0"/>
+    <path class="sleepInk" d="M34 47q7 9 14 0m16 0q7 9 14 0m-23 9h2"/>
+    <g class="thinkInk"><path d="M34 34l11 3m20-4 10-3M52 58h7"/><circle cx="92" cy="29" r="2" fill="#fff"/><circle cx="101" cy="20" r="4" fill="#fff"/></g>
+    <path class="sparkInk" fill="#ffd686" d="M95 5l3 10 9 3-9 3-3 10-3-10-9-3 9-3Z"/>
+  </g>
+</svg>
+</button>
+        <div id="companionText"><header><span id="feeling">Ready to help</span><button class="link" id="roam" title="Switch between floating and docked">Roam</button></header>
+          <div id="message" role="status"></div>
+        </div>
+      </section>
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" id="tab-fixes" aria-selected="true" data-tab="fixes">Fixes <span class="n" id="nFix">0</span></button>
         <button class="tab" role="tab" id="tab-issues" aria-selected="false" data-tab="issues">To check <span class="n" id="nIss">0</span></button>
@@ -309,7 +422,7 @@ time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
           <p class="why" id="claudeOff" hidden>Claude features work when this page is open in Claude. The instant fixes, checks and clause library work everywhere.</p>
         </div>
       </div>
-      <div class="keys"><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> change clause level · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo a fix · Drag Inkling to keep it in one place; double-click it to let it roam again.</div>
+      <div class="keys"><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> change clause level · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo a fix.</div>
     </aside>
   </main>
 
@@ -1355,7 +1468,7 @@ function openTab(name) {
   for (const p of $$('.panel')) p.hidden = p.dataset.panel !== name;
 }
 $$('.tab').forEach(t => t.addEventListener('click', () => openTab(t.dataset.tab)));
-$$('[data-open]').forEach(t => t.addEventListener('click', () => { openTab(t.dataset.open); if (innerWidth < 900) $('.rail').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); }));
+$$('[data-open]').forEach(t => t.addEventListener('click', () => { openTab(t.dataset.open); if (innerWidth <= 900) $('.rail').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); }));
 
 $('#fixList').addEventListener('click', e => {
   const id = e.target.dataset.undo; if (!id) return;
@@ -1557,14 +1670,29 @@ function drawBody(R) {
   SPOTS.forEach(([sx, sy, a, r]) => pen([0, 1, 2].map(k => [sx * W + Math.cos(a + k * .9) * r, sy * Lf + Math.sin(a + k * .9) * r]), .65, PEN, R, .15, false, .42));
   pen([[21, 3], [27, 4.5], [31, 8]], 1, PEN, R, .3);
   pen([[21, 8], [26.5, 9], [29.5, 11.5]], .9, PEN, R, .3);
+}
+function drawExpression(R) {
+  const ink = PEN;
+  const smile = moodName === 'happy', worry = moodName === 'worried', busy = moodName === 'fixing';
+  g2.save(); g2.scale(1.2,1.2);
+  if (smile) {
+    for (const side of [-1,1]) {
+      g2.fillStyle = '#ee9383'; g2.beginPath(); g2.ellipse(side*14,6,3,1.7,0,0,TAU); g2.fill();
+      pen([[side*29,-57],[side*29,-46]],1.6,ink,R);
+      pen([[side*24,-51],[side*34,-51]],1.6,ink,R);
+    }
+  }
+  const mouth = worry ? [[-4,10],[0,5],[4,10]] : busy ? [[-3,9],[1,9],[4,7]] : [[-4,7],[0,smile ? 14 : 10],[4,7]];
+  pen(mouth,1.6,ink,R,.12);
+  g2.restore();
   // eyes: raised brow, lidded almond, horizontal slit pupil that stays level with the horizon
   const shut = (T > blinkAt && T < blinkAt + .14) || moodName === 'sleepy';
   let lx = lookX - px, ly = lookY - py; const ld = Math.hypot(lx, ly) || 1; lx /= ld; ly /= ld;
   const c = Math.cos(-theta), s = Math.sin(-theta), llx = c * lx - s * ly, lly = s * lx + c * ly;
   for (const side of [-1, 1]) {
-    const ex = 13 * side, ey = .5, lift = moodName === 'worried' ? -2 : 0;
+    const ex = 13 * side, ey = .5, lift = worry ? -4 : busy ? side * 2 : 0;
     pen([[ex - 7 * side, ey - 1.5], [ex - 2 * side, ey - 7 + lift], [ex + 4 * side, ey - 6.5 + lift * .3], [ex + 8 * side, ey - 1]], 1.2, ink, R, .35);
-    if (shut) { pen([[ex - 5, ey], [ex, ey + 1.2], [ex + 5, ey]], 1.4, PEN, R, .2); continue; }
+    if (shut || smile) { pen([[ex - 5, ey], [ex, ey + (smile ? -5 : 1.2)], [ex + 5, ey]], 1.4, PEN, R, .2); continue; }
     const top = [[ex - 5, ey + .4], [ex - 2, ey - 3], [ex + 2, ey - 3.2], [ex + 5, ey + .2]];
     const bot = [[ex - 5, ey + .4], [ex - 1.5, ey + 3], [ex + 2, ey + 2.8], [ex + 5, ey + .2]];
     g2.save(); smoothPath(top.concat(bot.slice().reverse().slice(1))); g2.closePath(); g2.fillStyle = EYEFILL; g2.fill(); g2.clip();
@@ -1572,6 +1700,7 @@ function drawBody(R) {
     for (let i = -6; i <= 6; i += 2) { g2.moveTo(ex + i - 2, ey + 4); g2.lineTo(ex + i + 2, ey - 4); }
     g2.stroke(); g2.globalAlpha = 1;
     g2.translate(ex + llx * 1.2, ey + lly * .7); g2.rotate(-theta);
+    g2.beginPath(); g2.arc(0,0,3,0,TAU); g2.fillStyle='#d8a35c'; g2.fill();
     g2.beginPath(); g2.moveTo(-3.2, 0); g2.quadraticCurveTo(0, -1.5, 3.2, 0); g2.quadraticCurveTo(0, 1.5, -3.2, 0); g2.fillStyle = PUPIL; g2.fill();
     g2.restore();
     pen(top, 1.45, PEN, R, .2); pen(bot, .8, PEN, R, .2, false, .67);
@@ -1591,6 +1720,7 @@ function render() {
   for (const a of ARMS) if (!a.front) drawArm(a, ox, oy, rng(seed * 31 + a.k), .62);
   g2.save(); g2.translate(OX, OY); g2.rotate(theta); drawBody(rng(seed)); g2.restore();
   for (const a of ARMS) if (a.front) drawArm(a, ox, oy, rng(seed * 31 + a.k), 1);
+  g2.save(); g2.translate(OX, OY); g2.rotate(theta); drawExpression(rng(seed + 37)); g2.restore();
   if (jet > .25) drawJet(ox, oy);
 }
 
@@ -1648,8 +1778,9 @@ function physics() {
   for (const a of ARMS) a.step(spread, rest ? .35 : 1, curl);
   if (T > blinkAt + .14) blinkAt = T + 2.5 + Math.random() * 3.5;
 }
-let acc = 0, lastTs = performance.now();
+let swimFrame, acc = 0, lastTs = performance.now();
 function loop(ts) {
+  if (crit.hidden) return;
   ts = ts || performance.now();
   acc += Math.min(.1, Math.max(0, (ts - lastTs) / 1000)); lastTs = ts;
   let n = 0; while (acc >= 1 / 30 && n < 4) { physics(); acc -= 1 / 30; n++; }
@@ -1657,10 +1788,47 @@ function loop(ts) {
   crit.classList.toggle('flip', px < innerWidth * .42);
   placeBubble();
   render();
-  requestAnimationFrame(loop);
+  if (!crit.hidden) swimFrame = requestAnimationFrame(loop);
 }
 addEventListener('pointermove', e => { mouse = [e.clientX, e.clientY]; }, { passive: true });
+const companion = $('#companion'), portrait = $('#portrait'), message = $('#message');
+const compactScreen = matchMedia('(max-width:900px)');
+let roaming = store.get('roam', Boolean(pinned)), messageTimer;
+function arrangeCompanion() {
+  const compact = compactScreen.matches;
+  const home = compact ? $('.layout') : $('.rail');
+  if (companion.parentElement !== home) home.prepend(companion);
+  const writing = $('.app').dataset.view === 'write';
+  const wasDocked = crit.hidden;
+  crit.hidden = writing && (compact || !roaming);
+  if (wasDocked && !crit.hidden) { cancelAnimationFrame(swimFrame); swimFrame = requestAnimationFrame(loop); }
+  portrait.hidden = !crit.hidden;
+  $('#roam').textContent = roaming ? 'Dock' : 'Roam';
+  $('#roam').setAttribute('aria-pressed', String(roaming));
+  if (!crit.hidden) {
+    lastTs = performance.now();
+    px = innerWidth - 185; py = 210; theta = vx = vy = 0;
+    wake();
+  }
+}
+compactScreen.addEventListener('change', arrangeCompanion);
+$('#roam').onclick = () => {
+  roaming = !roaming; store.set('roam', roaming);
+  if (roaming) { pinned = null; store.set('pinBody', null); }
+  arrangeCompanion();
+  if (roaming) say('Drag me to pin me. Double-click to swim again.');
+  else { clearTimeout(messageTimer); summaryNote(); }
+};
+portrait.onclick = poke;
+function summaryNote() {
+  const flags = state.flags.length, edits = state.fixes.filter(f => !f.undone).length;
+  message.dataset.tone = 'info';
+  message.textContent = flags ? flags + (flags === 1 ? ' item needs' : ' items need') + ' your review. Select To check to see them.'
+    : edits ? 'Review my edits in Fixes. You can undo each one.' : 'Start typing or paste a clause. I’ll check it as you write.';
+}
 function mood(m, ms) {
+  companion.dataset.feeling = m;
+  $('#feeling').textContent = ({idle:'Ready to help',fixing:'Working on it…',happy:'Nice work!',worried:'Worth a look',sleepy:'Resting'})[m] || 'Inkling';
   moodName = m; crit.dataset.mood = m;
   if (m === 'fixing') nextJet = Math.min(nextJet, T);
   if (m === 'happy' && !reduced) vy -= 3;
@@ -1686,6 +1854,8 @@ function placeBubble() {
   crit.classList.toggle('say-up', up);
 }
 function say(html, tone = 'info', ms = 4200) {
+  message.innerHTML = html; message.dataset.tone = tone;
+  clearTimeout(messageTimer); messageTimer = setTimeout(summaryNote, ms);
   bubble.innerHTML = html; bubble.dataset.tone = tone; crit.classList.add('talk');
   clearTimeout(sayT); sayT = setTimeout(() => crit.classList.remove('talk'), ms);
 }
@@ -1700,7 +1870,7 @@ function track() {
   if (rc) { lookX = rc.left; lookY = rc.top + rc.height / 2; }
 }
 function zap(el) {
-  if (!el || reduced || !el.getBoundingClientRect) return;
+  if (crit.hidden || !el || reduced || !el.getBoundingClientRect) return;
   const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
   const sx = px, sy = py + 18, ex = r.left + Math.min(r.width, 60) / 2, ey = r.top + r.height / 2;
   const d = document.createElement('div'); d.className = 'ink'; document.body.appendChild(d);
@@ -1725,14 +1895,16 @@ hit.addEventListener('pointerup', () => {
 });
 hit.addEventListener('dblclick', () => { pinned = null; store.set('pinBody', null); mode = 'follow'; lastTyped = T; say('Roaming again.'); });
 function poke() {
-  mood('happy', 1400);
+  mood(state.flags.length ? 'worried' : 'happy', 1800);
   const live = state.fixes.filter(f => !f.undone).length, risks = state.flags.filter(f => f.sev === 'risk').length, fills = state.flags.filter(f => f.sev === 'fill').length;
   const miss = state.checklist.filter(c => !c.ok).length;
   const parts = [`<b>${live}</b> fix${live === 1 ? '' : 'es'} so far`];
   if (risks) parts.push(`<b>${risks}</b> legal risk${risks === 1 ? '' : 's'}`);
   if (fills) parts.push(`<b>${fills}</b> blank${fills === 1 ? '' : 's'}`);
   if (miss) parts.push(`<b>${miss}</b> clause${miss === 1 ? '' : 's'} missing`);
-  say(parts.join(' · ') + (risks || miss ? '<span class="why">Open “To check” and “Clauses” on the right.</span>' : '<span class="why">This draft looks ready to stamp and sign.</span>'));
+  const tab = state.flags.length ? 'issues' : miss ? 'checklist' : 'fixes';
+  $('[data-open="' + tab + '"]').click();
+  say(parts.join(' · ') + '<span class="why">Review my notes before signing.</span>');
 }
 addEventListener('resize', () => { sizeCanvas(); track(); });
 $('#desk').addEventListener('scroll', track, { passive: true });
@@ -1778,7 +1950,12 @@ async function buildDocx() {
   zip.file('word/document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="${W}"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`);
   return zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
 }
-let downloads = null, sampleFn = null;
+let sampleFn = null;
+let downloads = { save({ filename, data }) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(data); a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+} };
 $('#exportBtn').addEventListener('click', async () => {
   if (!window.JSZip) { toast('The export library didn’t load. Use Copy text instead.'); return; }
   if (!downloads) { toast('Downloads work when this page is open in Claude. Use Copy text instead.'); return; }
@@ -1883,7 +2060,103 @@ Reply with ONLY JSON: {"heading": "short heading", "paragraphs": ["each sub-clau
 /* ---------- toast, save, new, sample ---------- */
 let toastT = 0;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
-const scheduleSave = (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => store.set('doc', blocks().map(b => ({ id: b.dataset.id, set: b.dataset.set || '', text: textOf(b) }))), 700); }; })();
+// Each draft has its own key so edits in another tab cannot replace the whole library.
+const library = $('#library'), prefix = 'inkling.draft.';
+let draftId = store.get('active', null) || nid(), saveTimer, dirty = false;
+const readDraft = id => store.get('draft.' + id, null);
+let currentDraft = readDraft(draftId);
+let migratingLegacy = !currentDraft && Array.isArray(store.get('doc', null));
+function saveDraft() {
+  clearTimeout(saveTimer);
+  const data = snap().blocks;
+  const title = data.find(b => b.text.trim())?.text.trim().slice(0, 64) || 'Untitled draft';
+  try {
+    const latest = readDraft(draftId);
+    if (latest?.updated !== currentDraft?.updated) draftId = nid();
+    const entry = { title, blocks: data, updated: Date.now() };
+    localStorage.setItem(prefix + draftId, JSON.stringify(entry));
+    currentDraft = entry;
+    localStorage.setItem('inkling.active', JSON.stringify(draftId));
+    if (migratingLegacy) { localStorage.removeItem('inkling.doc'); migratingLegacy = false; }
+    dirty = false;
+    $('#draftStatusLocal').textContent = 'Saved locally';
+    return true;
+  } catch {
+    $('#draftStatusLocal').textContent = 'Unsaved · Export a copy';
+    return false;
+  }
+}
+function scheduleSave() {
+  dirty = true;
+  $('#draftStatusLocal').textContent = 'Saving…';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveDraft, 450);
+}
+addEventListener('pagehide', () => { if (dirty) saveDraft(); });
+function beginDraft() {
+  if ((dirty || !currentDraft) && !saveDraft()) {
+    toast('Storage unavailable. Export this draft before switching.');
+    return false;
+  }
+  draftId = nid(); currentDraft = null;
+  clearTimeout(commitT); hist = []; hi = -1;
+  state.sweeping = false;
+  clearTimeout(messageTimer); mood('idle');
+  return true;
+}
+function listDrafts() {
+  const list = $('#draftList');
+  list.replaceChildren();
+  const query = $('#findDraft').value.trim().toLowerCase();
+  const entries = Object.keys(localStorage).filter(k => k.startsWith(prefix))
+    .map(k => k.slice(prefix.length)).map(id => ({id, ...readDraft(id)}))
+    .filter(d => d.blocks && d.title.toLowerCase().includes(query))
+    .sort((a,b) => b.updated - a.updated);
+  for (const d of entries) {
+    const row = document.createElement('div');
+    const active = d.id === draftId;
+    row.innerHTML = '<button class="draftOpen"><strong></strong><small></small></button>';
+    row.querySelector('strong').textContent = d.title;
+    row.querySelector('small').textContent = (active ? 'Current · ' : '') + new Date(d.updated).toLocaleString();
+    row.firstChild.onclick = () => {
+      if (active) return library.close();
+      if (!readDraft(d.id)) return listDrafts();
+      if (dirty && !saveDraft()) return;
+      store.set('active', d.id);
+      location.reload();
+    };
+    if (!active) {
+      const remove = document.createElement('button');
+      remove.className = 'btn small';
+      remove.textContent = 'Delete';
+      remove.onclick = () => {
+        if (confirm('Delete “' + d.title + '” from this browser?')) {
+          localStorage.removeItem(prefix + d.id); listDrafts();
+        }
+      };
+      row.append(remove);
+    }
+    list.append(row);
+  }
+  if (!entries.length) list.textContent = 'No matching drafts.';
+}
+$('#findDraft').oninput = listDrafts;
+$('#draftLibrary').onclick = () => {
+  if ((dirty || !currentDraft) && !saveDraft()) return toast('Local storage unavailable. Export a copy.');
+  $('#findDraft').value = '';
+  listDrafts(); library.showModal();
+};
+$('#forkDraft').onclick = () => {
+  if (!beginDraft()) return;
+  state.fixes = []; renderFixes();
+  commit(); scheduleSave(); library.close();
+  toast('Editing a separate copy. Change the first line to rename it.');
+};
+function delayedSweep(ms) {
+  const id = draftId;
+  setTimeout(() => { if (draftId === id) sweep(); }, ms);
+}
+
 
 const SAMPLE = [
   'service aggreement',
@@ -1914,6 +2187,7 @@ function loadLines(lines) {
   renderFixes(); renderReview(); classify(); renderAll(); updateBlank();
 }
 async function sweep() {
+  const startDraft = draftId;
   state.sweeping = true; docEl.blur();
   buildTerms(); classify();
   let total = 0;
@@ -1921,27 +2195,28 @@ async function sweep() {
     if (!textOf(b).trim()) continue;
     const fx = processBlock(b, 'full', true);
     buildTerms();
-    if (fx.length) { total += fx.length; report(fx, b); await sleep(reduced ? 0 : 170); }
+    if (fx.length) { total += fx.length; report(fx, b); await sleep(reduced ? 0 : 170); if (startDraft !== draftId) return; }
   }
   classify(); state.sweeping = false; analyse(); commit();
   const risks = state.flags.filter(f => f.sev === 'risk').length, miss = state.checklist.filter(c => !c.ok).length;
   mood(risks ? 'worried' : 'happy', 3000);
-  say(`Tidied <b>${total}</b> thing${total === 1 ? '' : 's'}.` + (risks || miss ? `<span class="why">${risks ? risks + ' legal risk' + (risks === 1 ? '' : 's') + ' to check' : ''}${risks && miss ? ' · ' : ''}${miss ? miss + ' standard clause' + (miss === 1 ? '' : 's') + ' missing' : ''}. Click me any time for a summary.</span>` : ''), risks ? 'risk' : 'info', 7000);
+  say(`Made <b>${total}</b> edit${total === 1 ? '' : 's'}.` + (risks || miss ? `<span class="why">${risks ? risks + ' legal risk' + (risks === 1 ? '' : 's') + ' to check' : ''}${risks && miss ? ' · ' : ''}${miss ? miss + ' standard clause' + (miss === 1 ? '' : 's') + ' missing' : ''}.</span>` : ''), risks ? 'risk' : 'info', 7000);
   scheduleSave();
 }
 $('#newBtn').addEventListener('click', () => {
-  commit(); loadLines(['']); commit(); scheduleSave(); analyse();
+  if (!beginDraft()) return; loadLines(['']); commit(); scheduleSave(); analyse();
   docEl.focus(); setCaret(blocks()[0], 0);
-  toast('Blank page. Ctrl+Z brings the old draft back.');
+  toast('Previous draft saved in Drafts.');
   say('Fresh page. Start with a title, like “Lease Deed”, then press Enter.');
 });
-$('#sampleBtn').addEventListener('click', () => { commit(); loadLines(SAMPLE); sweep(); });
+$('#sampleBtn').addEventListener('click', () => { if (beginDraft()) { loadLines(SAMPLE); sweep(); } });
 
 /* ---------- views: Write · From a conversation · Merge two drafts ---------- */
 const VIEWS = ['write', 'talk', 'merge'];
 function showView(v) {
   if (!VIEWS.includes(v)) v = 'write';
   $('.app').dataset.view = v;
+  arrangeCompanion();
   $('.layout').hidden = v !== 'write';
   $('#view-talk').hidden = v !== 'talk';
   $('#view-merge').hidden = v !== 'merge';
@@ -1962,12 +2237,12 @@ function loadBlocks(list) {
   renderFixes(); renderReview(); classify(); renderAll(); updateBlank();
 }
 function openInEditor(list, message) {
-  commit();
-  loadBlocks(list);
+  if (!beginDraft()) return;
+  loadBlocks(list); scheduleSave();
   location.hash = 'write'; showView('write');
   $('#desk').scrollTop = 0;
   say(message || 'Here’s the draft. I’m tidying and numbering it now.');
-  setTimeout(sweep, reduced ? 50 : 600);
+  delayedSweep(reduced ? 50 : 600);
 }
 
 // ---- reading uploaded files: .docx (via JSZip), captions (.vtt/.srt), plain text
@@ -2298,16 +2573,17 @@ $('#mergeBtn').addEventListener('click', runMerge);
 
 /* ---------- boot ---------- */
 (function boot() {
-  const saved = store.get('doc', null);
-  renderFixes(); renderReview(); mood('idle'); track(); requestAnimationFrame(loop); wake();
+  const saved = currentDraft?.blocks || store.get('doc', null);
+  renderFixes(); renderReview(); mood('idle'); track(); swimFrame = requestAnimationFrame(loop); wake();
   showView(location.hash.slice(1) || 'write');
-  if (Array.isArray(saved) && saved.some(x => x && x.text && x.text.trim())) {
+  if (Array.isArray(saved) && saved.length) {
+    $('#draftStatusLocal').textContent = 'Saved locally';
     restore({ blocks: saved, caret: null }); analyse(); commit();
     say('Welcome back. Your draft is where you left it.');
   } else {
     loadLines(SAMPLE);
     say('Hi, I’m Inkling. Watch me tidy this rough draft, then try typing your own.');
-    setTimeout(sweep, reduced ? 200 : 1100);
+    delayedSweep(reduced ? 200 : 1100);
   }
   (async () => {
     if (!window.claude || typeof window.claude.use !== 'function') { claudeOff(); return; }
